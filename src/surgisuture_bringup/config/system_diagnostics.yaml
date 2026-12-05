@@ -1,0 +1,9 @@
+/**:
+  ros__parameters:
+    publish_rate_hz: 1.0
+    disk_path: "/"
+    min_available_mem_warn_mib: 1024.0
+    min_available_mem_error_mib: 512.0
+    min_disk_free_warn_gib: 10.0
+    max_temp_warn_c: 75.0
+    max_temp_error_c: 85.0

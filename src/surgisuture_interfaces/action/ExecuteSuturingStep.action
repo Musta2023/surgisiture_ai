@@ -1,0 +1,11 @@
+# Supervised suturing step execution action (silicone model / simulation only).
+
+uint32 step_id
+surgisuture_interfaces/SuturingPointPair target_pair
+bool require_operator_confirmation
+---
+bool success
+string message
+---
+string current_phase
+float32 progress_ratio

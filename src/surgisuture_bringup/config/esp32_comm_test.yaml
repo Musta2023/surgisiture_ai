@@ -1,0 +1,17 @@
+# Isolated bench communication-test parameters for 1 servo on ESP32 GPIO 12.
+# Servos ALWAYS start DISARMED. Arm explicitly via comm_test/set_arm_state.
+/**:
+  ros__parameters:
+    serial_port: "/dev/ttyUSB0"
+    baud_rate: 115200
+    command_rate_hz: 20.0
+    watchdog_timeout_ms: 500
+    reconnect_interval_ms: 1000
+    joint_name: "comm_test_gpio12"
+    channel: 0
+    rad_min: -1.57079632679
+    rad_max: 1.57079632679
+    max_velocity_rad_s: 1.0
+    pwm_min_us: 600
+    pwm_max_us: 2400
+    inverted: false

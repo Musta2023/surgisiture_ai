@@ -1,0 +1,43 @@
+# 1-axis Master (ESP32 A, GPIO 25 pot) -> Jetson ROS 2 -> Slave (ESP32 B, GPIO 12 servo)
+# Orchestration parameters. Slave ALWAYS starts DISARMED until explicit SetArmState call.
+
+/surgisuture/esp32_master_bridge:
+  ros__parameters:
+    serial_port: "/dev/ttyUSB0"
+    baud_rate: 115200
+    channel: 0
+    poll_rate_hz: 100.0
+    watchdog_timeout_ms: 500
+    reconnect_interval_ms: 1000
+
+/surgisuture/master_slave_teleop_node:
+  ros__parameters:
+    joint_name: "comm_test_gpio12"
+    control_rate_hz: 50.0
+    master_timeout_ms: 500
+    adc_min: 0
+    adc_max: 4095
+    rad_min: -1.57079632679
+    rad_max: 1.57079632679
+    rad_offset: 0.0
+    inverted: false
+    ema_alpha: 0.25
+    deadband_rad: 0.015
+    max_velocity_rad_s: 1.5
+    max_acceleration_rad_s2: 4.0
+
+/surgisuture/esp32_comm_test_bridge:
+  ros__parameters:
+    serial_port: "/dev/ttyUSB1"
+    baud_rate: 115200
+    command_rate_hz: 50.0
+    watchdog_timeout_ms: 500
+    reconnect_interval_ms: 1000
+    joint_name: "comm_test_gpio12"
+    channel: 0
+    rad_min: -1.57079632679
+    rad_max: 1.57079632679
+    max_velocity_rad_s: 2.0
+    pwm_min_us: 600
+    pwm_max_us: 2400
+    inverted: false

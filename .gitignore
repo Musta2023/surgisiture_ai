@@ -1,0 +1,41 @@
+# ROS 2 / colcon build artifacts
+build/
+install/
+log/
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# C++ / Kernel modules / IDE / OS
+*.o
+*.so
+*.a
+*.ko
+*.mod
+*.mod.c
+*.cmd
+Module.symvers
+modules.order
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Datasets, rosbags, and large binary captures (tracked externally)
+data/
+datasets/
+bags/
+*.mcap
+*.db3
+*.bag
+*.onnx
+*.engine
+*.pt
+*.pth

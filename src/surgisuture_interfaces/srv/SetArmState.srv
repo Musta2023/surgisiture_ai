@@ -1,0 +1,8 @@
+# Request arming or disarming of follower servos.
+# Servos NEVER arm automatically at startup; operator_confirmed must be true to arm.
+bool arm
+bool operator_confirmed
+---
+bool success
+string message
+bool servos_armed

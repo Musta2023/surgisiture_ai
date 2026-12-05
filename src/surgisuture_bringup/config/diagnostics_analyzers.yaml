@@ -1,0 +1,29 @@
+# Diagnostic Aggregator configuration (active when ros-jazzy-diagnostic-aggregator is installed)
+diagnostic_aggregator:
+  ros__parameters:
+    pub_rate: 1.0
+    base_path: ""
+    analyzers:
+      host:
+        type: diagnostic_aggregator/GenericAnalyzer
+        path: Host
+        contains:
+          - "surgisuture_host"
+      hardware:
+        type: diagnostic_aggregator/GenericAnalyzer
+        path: Hardware
+        contains:
+          - "esp32_master"
+          - "esp32_slave"
+      control:
+        type: diagnostic_aggregator/GenericAnalyzer
+        path: Control
+        contains:
+          - "safety"
+          - "controller"
+      vision:
+        type: diagnostic_aggregator/GenericAnalyzer
+        path: Vision
+        contains:
+          - "a075v"
+          - "vision"

@@ -1,0 +1,7 @@
+# Engage or request release of the software emergency stop latch.
+bool engage
+string reason
+---
+bool success
+string message
+uint8 current_mode
