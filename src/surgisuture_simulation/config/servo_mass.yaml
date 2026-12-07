@@ -1,0 +1,92 @@
+# SURGISUTURE AI — MG996R Servomotor Mass & Inertia Budget
+#
+# CRITICAL ANTI-DOUBLE-COUNTING NOTE:
+# SURGISUTURE_Assemblage_V2.step already embeds solid CAD bodies for all six arm
+# MG996R servos (J1_90_MG996R..J6_90_MG996R) PLUS the gripper actuator (P_90_MG996R).
+# Their masses (0.055 kg each) and exact CAD centers of mass are already integrated
+# once into their parent link's composite inertial tensor — do NOT add them a second time.
+
+servo_model:
+  name: "TowerPro MG996R (modified with analog potentiometer feedback)"
+  nominal_mass_kg: 0.055
+  body_dimensions_m: [0.0407, 0.0197, 0.0429]  # L x W x H nominal housing
+  cad_solid_volume_m3: 3.6247e-5
+  # Uniform cuboid inertia approximation about servo CoM (SI: kg*m^2):
+  # Ixx = m*(W^2+H^2)/12, Iyy = m*(L^2+H^2)/12, Izz = m*(L^2+W^2)/12
+  cuboid_principal_inertia_kg_m2:
+    ixx: 1.021e-5
+    iyy: 1.603e-5
+    izz: 9.37e-6
+  stall_torque_6v_nm: 1.08   # ~11 kg*cm @ 6V
+  no_load_speed_6v_rad_s: 6.16
+
+arm_servos_summary:
+  count: 6
+  total_nominal_mass_kg: 0.330
+  already_included_in_cad_inertial: true
+
+gripper_servo_summary:
+  count: 1
+  total_nominal_mass_kg: 0.055
+  already_included_in_cad_inertial: true
+
+total_servos_mass_kg: 0.385
+
+# Exact link assignment and link-local CoM extracted from SURGISUTURE_Assemblage_V2.step
+servos:
+  servo_j1:
+    cad_part: "J1_90_MG996R"
+    actuated_joint: "joint_1"
+    mounted_on_link: "base_link"
+    mass_kg: 0.055
+    gear_ratio: 1.0
+    com_in_link_m: [0.01019, 0.00000, 0.03808]
+    included_in_link_inertial: true
+  servo_j2:
+    cad_part: "J2_90_MG996R"
+    actuated_joint: "joint_2"
+    mounted_on_link: "link_1"
+    mass_kg: 0.055
+    gear_ratio: 4.0  # 20T sun / 60T ring
+    com_in_link_m: [0.01019, -0.02492, 0.00000]
+    included_in_link_inertial: true
+  servo_j3:
+    cad_part: "J3_90_MG996R"
+    actuated_joint: "joint_3"
+    mounted_on_link: "link_2"
+    mass_kg: 0.055
+    gear_ratio: 7.0  # 12T sun / 72T ring
+    com_in_link_m: [0.00938, 0.02492, 0.14603]
+    included_in_link_inertial: true
+  servo_j4:
+    cad_part: "J4_90_MG996R"
+    actuated_joint: "joint_4"
+    mounted_on_link: "link_3"
+    mass_kg: 0.055
+    gear_ratio: 1.0
+    com_in_link_m: [0.07508, 0.01019, 0.00000]
+    included_in_link_inertial: true
+  servo_j5:
+    cad_part: "J5_90_MG996R"
+    actuated_joint: "joint_5"
+    mounted_on_link: "link_4"
+    mass_kg: 0.055
+    gear_ratio: 4.0  # 20T sun / 60T ring
+    com_in_link_m: [0.06361, -0.02492, 0.00000]
+    included_in_link_inertial: true
+  servo_j6:
+    cad_part: "J6_90_MG996R"
+    actuated_joint: "joint_6"
+    mounted_on_link: "link_5"
+    mass_kg: 0.055
+    gear_ratio: 1.0
+    com_in_link_m: [0.07508, 0.01019, 0.00000]
+    included_in_link_inertial: true
+  servo_gripper:
+    cad_part: "P_90_MG996R"
+    actuated_joint: "gripper_left_finger_joint"
+    mounted_on_link: "link_6"
+    mass_kg: 0.055
+    gear_ratio: 1.0  # Crank-slider r=7.5 mm, L=12 mm
+    com_in_link_m: [0.03200, 0.01019, 0.00000]
+    included_in_link_inertial: true

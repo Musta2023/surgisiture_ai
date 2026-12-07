@@ -1,0 +1,49 @@
+# SURGISUTURE AI — Parametric CAD Dimensions (millimeters)
+# Gripper & silicone dimensions are extracted directly from existing CAD / user measurements.
+# Needle dimensions are configurable parameters (confirm physical needle with calipers).
+
+needle:
+  radius_mm: 16.0          # Configurable — measure actual curved needle radius
+  arc_deg: 150.0           # Configurable — 135 deg (3/8 circle) or 180 deg (1/2 circle)
+  wire_diameter_mm: 1.4    # Configurable — measure actual needle wire diameter
+
+gripper_from_cad:
+  housing_diameter_mm: 84.0
+  finger_projection_mm: 42.0
+  finger_tip_thickness_mm: 5.0
+  finger_tip_height_mm: 8.0
+  max_opening_per_jaw_mm: 6.0
+  max_outer_jaw_width_mm: 22.0   # 2 * (6.0 + 5.0)
+
+needle_holder_concept2:
+  base_length_x_mm: 68.0
+  base_width_y_mm: 54.0
+  base_thickness_mm: 8.0
+  mounting_hole_dia_mm: 4.4      # M4 clearance
+  mounting_pattern_x_mm: 56.0
+  mounting_pattern_y_mm: 42.0
+  pedestal_height_mm: 66.0       # Base + pedestal = 74 mm -> needle center at z = 90 mm
+  cradle_span_clear_mm: 28.0     # > 22.0 mm max open jaw width (+6 mm clearance!)
+  cradle_depth_clear_mm: 16.0    # > 8.0 mm finger height (+8 mm clearance!)
+  pillar_thickness_mm: 8.0
+  v_notch_width_mm: 3.2
+  v_notch_depth_mm: 2.8
+  tip_guard_height_mm: 14.0
+  tip_guard_wall_mm: 4.0
+
+reposition_station_concept3:
+  base_length_x_mm: 132.0
+  base_width_y_mm: 62.0
+  base_thickness_mm: 8.0
+  mounting_hole_dia_mm: 4.4
+  pedestal_height_mm: 66.0
+  slot_pitch_x_mm: 38.0
+  slot_angles_deg: [-20.0, 0.0, 20.0]
+
+workstation_zones_m:
+  zone_a_home: [0.340, -0.030, 0.160]
+  zone_b_holder: [0.310, 0.165, 0.000]
+  zone_c_silicone: [0.350, -0.030, 0.000]
+  zone_d_reposition: [0.280, -0.195, 0.000]
+  baseplate_extents_mm: [520.0, 460.0, 10.0]
+  baseplate_origin_mm: [200.0, -20.0, -10.0]  # top surface sits cleanly at z = 0.0 mm

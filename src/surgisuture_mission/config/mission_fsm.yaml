@@ -1,0 +1,189 @@
+# SURGISUTURE AI — 20-State Supervised Suturing Mission FSM Configuration
+# Strictly limited to synthetic silicone skin demonstrator under human supervision.
+
+mission:
+  target_pair_count: 2        # Executes pair 0, repositions/regrasps needle, executes pair 1, then deposits
+  require_operator_approval: false  # Set true on real hardware for manual confirmation before SUTURE_PAIR
+  default_collision_action: "STOP_AND_ERROR_RECOVERY"
+
+states:
+  "00":
+    name: INITIALIZATION
+    objective: "Initialiser et vérifier le système (ROS 2, TF, contrôleurs, sécurité)"
+    timeout_sec: 15.0
+    entry_conditions: ["node_started"]
+    exit_conditions: ["tf_ready", "controllers_ready", "safety_clear"]
+    success_criteria: "All required TF frames and controllers respond cleanly"
+    failure_criteria: "Missing TF, unresponsive controller, or timeout"
+    episode_tag: "init"
+  "01":
+    name: GO_HOME
+    objective: "Rejoindre la configuration HOME sécurisée (Zone A)"
+    timeout_sec: 12.0
+    entry_conditions: ["system_initialized_or_recovered"]
+    exit_conditions: ["at_zone_a_home"]
+    success_criteria: "Joint error < 0.02 rad and zero collision"
+    failure_criteria: "Collision, joint limit fault, or timeout"
+    episode_tag: "Episode_001_Go_Home"
+  "02":
+    name: DETECT_NEEDLE
+    objective: "Localiser l'aiguille dans son support fixe (Zone B)"
+    timeout_sec: 10.0
+    entry_conditions: ["at_zone_a_home"]
+    exit_conditions: ["needle_pose_valid"]
+    success_criteria: "needle_frame valid within Zone B tolerance (< 3 mm)"
+    failure_criteria: "Needle absent or outside tolerance"
+    episode_tag: "detect_needle"
+  "03":
+    name: APPROACH_NEEDLE
+    objective: "Rejoindre la pose de pré-préhension puis préhension en Zone B"
+    timeout_sec: 12.0
+    entry_conditions: ["needle_pose_valid", "gripper_open"]
+    exit_conditions: ["at_needle_grasp_pose"]
+    success_criteria: "IK error < 2 mm, non-adjacent clearance > 5 mm"
+    failure_criteria: "Unexpected contact with holder or timeout"
+    episode_tag: "Episode_002_Needle_Approach"
+  "04":
+    name: PICK_NEEDLE
+    objective: "Commander la fermeture du gripper et l'attachement de l'aiguille"
+    timeout_sec: 8.0
+    entry_conditions: ["at_needle_grasp_pose"]
+    exit_conditions: ["gripper_close_commanded", "attach_called"]
+    success_criteria: "Gripper close command sent and attachment triggered"
+    failure_criteria: "Attachment service failure or timeout"
+    episode_tag: "Episode_003_Needle_Grasp"
+  "05":
+    name: VERIFY_GRASP
+    objective: "Vérifier la réussite de la préhension de l'aiguille"
+    timeout_sec: 6.0
+    entry_conditions: ["attach_called"]
+    exit_conditions: ["needle_attached_confirmed"]
+    success_criteria: "needle_attached == true (or vision confirmation)"
+    failure_criteria: "Grasp not confirmed within timeout"
+    episode_tag: "verify_grasp"
+  "06":
+    name: RETRACT_NEEDLE
+    objective: "Extraire verticalement l'aiguille hors du support Zone B sans collision"
+    timeout_sec: 10.0
+    entry_conditions: ["needle_attached_confirmed"]
+    exit_conditions: ["clear_above_zone_b"]
+    success_criteria: "Clearance > 40 mm above holder, zero holder collision"
+    failure_criteria: "Holder collision or grasp loss"
+    episode_tag: "Episode_004_Needle_Retraction"
+  "07":
+    name: DETECT_INCISION
+    objective: "Détecter et segmenter l'incision linéaire sur le silicone (Zone C)"
+    timeout_sec: 10.0
+    entry_conditions: ["clear_above_zone_b"]
+    exit_conditions: ["incision_frame_valid"]
+    success_criteria: "Incision line pose valid on silicone surface z=0.080 m"
+    failure_criteria: "Incision not detected or out of workspace"
+    episode_tag: "detect_incision"
+  "08":
+    name: GENERATE_TARGETS
+    objective: "Générer les paires de points d'entrée/sortie de suture"
+    timeout_sec: 8.0
+    entry_conditions: ["incision_frame_valid"]
+    exit_conditions: ["target_pairs_generated"]
+    success_criteria: "All entry/exit pairs reachable with IK error < 2 mm"
+    failure_criteria: "Unreachable target or invalid geometry"
+    episode_tag: "generate_targets"
+  "09":
+    name: APPROACH_TARGET
+    objective: "Rejoindre la zone de travail au-dessus du point d'entrée (Zone C)"
+    timeout_sec: 12.0
+    entry_conditions: ["target_pairs_generated", "needle_attached_confirmed"]
+    exit_conditions: ["at_pre_entry_hover"]
+    success_criteria: "Position error < 2 mm, zero collision"
+    failure_criteria: "Collision or timeout"
+    episode_tag: "Episode_005_Incision_Approach"
+  "10":
+    name: ALIGN_NEEDLE
+    objective: "Aligner l'orientation de l'aiguille avec la trajectoire planifiée"
+    timeout_sec: 8.0
+    entry_conditions: ["at_pre_entry_hover"]
+    exit_conditions: ["needle_aligned", "operator_approved_if_required"]
+    success_criteria: "Pitch/roll aligned and operator approval satisfied"
+    failure_criteria: "Operator rejection, misalignment, or timeout"
+    episode_tag: "align_needle"
+  "11":
+    name: SUTURE_PAIR
+    objective: "Exécuter le mouvement expérimental validé entrée -> sortie sur silicone"
+    timeout_sec: 20.0
+    entry_conditions: ["needle_aligned", "operator_approved_if_required"]
+    exit_conditions: ["exit_reached_and_retracted"]
+    success_criteria: "Contact monitored on silicone surface; exit reached cleanly (rigid v1, no fake penetration)"
+    failure_criteria: "Self-collision, operator abort, or timeout"
+    episode_tag: "Episode_006_Experimental_Suture_Pair"
+  "12":
+    name: VERIFY_RESULT
+    objective: "Vérifier le résultat de l'épisode expérimental et l'état de contact"
+    timeout_sec: 6.0
+    entry_conditions: ["exit_reached_and_retracted"]
+    exit_conditions: ["episode_result_logged"]
+    success_criteria: "Final needle pose validated and contact event recorded"
+    failure_criteria: "Grasp lost or out-of-bounds final pose"
+    episode_tag: "verify_result"
+  "13":
+    name: REPOSITION_NEEDLE
+    objective: "Déposer et ré-orienter l'aiguille dans la station Zone D"
+    timeout_sec: 15.0
+    entry_conditions: ["more_pairs_remaining"]
+    exit_conditions: ["needle_seated_in_zone_d"]
+    success_criteria: "Needle seated in selected Zone D V-cradle slot without collision"
+    failure_criteria: "Station collision or timeout"
+    episode_tag: "Episode_007_Needle_Repositioning"
+  "14":
+    name: REGRASP_NEEDLE
+    objective: "Effectuer une nouvelle préhension calibrée en Zone D"
+    timeout_sec: 12.0
+    entry_conditions: ["needle_seated_in_zone_d"]
+    exit_conditions: ["needle_regrasped_and_retracted"]
+    success_criteria: "Needle attached and lifted clear of Zone D"
+    failure_criteria: "Regrasp failure, collision, or timeout"
+    episode_tag: "Episode_008_Needle_Regrasp"
+  "15":
+    name: NEXT_PAIR
+    objective: "Sélectionner la paire de points de suture suivante"
+    timeout_sec: 5.0
+    entry_conditions: ["needle_regrasped_and_retracted"]
+    exit_conditions: ["next_pair_selected"]
+    success_criteria: "Active pair index incremented within valid list"
+    failure_criteria: "Invalid pair index"
+    episode_tag: "Episode_009_Next_Experimental_Suture_Pair"
+  "16":
+    name: DEPOSIT_NEEDLE
+    objective: "Déposer l'aiguille en sécurité dans le support Zone B (pointe protégée)"
+    timeout_sec: 15.0
+    entry_conditions: ["all_pairs_completed"]
+    exit_conditions: ["needle_deposited_in_zone_b"]
+    success_criteria: "Needle seated in Zone B, gripper opened, retracted cleanly"
+    failure_criteria: "Collision or failed release"
+    episode_tag: "deposit_needle"
+  "17":
+    name: RETURN_HOME
+    objective: "Retourner à la configuration HOME (Zone A)"
+    timeout_sec: 12.0
+    entry_conditions: ["needle_deposited_in_zone_b"]
+    exit_conditions: ["returned_home"]
+    success_criteria: "At Zone A HOME with zero collision"
+    failure_criteria: "Collision or timeout"
+    episode_tag: "return_home"
+  "18":
+    name: MISSION_COMPLETE
+    objective: "Terminer et enregistrer la mission complète"
+    timeout_sec: 5.0
+    entry_conditions: ["returned_home"]
+    exit_conditions: ["mission_archived"]
+    success_criteria: "Mission summary and all episodes saved"
+    failure_criteria: "Archive write error"
+    episode_tag: "mission_complete"
+  "19":
+    name: ERROR_RECOVERY
+    objective: "Arrêter immédiatement tout mouvement et demander une intervention opérateur"
+    timeout_sec: 0.0
+    entry_conditions: ["any_fault_collision_timeout_or_operator_abort"]
+    exit_conditions: ["operator_recovery_confirmed"]
+    success_criteria: "Motion halted safely; operator cleared fault to resume at GO_HOME"
+    failure_criteria: "Unresolved hardware/collision fault"
+    episode_tag: "error_recovery"

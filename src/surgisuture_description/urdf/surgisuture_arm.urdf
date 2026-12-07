@@ -1,0 +1,453 @@
+<?xml version="1.0"?>
+<!--
+  Pre-compiled standalone URDF for SURGISUTURE AI (6-DOF + Parallel Gripper, MG996R).
+  Generated directly from SURGISUTURE_Assemblage_V2.step (synchronized with surgisuture_arm.urdf.xacro).
+  Note: Usable directly with robot_state_publisher, RViz2, and Gazebo Harmonic even if xacro is not installed.
+-->
+<robot name="surgisuture_arm">
+
+  <material name="surgisuture_slate">
+    <color rgba="0.22 0.25 0.29 1.0"/>
+  </material>
+  <material name="surgisuture_dark">
+    <color rgba="0.09 0.11 0.13 1.0"/>
+  </material>
+  <material name="surgisuture_blue">
+    <color rgba="0.02 0.45 0.85 1.0"/>
+  </material>
+
+  <link name="world"/>
+
+  <joint name="base_fixed_joint" type="fixed">
+    <parent link="world"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.001509 0.000024 0.027780" rpy="0 0 0"/>
+      <mass value="0.400776"/>
+      <inertia ixx="0.00069592" ixy="0.00000001" ixz="-0.00000571" iyy="0.00071024" iyz="-0.00000009" izz="0.00080954"/>
+    </inertial>
+    <visual name="base_link_visual">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/visual/base_link.stl"/>
+      </geometry>
+      <material name="surgisuture_slate"/>
+    </visual>
+    <visual name="base_link_visual_1">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/visual/base_link_dark.stl"/>
+      </geometry>
+      <material name="surgisuture_dark"/>
+    </visual>
+    <visual name="base_link_visual_2">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/visual/base_link_ring.stl"/>
+      </geometry>
+      <material name="surgisuture_blue"/>
+    </visual>
+    <collision name="base_link_collision">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/collision/base_link.stl"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="link_1">
+    <inertial>
+      <origin xyz="0.001981 -0.000836 -0.008176" rpy="0 0 0"/>
+      <mass value="0.305240"/>
+      <inertia ixx="0.00043999" ixy="0.00001509" ixz="-0.00000495" iyy="0.00035411" iyz="0.00000155" izz="0.00037734"/>
+    </inertial>
+    <visual name="link_1_visual">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/visual/link_1.stl"/>
+      </geometry>
+      <material name="surgisuture_slate"/>
+    </visual>
+    <visual name="link_1_visual_1">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/visual/link_1_ring.stl"/>
+      </geometry>
+      <material name="surgisuture_blue"/>
+    </visual>
+    <collision name="link_1_collision">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/collision/link_1.stl"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="link_2">
+    <inertial>
+      <origin xyz="0.001531 0.018122 0.111737" rpy="0 0 0"/>
+      <mass value="0.366274"/>
+      <inertia ixx="0.00195455" ixy="-0.00000425" ixz="-0.00001609" iyy="0.00163502" iyz="0.00038816" izz="0.00061549"/>
+    </inertial>
+    <visual name="link_2_visual">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/visual/link_2.stl"/>
+      </geometry>
+      <material name="surgisuture_slate"/>
+    </visual>
+    <visual name="link_2_visual_1">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/visual/link_2_ring.stl"/>
+      </geometry>
+      <material name="surgisuture_blue"/>
+    </visual>
+    <collision name="link_2_collision">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/collision/link_2.stl"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="link_3">
+    <inertial>
+      <origin xyz="0.058877 0.004412 -0.000021" rpy="0 0 0"/>
+      <mass value="0.301081"/>
+      <inertia ixx="0.00026611" ixy="0.00003396" ixz="-0.00000279" iyy="0.00074197" iyz="-0.00000004" izz="0.00077864"/>
+    </inertial>
+    <visual name="link_3_visual">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/visual/link_3.stl"/>
+      </geometry>
+      <material name="surgisuture_slate"/>
+    </visual>
+    <visual name="link_3_visual_1">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/visual/link_3_ring.stl"/>
+      </geometry>
+      <material name="surgisuture_blue"/>
+    </visual>
+    <collision name="link_3_collision">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/collision/link_3.stl"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="link_4">
+    <inertial>
+      <origin xyz="0.046528 -0.000828 -0.000032" rpy="0 0 0"/>
+      <mass value="0.305474"/>
+      <inertia ixx="0.00036066" ixy="0.00001700" ixz="0.00000007" iyy="0.00037974" iyz="-0.00000013" izz="0.00048251"/>
+    </inertial>
+    <visual name="link_4_visual">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/visual/link_4.stl"/>
+      </geometry>
+      <material name="surgisuture_slate"/>
+    </visual>
+    <visual name="link_4_visual_1">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/visual/link_4_ring.stl"/>
+      </geometry>
+      <material name="surgisuture_blue"/>
+    </visual>
+    <collision name="link_4_collision">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/collision/link_4.stl"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="link_5">
+    <inertial>
+      <origin xyz="0.058158 0.008858 0.000026" rpy="0 0 0"/>
+      <mass value="0.307424"/>
+      <inertia ixx="0.00029358" ixy="0.00011278" ixz="-0.00000018" iyy="0.00075325" iyz="0.00000008" izz="0.00080918"/>
+    </inertial>
+    <visual name="link_5_visual">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/visual/link_5.stl"/>
+      </geometry>
+      <material name="surgisuture_slate"/>
+    </visual>
+    <visual name="link_5_visual_1">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/visual/link_5_ring.stl"/>
+      </geometry>
+      <material name="surgisuture_blue"/>
+    </visual>
+    <collision name="link_5_collision">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/collision/link_5.stl"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="link_6">
+    <inertial>
+      <origin xyz="0.030472 0.002936 -0.000000" rpy="0 0 0"/>
+      <mass value="0.206425"/>
+      <inertia ixx="0.00017756" ixy="-0.00000037" ixz="0.00000000" iyy="0.00022979" iyz="-0.00000049" izz="0.00024457"/>
+    </inertial>
+    <visual name="link_6_visual">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/visual/link_6.stl"/>
+      </geometry>
+      <material name="surgisuture_slate"/>
+    </visual>
+    <collision name="link_6_collision">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/collision/link_6.stl"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="gripper_left_finger_link">
+    <inertial>
+      <origin xyz="0.093197 0.005363 0.002448" rpy="0 0 0"/>
+      <mass value="0.005000"/>
+      <inertia ixx="0.00000200" ixy="0.00000000" ixz="0.00000000" iyy="0.00000200" iyz="0.00000000" izz="0.00000200"/>
+    </inertial>
+    <visual name="gripper_left_finger_link_visual">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/visual/gripper_left_finger_link.stl"/>
+      </geometry>
+      <material name="surgisuture_slate"/>
+    </visual>
+    <collision name="gripper_left_finger_link_collision">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/collision/gripper_left_finger_link.stl"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="gripper_right_finger_link">
+    <inertial>
+      <origin xyz="0.093197 -0.005363 -0.002449" rpy="0 0 0"/>
+      <mass value="0.005000"/>
+      <inertia ixx="0.00000200" ixy="0.00000000" ixz="0.00000000" iyy="0.00000200" iyz="0.00000000" izz="0.00000200"/>
+    </inertial>
+    <visual name="gripper_right_finger_link_visual">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/visual/gripper_right_finger_link.stl"/>
+      </geometry>
+      <material name="surgisuture_slate"/>
+    </visual>
+    <collision name="gripper_right_finger_link_collision">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://surgisuture_description/meshes/collision/gripper_right_finger_link.stl"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="joint_1" type="revolute">
+    <parent link="base_link"/>
+    <child link="link_1"/>
+    <origin xyz="0.000000 0.000000 0.135000" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.570796" upper="1.570796" effort="1.00" velocity="2.500"/>
+    <dynamics damping="0.150" friction="0.050"/>
+  </joint>
+
+  <joint name="joint_2" type="revolute">
+    <parent link="link_1"/>
+    <child link="link_2"/>
+    <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.570796" upper="1.570796" effort="3.40" velocity="1.200"/>
+    <dynamics damping="0.300" friction="0.080"/>
+  </joint>
+
+  <joint name="joint_3" type="revolute">
+    <parent link="link_2"/>
+    <child link="link_3"/>
+    <origin xyz="0.000000 -0.060000 0.150000" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.570796" upper="2.094395" effort="5.90" velocity="0.800"/>
+    <dynamics damping="0.300" friction="0.080"/>
+  </joint>
+
+  <joint name="joint_4" type="revolute">
+    <parent link="link_3"/>
+    <child link="link_4"/>
+    <origin xyz="0.122575 0.000000 0.000000" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.570796" upper="1.570796" effort="1.00" velocity="2.500"/>
+    <dynamics damping="0.100" friction="0.040"/>
+  </joint>
+
+  <joint name="joint_5" type="revolute">
+    <parent link="link_4"/>
+    <child link="link_5"/>
+    <origin xyz="0.053424 0.030000 0.000000" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.570796" upper="1.570796" effort="3.40" velocity="1.200"/>
+    <dynamics damping="0.200" friction="0.050"/>
+  </joint>
+
+  <joint name="joint_6" type="revolute">
+    <parent link="link_5"/>
+    <child link="link_6"/>
+    <origin xyz="0.122576 0.000000 0.000000" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.570796" upper="1.570796" effort="1.00" velocity="2.500"/>
+    <dynamics damping="0.080" friction="0.030"/>
+  </joint>
+
+  <joint name="gripper_left_finger_joint" type="prismatic">
+    <parent link="link_6"/>
+    <child link="gripper_left_finger_link"/>
+    <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0.000000" upper="0.006000" effort="15.00" velocity="0.050"/>
+    <dynamics damping="0.500" friction="0.100"/>
+  </joint>
+
+  <joint name="gripper_right_finger_joint" type="prismatic">
+    <parent link="link_6"/>
+    <child link="gripper_right_finger_link"/>
+    <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0.000000" upper="0.006000" effort="15.00" velocity="0.050"/>
+    <dynamics damping="0.500" friction="0.100"/>
+    <mimic joint="gripper_left_finger_joint" multiplier="1.0" offset="0.0"/>
+  </joint>
+
+  <!-- Tool Center Point (TCP) between gripper jaw tips -->
+  <link name="tool0"/>
+  <joint name="tool0_joint" type="fixed">
+    <parent link="link_6"/>
+    <child link="tool0"/>
+    <origin xyz="0.122220 0.0 0.0" rpy="0 0 0"/>
+  </joint>
+
+  <ros2_control name="SurgisutureSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <joint name="joint_1">
+      <command_interface name="position">
+        <param name="min">-1.570796</param>
+        <param name="max">1.570796</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint_2">
+      <command_interface name="position">
+        <param name="min">-1.570796</param>
+        <param name="max">1.570796</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint_3">
+      <command_interface name="position">
+        <param name="min">-1.570796</param>
+        <param name="max">2.094395</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint_4">
+      <command_interface name="position">
+        <param name="min">-1.570796</param>
+        <param name="max">1.570796</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint_5">
+      <command_interface name="position">
+        <param name="min">-1.570796</param>
+        <param name="max">1.570796</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint_6">
+      <command_interface name="position">
+        <param name="min">-1.570796</param>
+        <param name="max">1.570796</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="gripper_left_finger_joint">
+      <command_interface name="position">
+        <param name="min">0.000000</param>
+        <param name="max">0.006000</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="gripper_right_finger_joint">
+      <param name="mimic">gripper_left_finger_joint</param>
+      <param name="multiplier">1.0</param>
+      <command_interface name="position">
+        <param name="min">0.000000</param>
+        <param name="max">0.006000</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo reference="base_link">
+    <mu1>0.8</mu1>
+    <mu2>0.8</mu2>
+  </gazebo>
+  <gazebo reference="gripper_left_finger_link">
+    <mu1>1.5</mu1>
+    <mu2>1.5</mu2>
+    <kp>100000.0</kp>
+    <kd>10.0</kd>
+    <minDepth>0.001</minDepth>
+  </gazebo>
+  <gazebo reference="gripper_right_finger_link">
+    <mu1>1.5</mu1>
+    <mu2>1.5</mu2>
+    <kp>100000.0</kp>
+    <kd>10.0</kd>
+    <minDepth>0.001</minDepth>
+  </gazebo>
+
+</robot>

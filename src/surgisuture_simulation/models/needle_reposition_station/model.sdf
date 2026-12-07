@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!--
+    Concept 3 Multi-Slot Needle Repositioning Station (Zone D)
+    Collision geometry decomposed into exact primitive boxes so all 3 bay cutouts remain OPEN.
+    Includes DetachableJoint retention for deterministic needle handoff during repositioning.
+  -->
+  <model name="needle_reposition_station">
+    <static>true</static>
+    <link name="reposition_station_link">
+      <inertial>
+        <pose>0.0 0.00026 0.03965 0 0 0</pose>
+        <mass>0.56912</mass>
+        <inertia>
+          <ixx>0.0005071</ixx><ixy>0.0</ixy><ixz>0.0</ixz>
+          <iyy>0.0010227</iyy><iyz>-0.0000083</iyz><izz>0.0007942</izz>
+        </inertia>
+      </inertial>
+
+      <!-- Decomposed base + pedestal keeping upper bay cutouts clear for gripper access -->
+      <collision name="reposition_base_col">
+        <pose>0.0 0.0 0.004 0 0 0</pose>
+        <geometry><box><size>0.132 0.062 0.008</size></box></geometry>
+      </collision>
+      <collision name="reposition_pedestal_col">
+        <pose>0.0 0.0 0.038 0 0 0</pose>
+        <geometry><box><size>0.116 0.052 0.060</size></box></geometry>
+      </collision>
+
+      <visual name="reposition_station_visual">
+        <geometry>
+          <mesh><uri>package://surgisuture_simulation/models/needle_reposition_station/meshes/needle_reposition_visual.stl</uri></mesh>
+        </geometry>
+        <material>
+          <ambient>0.08 0.42 0.32 1.0</ambient>
+          <diffuse>0.10 0.62 0.46 1.0</diffuse>
+          <specular>0.20 0.22 0.22 1.0</specular>
+        </material>
+      </visual>
+    </link>
+
+    <!-- Station retention for deterministic handoff during REPOSITION_NEEDLE -> REGRASP -->
+    <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+      <parent_link>reposition_station_link</parent_link>
+      <child_model>surgical_needle</child_model>
+      <child_link>needle_link</child_link>
+      <attach_topic>/suturing/gz/reposition/attach</attach_topic>
+      <detach_topic>/suturing/gz/reposition/detach</detach_topic>
+      <output_topic>/suturing/gz/reposition/attach_state</output_topic>
+      <suppress_child_warning>true</suppress_child_warning>
+    </plugin>
+  </model>
+</sdf>

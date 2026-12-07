@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!--
+    SURGISUTURE AI — Co-Simulation Silicone Skin Model (Gazebo + 3D Tetrahedral FEM Ownership Split)
+    Physics Ownership:
+      - Gazebo Harmonic owns the rigid 70 mm surgical fixture base (full collision active!).
+      - The 3D Volumetric FEM Engine (silicone_fem_cosim_node / SOFA) owns the deformable
+        165.56 x 116.75 x 10.0 mm silicone pad's indentation, puncture threshold, cutting
+        resistance, sliding friction, deformation, and 6-axis reaction wrench.
+    This prevents conflicting double-physics between Gazebo's rigid box and the FEM solver.
+  -->
+  <model name="silicone_skin">
+    <static>true</static>
+
+    <!-- Rigid surgical fixture base (owned by Gazebo Harmonic DART) -->
+    <link name="fixture_base_link">
+      <pose>0 0 0.035 0 0 0</pose>
+      <collision name="fixture_collision">
+        <geometry><box><size>0.180 0.130 0.070</size></box></geometry>
+        <surface>
+          <friction><ode><mu>0.70</mu><mu2>0.70</mu2></ode></friction>
+          <contact><ode><kp>200000.0</kp><kd>50.0</kd></ode></contact>
+        </surface>
+      </collision>
+      <visual name="fixture_visual">
+        <geometry><box><size>0.180 0.130 0.070</size></box></geometry>
+        <material>
+          <ambient>0.16 0.18 0.21 1.0</ambient>
+          <diffuse>0.22 0.25 0.29 1.0</diffuse>
+          <specular>0.25 0.25 0.28 1.0</specular>
+        </material>
+      </visual>
+    </link>
+
+    <!-- Silicone pad visual reference in Gazebo (deformable contact & penetration owned by FEM solver) -->
+    <link name="silicone_pad_link">
+      <pose>0 0 0.070 0 0 0</pose>
+      <visual name="silicone_pad_visual">
+        <geometry>
+          <mesh><uri>package://surgisuture_simulation/models/silicone_skin/meshes/silicone_pad_incised.stl</uri></mesh>
+        </geometry>
+        <material>
+          <ambient>0.75 0.52 0.45 1.0</ambient>
+          <diffuse>0.88 0.62 0.54 1.0</diffuse>
+          <specular>0.08 0.07 0.07 1.0</specular>
+        </material>
+      </visual>
+      <visual name="incision_groove_visual">
+        <geometry>
+          <mesh><uri>package://surgisuture_simulation/models/silicone_skin/meshes/incision_groove.stl</uri></mesh>
+        </geometry>
+        <material>
+          <ambient>0.45 0.06 0.08 1.0</ambient>
+          <diffuse>0.62 0.09 0.11 1.0</diffuse>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

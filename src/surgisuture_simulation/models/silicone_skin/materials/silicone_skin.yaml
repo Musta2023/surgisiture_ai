@@ -1,0 +1,33 @@
+# Silicone Skin Phantom — Configurable Geometry, Contact & Future Deformable Parameters
+silicone_skin:
+  world_pose:
+    x: 0.350
+    y: -0.030
+    z: 0.000
+    roll: 0.0
+    pitch: 0.0
+    yaw: 0.0
+  fixture_height_m: 0.070
+  pad_dimensions_m:
+    length_x: 0.16556
+    width_y: 0.11675
+    thickness_z: 0.010
+  top_surface_world_z_m: 0.080
+  incision:
+    orientation: "linear_along_x"
+    length_m: 0.080
+    width_m: 0.003
+    depth_m: 0.0035
+    center_world_m: [0.350, -0.030, 0.080]
+  physical_model_v1:
+    type: "rigid_with_compliant_contact"
+    density_kg_m3: 1070.0
+    mu: 1.15
+    kp: 25000.0
+    kd: 80.0
+    penetration_note: "Visual groove only in v1; needle penetration is NOT faked by disabling collisions."
+  deformable_model_v2_roadmap:
+    engine_target: "Gazebo Harmonic soft-body / FEM plugin"
+    youngs_modulus_pa: 60000.0
+    poissons_ratio: 0.48
+    tear_force_threshold_n: 1.8

@@ -1,0 +1,282 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <!--
+    SURGISUTURE AI — Complete Surgical Suturing Training World (Gazebo Harmonic / DART 1 kHz)
+    Robot base is spawned at world origin (0, 0, 0).
+    Silicone skin training phantom is placed at (0.350, -0.030, 0.000) with top surface at z = 0.080 m.
+    Linear incision runs along X at y = -0.030 m; Entry (green) at y = -0.040 m, Exit (red) at y = -0.020 m.
+  -->
+  <world name="surgisuture_training">
+    <physics name="dart_1ms" type="dart">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact"/>
+    <plugin filename="surgisuture_silicone_tissue_support" name="surgisuture::SiliconeTissueSupportSystem">
+      <needle_model>surgical_needle</needle_model>
+      <needle_link>needle_link</needle_link>
+      <topic>/cosim/gz/tissue_support_state</topic>
+    </plugin>
+
+    <gravity>0 0 -9.81</gravity>
+
+    <scene>
+      <ambient>0.48 0.48 0.50 1.0</ambient>
+      <background>0.16 0.18 0.22 1.0</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <!-- Complete Gazebo Harmonic GUI configuration framing robot, silicone pad, incision, and needle -->
+    <gui fullscreen="0">
+      <plugin filename="MinimalScene" name="3D View">
+        <gz-gui>
+          <title>SURGISUTURE AI — Surgical Training View</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">docked</property>
+        </gz-gui>
+        <engine>ogre2</engine>
+        <scene>scene</scene>
+        <ambient_light>0.48 0.48 0.50</ambient_light>
+        <background_color>0.16 0.18 0.22</background_color>
+        <camera_pose>0.68 -0.45 0.40 0 0.42 2.25</camera_pose>
+        <camera_clip>
+          <near>0.01</near>
+          <far>50.0</far>
+        </camera_clip>
+      </plugin>
+
+      <plugin filename="EntityContextMenuPlugin" name="Entity context menu">
+        <gz-gui>
+          <property key="state" type="string">floating</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="GzSceneManager" name="Scene Manager">
+        <gz-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="InteractiveViewControl" name="Interactive view control">
+        <gz-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="CameraTracking" name="Camera Tracking">
+        <gz-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="WorldControl" name="World control">
+        <gz-gui>
+          <title>World control</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="height">72</property>
+          <property type="double" key="z">1</property>
+          <property type="string" key="state">floating</property>
+          <anchors target="3D View">
+            <line own="left" target="left"/>
+            <line own="bottom" target="bottom"/>
+          </anchors>
+        </gz-gui>
+        <play_pause>true</play_pause>
+        <step>true</step>
+        <start_paused>false</start_paused>
+        <use_event>true</use_event>
+      </plugin>
+      <plugin filename="WorldStats" name="World stats">
+        <gz-gui>
+          <title>World stats</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="height">110</property>
+          <property type="double" key="width">290</property>
+          <property type="double" key="z">1</property>
+          <property type="string" key="state">floating</property>
+          <anchors target="3D View">
+            <line own="right" target="right"/>
+            <line own="bottom" target="bottom"/>
+          </anchors>
+        </gz-gui>
+        <sim_time>true</sim_time>
+        <real_time>true</real_time>
+        <real_time_factor>true</real_time_factor>
+        <iterations>true</iterations>
+      </plugin>
+      <plugin filename="EntityTree" name="Entity tree"/>
+    </gui>
+
+    <!-- Primary surgical overhead lamp + soft fill light -->
+    <light type="directional" name="surgical_overhead_lamp">
+      <cast_shadows>true</cast_shadows>
+      <pose>0.55 -0.45 1.80 0 0 0</pose>
+      <diffuse>0.95 0.96 0.98 1.0</diffuse>
+      <specular>0.35 0.35 0.38 1.0</specular>
+      <direction>-0.25 0.22 -0.94</direction>
+    </light>
+    <light type="directional" name="surgical_fill_light">
+      <cast_shadows>false</cast_shadows>
+      <pose>-0.6 0.6 1.2 0 0 0</pose>
+      <diffuse>0.35 0.38 0.42 1.0</diffuse>
+      <specular>0.10 0.10 0.10 1.0</specular>
+      <direction>0.4 -0.4 -0.8</direction>
+    </light>
+
+    <!-- Surgical benchtop ground plane -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>10 10</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction><ode><mu>0.85</mu><mu2>0.85</mu2></ode></friction>
+            <contact><ode><kp>250000.0</kp><kd>60.0</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>10 10</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.30 0.33 0.38 1.0</ambient>
+            <diffuse>0.36 0.40 0.45 1.0</diffuse>
+            <specular>0.05 0.05 0.05 1.0</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Subtle World Coordinate Frame Reference Triad at (-0.14, -0.14, 0.002) -->
+    <model name="world_reference_triad">
+      <static>true</static>
+      <pose>-0.14 -0.14 0.002 0 0 0</pose>
+      <link name="triad_link">
+        <visual name="x_axis">
+          <pose>0.03 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.002</radius><length>0.06</length></cylinder></geometry>
+          <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material>
+        </visual>
+        <visual name="y_axis">
+          <pose>0 0.03 0 1.5708 0 0</pose>
+          <geometry><cylinder><radius>0.002</radius><length>0.06</length></cylinder></geometry>
+          <material><ambient>0.1 0.9 0.1 1</ambient><diffuse>0.1 0.9 0.1 1</diffuse></material>
+        </visual>
+        <visual name="z_axis">
+          <pose>0 0 0.03 0 0 0</pose>
+          <geometry><cylinder><radius>0.002</radius><length>0.06</length></cylinder></geometry>
+          <material><ambient>0.1 0.4 0.95 1</ambient><diffuse>0.1 0.4 0.95 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Visual-only Suture Target Pair (Green Entry, Red Exit) & Blue Planned Trajectory Arc -->
+    <model name="suture_target_markers">
+      <static>true</static>
+      <link name="markers_link">
+        <!-- ENTRY POINT (Green): (0.350, -0.040, 0.0815) -->
+        <visual name="entry_point_marker">
+          <pose>0.350 -0.040 0.0815 0 0 0</pose>
+          <geometry><sphere><radius>0.0025</radius></sphere></geometry>
+          <material>
+            <ambient>0.05 0.85 0.20 1.0</ambient>
+            <diffuse>0.05 0.95 0.25 1.0</diffuse>
+            <emissive>0.02 0.35 0.08 1.0</emissive>
+          </material>
+        </visual>
+        <!-- EXIT POINT (Red): (0.350, -0.020, 0.0815) -->
+        <visual name="exit_point_marker">
+          <pose>0.350 -0.020 0.0815 0 0 0</pose>
+          <geometry><sphere><radius>0.0025</radius></sphere></geometry>
+          <material>
+            <ambient>0.92 0.15 0.15 1.0</ambient>
+            <diffuse>0.98 0.18 0.18 1.0</diffuse>
+            <emissive>0.35 0.04 0.04 1.0</emissive>
+          </material>
+        </visual>
+        <!-- PLANNED NEEDLE TRAJECTORY (Blue waypoints) -->
+        <visual name="traj_pt_1">
+          <pose>0.350 -0.040 0.100 0 0 0</pose>
+          <geometry><sphere><radius>0.0014</radius></sphere></geometry>
+          <material><ambient>0.10 0.45 0.95 1</ambient><diffuse>0.10 0.50 1.0 1</diffuse></material>
+        </visual>
+        <visual name="traj_pt_2">
+          <pose>0.350 -0.040 0.090 0 0 0</pose>
+          <geometry><sphere><radius>0.0014</radius></sphere></geometry>
+          <material><ambient>0.10 0.45 0.95 1</ambient><diffuse>0.10 0.50 1.0 1</diffuse></material>
+        </visual>
+        <visual name="traj_pt_3">
+          <pose>0.350 -0.035 0.0815 0 0 0</pose>
+          <geometry><sphere><radius>0.0014</radius></sphere></geometry>
+          <material><ambient>0.10 0.45 0.95 1</ambient><diffuse>0.10 0.50 1.0 1</diffuse></material>
+        </visual>
+        <visual name="traj_pt_4">
+          <pose>0.350 -0.030 0.0820 0 0 0</pose>
+          <geometry><sphere><radius>0.0014</radius></sphere></geometry>
+          <material><ambient>0.10 0.45 0.95 1</ambient><diffuse>0.10 0.50 1.0 1</diffuse></material>
+        </visual>
+        <visual name="traj_pt_5">
+          <pose>0.350 -0.025 0.0815 0 0 0</pose>
+          <geometry><sphere><radius>0.0014</radius></sphere></geometry>
+          <material><ambient>0.10 0.45 0.95 1</ambient><diffuse>0.10 0.50 1.0 1</diffuse></material>
+        </visual>
+        <visual name="traj_pt_6">
+          <pose>0.350 -0.020 0.095 0 0 0</pose>
+          <geometry><sphere><radius>0.0014</radius></sphere></geometry>
+          <material><ambient>0.10 0.45 0.95 1</ambient><diffuse>0.10 0.50 1.0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Modular Workstation Baseplate (560 x 510 x 10 mm, top surface at z = 0) -->
+    <include>
+      <uri>package://surgisuture_simulation/models/workstation</uri>
+      <name>workstation</name>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+
+    <!-- Zone B: Concept 2 Passive Two-Point V-Cradle Needle Holder -->
+    <include>
+      <uri>package://surgisuture_simulation/models/needle_holder</uri>
+      <name>needle_holder</name>
+      <pose>0.310 0.165 0.000 0 0 0</pose>
+    </include>
+
+    <!-- Zone D: Concept 3 Multi-Slot Oriented Needle Repositioning & Deposit Station -->
+    <include>
+      <uri>package://surgisuture_simulation/models/needle_reposition_station</uri>
+      <name>needle_reposition_station</name>
+      <pose>0.280 -0.195 0.000 0 0 0</pose>
+    </include>
+
+  </world>
+</sdf>

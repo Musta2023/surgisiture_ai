@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="workstation">
+    <static>true</static>
+    <link name="workstation_baseplate_link">
+      <collision name="baseplate_collision">
+        <pose>0.180 -0.015 -0.005 0 0 0</pose>
+        <geometry><box><size>0.560 0.510 0.010</size></box></geometry>
+        <surface>
+          <friction><ode><mu>0.80</mu><mu2>0.80</mu2></ode></friction>
+          <contact><ode><kp>250000.0</kp><kd>60.0</kd></ode></contact>
+        </surface>
+      </collision>
+      <visual name="baseplate_visual">
+        <geometry>
+          <mesh><uri>package://surgisuture_simulation/models/workstation/meshes/workstation_baseplate.stl</uri></mesh>
+        </geometry>
+        <material>
+          <ambient>0.15 0.17 0.20 1.0</ambient>
+          <diffuse>0.22 0.25 0.29 1.0</diffuse>
+          <specular>0.12 0.12 0.14 1.0</specular>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

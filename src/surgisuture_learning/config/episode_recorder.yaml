@@ -1,0 +1,16 @@
+# SURGISUTURE AI — Synchronized Episode Recorder Configuration (LeRobot / ACT / Diffusion Policy)
+recorder:
+  output_dir: "/home/team/surgisuture_ws/datasets/surgisuture_episodes"
+  mission_id: "mission_001"
+  sample_rate_hz: 20.0
+  auto_segment_on_fsm: true
+  save_camera_images: true
+  camera_topic: "/camera/image_raw"
+  gripper_has_physical_sensor: false  # CRITICAL: MG996R 360 has NO position sensor; command != observation
+  arm_joint_names:
+    - joint_1
+    - joint_2
+    - joint_3
+    - joint_4
+    - joint_5
+    - joint_6

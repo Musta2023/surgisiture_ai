@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!--
+    Concept 2 Passive Two-Point V-Cradle Needle Holder (Zone B)
+    Collision geometry is decomposed into exact primitive boxes so the 28 mm x 16 mm
+    central gripper cutout and V-cradle seat remain 100% OPEN (never filled by a convex hull!).
+    Includes DetachableJoint retention to hold surgical_needle stably until gripper grasp handoff.
+  -->
+  <model name="needle_holder">
+    <static>true</static>
+    <link name="needle_holder_link">
+      <inertial>
+        <pose>0.0 0.00032 0.03655 0 0 0</pose>
+        <mass>0.15759</mass>
+        <inertia>
+          <ixx>0.0001486</ixx><ixy>0.0</ixy><ixz>0.0</ixz>
+          <iyy>0.0001367</iyy><iyz>-0.0000030</iyz><izz>0.0000572</izz>
+        </inertia>
+      </inertial>
+
+      <!-- Decomposed primitive collisions preserving the open 28 mm central gripper cutout -->
+      <collision name="holder_base_col">
+        <pose>0.0 0.0 0.004 0 0 0</pose>
+        <geometry><box><size>0.068 0.054 0.008</size></box></geometry>
+      </collision>
+      <collision name="holder_pedestal_col">
+        <pose>0.0 0.0 0.038 0 0 0</pose>
+        <geometry><box><size>0.032 0.048 0.060</size></box></geometry>
+      </collision>
+      <!-- Left swage pillar (y in [-0.022, -0.014], stops below V-seat at z=0.098) -->
+      <collision name="holder_pillar_swage_col">
+        <pose>0.0 -0.018 0.086 0 0 0</pose>
+        <geometry><box><size>0.020 0.008 0.024</size></box></geometry>
+      </collision>
+      <!-- Right tip-guard pillar (y in [+0.015, +0.024]) -->
+      <collision name="holder_pillar_tip_col">
+        <pose>0.0 0.0195 0.086 0 0 0</pose>
+        <geometry><box><size>0.020 0.009 0.024</size></box></geometry>
+      </collision>
+
+      <visual name="needle_holder_visual">
+        <geometry>
+          <mesh><uri>package://surgisuture_simulation/models/needle_holder/meshes/needle_holder_visual.stl</uri></mesh>
+        </geometry>
+        <material>
+          <ambient>0.12 0.30 0.58 1.0</ambient>
+          <diffuse>0.18 0.45 0.85 1.0</diffuse>
+          <specular>0.20 0.22 0.25 1.0</specular>
+        </material>
+      </visual>
+    </link>
+
+    <!-- Passive cradle retention: holds needle securely inside Zone B holder until gripper handoff -->
+    <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+      <parent_link>needle_holder_link</parent_link>
+      <child_model>surgical_needle</child_model>
+      <child_link>needle_link</child_link>
+      <attach_topic>/suturing/gz/holder/attach</attach_topic>
+      <detach_topic>/suturing/gz/holder/detach</detach_topic>
+      <output_topic>/suturing/gz/holder/attach_state</output_topic>
+      <suppress_child_warning>true</suppress_child_warning>
+    </plugin>
+  </model>
+</sdf>

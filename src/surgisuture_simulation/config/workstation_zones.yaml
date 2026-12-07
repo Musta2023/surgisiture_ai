@@ -1,0 +1,54 @@
+# SURGISUTURE AI — 4-Zone Workstation Layout & TF Frame Coordinates (in base_link frame, meters)
+frame_id: "base_link"
+
+zones:
+  zone_a_home:
+    description: "Safe elevated HOME posture clear of all fixtures"
+    tcp_xyz_m: [0.340, -0.030, 0.160]
+    joints_rad: [0.0, -0.457, 0.658, 0.0, 0.042, 0.0]
+
+  zone_b_needle_holder:
+    description: "Concept 2 passive two-point V-cradle storage holder with tip shield"
+    base_xyz_m: [0.310, 0.165, 0.000]
+    rpy_rad: [0.0, 0.0, 0.0]
+    needle_center_offset_m: [0.0, 0.0, 0.106]
+    needle_grasp_offset_m: [0.0, 0.0, 0.090]
+    approach_clearance_z_m: 0.045
+
+  zone_c_silicone_pad:
+    description: "Synthetic silicone skin pad (165.56 x 116.75 x 10.0 mm) on 70 mm fixture"
+    base_xyz_m: [0.350, -0.030, 0.000]
+    surface_xyz_m: [0.350, -0.030, 0.080]
+    incision_length_m: 0.080
+    suture_pairs:
+      - pair_index: 0
+        entry_xyz_m: [0.335, -0.040, 0.080]
+        exit_xyz_m:  [0.335, -0.020, 0.080]
+      - pair_index: 1
+        entry_xyz_m: [0.355, -0.040, 0.080]
+        exit_xyz_m:  [0.355, -0.020, 0.080]
+      - pair_index: 2
+        entry_xyz_m: [0.375, -0.040, 0.080]
+        exit_xyz_m:  [0.375, -0.020, 0.080]
+
+  zone_d_reposition_station:
+    description: "Concept 3 multi-slot needle repositioning & deposit station (-20, 0, +20 deg)"
+    base_xyz_m: [0.280, -0.195, 0.000]
+    rpy_rad: [0.0, 0.0, 0.0]
+    reposition_z_m: 0.090
+    approach_clearance_z_m: 0.045
+    slots:
+      - slot_id: 0
+        offset_xyz_m: [-0.038, 0.0, 0.090]
+        yaw_deg: -20.0
+      - slot_id: 1
+        offset_xyz_m: [0.000, 0.0, 0.090]
+        yaw_deg: 0.0
+      - slot_id: 2
+        offset_xyz_m: [0.038, 0.0, 0.090]
+        yaw_deg: 20.0
+
+camera_logitech_c920:
+  description: "Overhead eye-to-hand RGB camera observing Zones B, C, and D"
+  mount_xyz_m: [0.330, -0.015, 0.520]
+  fov_deg: 78.0

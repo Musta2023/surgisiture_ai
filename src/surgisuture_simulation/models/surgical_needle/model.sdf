@@ -1,0 +1,116 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!--
+    SURGISUTURE AI — Curved Surgical Suturing Needle (R = 16 mm, 150 deg arc, Y-Z plane)
+    Frame origin: center of curvature (0, 0, 0).
+      - Swage/eye end: (0, -0.0155, -0.0041) m
+      - Bottom of arc: (0,  0.0000, -0.0160) m
+      - Sharp tip:     (0, +0.0156, -0.0035) m
+    Mass note: Real AISI 316L steel mass for this volume is 0.44 g (0.000441 kg).
+    Stabilized simulation mass is set to 5.0 g (0.005 kg) with positive-definite inertia
+    to prevent DART rigid-body mass-ratio instability with 300 g manipulator links.
+  -->
+  <model name="surgical_needle">
+    <static>false</static>
+
+    <link name="needle_link">
+      <inertial>
+        <pose>0.0 -0.002638 -0.012394 0 0 0</pose>
+        <mass>0.005</mass>
+        <inertia>
+          <ixx>0.00000098</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>0.00000056</iyy>
+          <iyz>0.00000007</iyz>
+          <izz>0.00000092</izz>
+        </inertia>
+      </inertial>
+
+      <visual name="needle_visual">
+        <geometry>
+          <mesh>
+            <uri>package://surgisuture_simulation/models/surgical_needle/meshes/surgical_needle_visual.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.40 0.42 0.45 1.0</ambient>
+          <diffuse>0.78 0.80 0.84 1.0</diffuse>
+          <specular>0.90 0.92 0.95 1.0</specular>
+        </material>
+      </visual>
+
+      <!-- 6 simplified capsule segments tracing the exact 150 deg circular arc (no oversized sphere!) -->
+      <collision name="needle_seg_1">
+        <pose>0.0 -0.013856 -0.007213 -2.661627 0 0</pose>
+        <geometry><capsule><radius>0.000805</radius><length>0.006926</length></capsule></geometry>
+        <surface>
+          <friction><ode><mu>0.60</mu><mu2>0.60</mu2></ode></friction>
+          <contact><ode><kp>250000.0</kp><kd>40.0</kd><min_depth>0.0002</min_depth><max_vel>0.05</max_vel></ode></contact>
+        </surface>
+      </collision>
+      <collision name="needle_seg_2">
+        <pose>0.0 -0.009509 -0.012393 -2.225295 0 0</pose>
+        <geometry><capsule><radius>0.000805</radius><length>0.006926</length></capsule></geometry>
+        <surface>
+          <friction><ode><mu>0.60</mu><mu2>0.60</mu2></ode></friction>
+          <contact><ode><kp>250000.0</kp><kd>40.0</kd><min_depth>0.0002</min_depth><max_vel>0.05</max_vel></ode></contact>
+        </surface>
+      </collision>
+      <collision name="needle_seg_3">
+        <pose>0.0 -0.003381 -0.015250 -1.788962 0 0</pose>
+        <geometry><capsule><radius>0.000805</radius><length>0.006926</length></capsule></geometry>
+        <surface>
+          <friction><ode><mu>0.60</mu><mu2>0.60</mu2></ode></friction>
+          <contact><ode><kp>250000.0</kp><kd>40.0</kd><min_depth>0.0002</min_depth><max_vel>0.05</max_vel></ode></contact>
+        </surface>
+      </collision>
+      <collision name="needle_seg_4">
+        <pose>0.0 0.003381 -0.015250 -1.352630 0 0</pose>
+        <geometry><capsule><radius>0.000805</radius><length>0.006926</length></capsule></geometry>
+        <surface>
+          <friction><ode><mu>0.60</mu><mu2>0.60</mu2></ode></friction>
+          <contact><ode><kp>250000.0</kp><kd>40.0</kd><min_depth>0.0002</min_depth><max_vel>0.05</max_vel></ode></contact>
+        </surface>
+      </collision>
+      <collision name="needle_seg_5">
+        <pose>0.0 0.009509 -0.012393 -0.916298 0 0</pose>
+        <geometry><capsule><radius>0.000805</radius><length>0.006926</length></capsule></geometry>
+        <surface>
+          <friction><ode><mu>0.60</mu><mu2>0.60</mu2></ode></friction>
+          <contact><ode><kp>250000.0</kp><kd>40.0</kd><min_depth>0.0002</min_depth><max_vel>0.05</max_vel></ode></contact>
+        </surface>
+      </collision>
+      <collision name="needle_seg_6">
+        <pose>0.0 0.013856 -0.007213 -0.479966 0 0</pose>
+        <geometry><capsule><radius>0.000805</radius><length>0.006926</length></capsule></geometry>
+        <surface>
+          <friction><ode><mu>0.60</mu><mu2>0.60</mu2></ode></friction>
+          <contact><ode><kp>250000.0</kp><kd>40.0</kd><min_depth>0.0002</min_depth><max_vel>0.05</max_vel></ode></contact>
+        </surface>
+      </collision>
+
+      <sensor name="needle_contact_sensor" type="contact">
+        <always_on>true</always_on>
+        <update_rate>100</update_rate>
+        <topic>/suturing/gz/needle/contact</topic>
+        <contact>
+          <collision>needle_seg_1</collision>
+          <collision>needle_seg_2</collision>
+          <collision>needle_seg_3</collision>
+          <collision>needle_seg_4</collision>
+          <collision>needle_seg_5</collision>
+          <collision>needle_seg_6</collision>
+        </contact>
+      </sensor>
+    </link>
+
+    <!-- Publish live ground-truth needle pose in Gazebo world frame for verification & monitoring -->
+    <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
+      <publish_link_pose>false</publish_link_pose>
+      <publish_nested_model_pose>true</publish_nested_model_pose>
+      <use_pose_vector_msg>false</use_pose_vector_msg>
+      <update_frequency>30</update_frequency>
+    </plugin>
+  </model>
+</sdf>

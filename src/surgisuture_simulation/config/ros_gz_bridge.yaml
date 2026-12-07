@@ -1,0 +1,90 @@
+# ROS 2 <-> Gazebo Harmonic Topic Bridges for SURGISUTURE AI
+- ros_topic_name: "/clock"
+  gz_topic_name: "/clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS
+
+# Gripper DetachableJoint (link_6 <-> surgical_needle)
+- ros_topic_name: "/suturing/gz/needle/attach"
+  gz_topic_name: "/suturing/gz/needle/attach"
+  ros_type_name: "std_msgs/msg/Empty"
+  gz_type_name: "gz.msgs.Empty"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/suturing/gz/needle/detach"
+  gz_topic_name: "/suturing/gz/needle/detach"
+  ros_type_name: "std_msgs/msg/Empty"
+  gz_type_name: "gz.msgs.Empty"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/suturing/gz/needle/attach_state"
+  gz_topic_name: "/suturing/gz/needle/attach_state"
+  ros_type_name: "std_msgs/msg/String"
+  gz_type_name: "gz.msgs.StringMsg"
+  direction: GZ_TO_ROS
+
+# Zone B Needle Holder DetachableJoint (needle_holder_link <-> surgical_needle)
+- ros_topic_name: "/suturing/gz/holder/attach"
+  gz_topic_name: "/suturing/gz/holder/attach"
+  ros_type_name: "std_msgs/msg/Empty"
+  gz_type_name: "gz.msgs.Empty"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/suturing/gz/holder/detach"
+  gz_topic_name: "/suturing/gz/holder/detach"
+  ros_type_name: "std_msgs/msg/Empty"
+  gz_type_name: "gz.msgs.Empty"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/suturing/gz/holder/attach_state"
+  gz_topic_name: "/suturing/gz/holder/attach_state"
+  ros_type_name: "std_msgs/msg/String"
+  gz_type_name: "gz.msgs.StringMsg"
+  direction: GZ_TO_ROS
+
+# Zone D Repositioning Station DetachableJoint (reposition_station_link <-> surgical_needle)
+- ros_topic_name: "/suturing/gz/reposition/attach"
+  gz_topic_name: "/suturing/gz/reposition/attach"
+  ros_type_name: "std_msgs/msg/Empty"
+  gz_type_name: "gz.msgs.Empty"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/suturing/gz/reposition/detach"
+  gz_topic_name: "/suturing/gz/reposition/detach"
+  ros_type_name: "std_msgs/msg/Empty"
+  gz_type_name: "gz.msgs.Empty"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/suturing/gz/reposition/attach_state"
+  gz_topic_name: "/suturing/gz/reposition/attach_state"
+  ros_type_name: "std_msgs/msg/String"
+  gz_type_name: "gz.msgs.StringMsg"
+  direction: GZ_TO_ROS
+
+# Live Gazebo ground-truth pose of surgical_needle
+- ros_topic_name: "/suturing/gz/needle/pose"
+  gz_topic_name: "/model/surgical_needle/pose"
+  ros_type_name: "geometry_msgs/msg/PoseStamped"
+  gz_type_name: "gz.msgs.Pose"
+  direction: GZ_TO_ROS
+
+# Contact sensors
+- ros_topic_name: "/suturing/gz/needle/contact"
+  gz_topic_name: "/suturing/gz/needle/contact"
+  ros_type_name: "ros_gz_interfaces/msg/Contacts"
+  gz_type_name: "gz.msgs.Contacts"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/suturing/gz/silicone/contact"
+  gz_topic_name: "/suturing/gz/silicone/contact"
+  ros_type_name: "ros_gz_interfaces/msg/Contacts"
+  gz_type_name: "gz.msgs.Contacts"
+  direction: GZ_TO_ROS
+
+# Bidirectional FEM -> Gazebo 1 kHz silicone tissue-channel support state
+- ros_topic_name: "/cosim/gz/tissue_support_state"
+  gz_topic_name: "/cosim/gz/tissue_support_state"
+  ros_type_name: "std_msgs/msg/String"
+  gz_type_name: "gz.msgs.StringMsg"
+  direction: ROS_TO_GZ

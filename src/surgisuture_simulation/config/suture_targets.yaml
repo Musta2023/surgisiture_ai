@@ -1,0 +1,67 @@
+# SURGISUTURE AI — Configurable Surgical Suture Target Pair & Planned Trajectory
+#
+# Calculated directly from silicone_skin placement:
+#   - Pad center (world): [0.350, -0.030, 0.080] m
+#   - Linear incision: X in [0.310, 0.390] m, Y = -0.030 m, Z = 0.080 m
+#   - Entry & Exit lie on OPPOSITE sides of the incision (+/- 10 mm in Y), on the top silicone surface.
+#   - Configurable without editing any URDF or SDF mesh.
+
+frame_id: "world"
+pair_index: 0
+
+silicone_surface:
+  center_x: 0.350
+  center_y: -0.030
+  surface_z: 0.080
+  surface_normal: [0.0, 0.0, 1.0]
+  incision_start: [0.310, -0.030, 0.080]
+  incision_end: [0.390, -0.030, 0.080]
+
+# Green marker in Gazebo & RViz
+entry_point:
+  x: 0.350
+  y: -0.040
+  z: 0.080
+  color_rgba: [0.05, 0.85, 0.20, 1.0]
+  marker_radius_m: 0.0025
+
+# Red marker in Gazebo & RViz
+exit_point:
+  x: 0.350
+  y: -0.020
+  z: 0.080
+  color_rgba: [0.92, 0.15, 0.15, 1.0]
+  marker_radius_m: 0.0025
+
+# Desired needle approach & bite orientation (world RPY, rad)
+approach_orientation_rpy:
+  roll: 0.0
+  pitch: 0.35   # ~20 deg downward approach toward silicone pad
+  yaw: 0.0
+
+# Planned trajectory waypoints (blue markers in Gazebo & RViz).
+# Note: v1 uses rigid silicone surface contact + intended bite visualization (penetration not faked).
+trajectory:
+  color_rgba: [0.10, 0.45, 0.95, 0.9]
+  standoff_height_m: 0.035
+  surface_contact_clearance_m: 0.000
+  intended_bite_depth_visual_m: 0.006  # Visual arc depth for planned path display only
+  waypoints_xyz:
+    - name: "home_ready"
+      xyz: [0.350, -0.040, 0.120]
+      phase: "APPROACH_HOME"
+    - name: "pre_entry_hover"
+      xyz: [0.350, -0.040, 0.100]
+      phase: "APPROACH_ENTRY"
+    - name: "entry_contact"
+      xyz: [0.350, -0.040, 0.080]
+      phase: "ENTRY_CONTACT"
+    - name: "incision_bridge_arc"
+      xyz: [0.350, -0.030, 0.082]
+      phase: "SURFACE_TRAVERSE"
+    - name: "exit_contact"
+      xyz: [0.350, -0.020, 0.080]
+      phase: "EXIT_REACHED"
+    - name: "post_exit_retract"
+      xyz: [0.350, -0.020, 0.115]
+      phase: "RETRACT_AND_VALIDATE"

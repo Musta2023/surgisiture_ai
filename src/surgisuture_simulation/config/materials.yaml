@@ -1,0 +1,113 @@
+# SURGISUTURE AI — Configurable 3D-Printed Structural Plastic & Surgical Material Properties
+#
+# ASSUMPTION NOTICE (Phase B — Confirmation Required):
+# The exact filament type (PLA, PETG, or ABS) and print infill percentage are not
+# recorded in the CAD STEP file. The baseline simulation uses 'petg' with an effective
+# infill factor of 0.90 (effective density ~1143 kg/m^3, close to solid printed structural parts).
+# Change `active_robot_material` and `infill_factor` once the physical print spec is confirmed.
+
+active_robot_material: petg
+infill_factor: 0.90  # 0.40..1.00 (fraction of solid filament density accounting for walls + infill)
+
+robot_materials:
+  pla:
+    description: "Polylactic Acid (PLA) — rigid, low-warp 3D printing filament"
+    solid_density_kg_m3: 1240.0
+    effective_density_kg_m3: 1116.0  # at 0.90 infill factor
+    visual:
+      rgba: [0.22, 0.25, 0.29, 1.0]
+      ambient: [0.20, 0.23, 0.27, 1.0]
+      diffuse: [0.24, 0.27, 0.31, 1.0]
+      specular: [0.12, 0.12, 0.14, 1.0]
+    surface:
+      mu: 0.45
+      mu2: 0.45
+      kp: 200000.0
+      kd: 50.0
+      min_depth: 0.0005
+      max_vel: 0.1
+
+  petg:
+    description: "Polyethylene Terephthalate Glycol (PETG) — tough structural filament (default assumed)"
+    solid_density_kg_m3: 1270.0
+    effective_density_kg_m3: 1143.0  # at 0.90 infill factor
+    visual:
+      rgba: [0.22, 0.25, 0.29, 1.0]
+      ambient: [0.20, 0.23, 0.27, 1.0]
+      diffuse: [0.24, 0.27, 0.31, 1.0]
+      specular: [0.15, 0.15, 0.18, 1.0]
+    surface:
+      mu: 0.50
+      mu2: 0.50
+      kp: 180000.0
+      kd: 50.0
+      min_depth: 0.0005
+      max_vel: 0.1
+
+  abs:
+    description: "Acrylonitrile Butadiene Styrene (ABS) — lightweight, heat-resistant filament"
+    solid_density_kg_m3: 1040.0
+    effective_density_kg_m3: 936.0  # at 0.90 infill factor
+    visual:
+      rgba: [0.20, 0.23, 0.27, 1.0]
+      ambient: [0.18, 0.21, 0.25, 1.0]
+      diffuse: [0.22, 0.25, 0.29, 1.0]
+      specular: [0.10, 0.10, 0.12, 1.0]
+    surface:
+      mu: 0.55
+      mu2: 0.55
+      kp: 160000.0
+      kd: 45.0
+      min_depth: 0.0005
+      max_vel: 0.1
+
+# Accent & specialized functional materials (visual separated from physical contact params)
+functional_materials:
+  gripper_jaw_contact:
+    description: "High-friction jaw gripping face for metallic surgical needle retention"
+    base_material: petg
+    surface:
+      mu: 1.40
+      mu2: 1.40
+      kp: 120000.0
+      kd: 30.0
+      min_depth: 0.0003
+      max_vel: 0.05
+
+  silicone_skin:
+    description: "Shore 00-30 / 10A medical training silicone phantom (rigid v1, deformable-ready)"
+    density_kg_m3: 1070.0
+    shore_hardness: "10A (nominal reference)"
+    visual:
+      rgba: [0.88, 0.62, 0.54, 1.0]
+      ambient: [0.75, 0.52, 0.45, 1.0]
+      diffuse: [0.88, 0.62, 0.54, 1.0]
+      specular: [0.08, 0.07, 0.07, 1.0]
+    surface:
+      mu: 1.15
+      mu2: 1.15
+      kp: 25000.0   # Softer compliant contact stiffness approximating skin surface
+      kd: 80.0
+      min_depth: 0.0005
+      max_vel: 0.02
+    deformable_future:
+      enabled: false
+      youngs_modulus_pa: 60000.0
+      poissons_ratio: 0.48
+      note: "v1 uses rigid body + compliant contact parameters; FEM/soft-body planned for v2"
+
+  surgical_steel_316l:
+    description: "AISI 316L stainless steel for curved surgical needle"
+    density_kg_m3: 8000.0
+    visual:
+      rgba: [0.80, 0.83, 0.86, 1.0]
+      ambient: [0.40, 0.42, 0.45, 1.0]
+      diffuse: [0.78, 0.80, 0.84, 1.0]
+      specular: [0.90, 0.92, 0.95, 1.0]
+    surface:
+      mu: 0.60
+      mu2: 0.60
+      kp: 250000.0
+      kd: 40.0
+      min_depth: 0.0002
+      max_vel: 0.05

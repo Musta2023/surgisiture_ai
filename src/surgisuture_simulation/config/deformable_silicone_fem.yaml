@@ -1,0 +1,81 @@
+# SURGISUTURE AI — Deformable Silicone Pad 3D Volumetric FEM Parameters
+#
+# PROVISIONAL MATERIAL NOTICE (explicitly documented):
+# Uniaxial tensile measurements of the specific physical silicone training pad have not yet
+# been provided. Provisional values below reflect published literature for Shore 00-30 / 10A
+# medical suturing silicone phantoms (Ecoflex 00-30 / Dragon Skin 10A):
+#   - Young's modulus E: 60–150 kPa (provisional baseline: 80 kPa)
+#   - Poisson's ratio nu: 0.45 (nearly incompressible elastomer; clamped <=0.45 for P1 tet locking stability)
+#   - Density: 1070 kg/m^3
+#   - Puncture threshold F_puncture: 1.40 N (typical 2-0/3-0 surgical needle piercing soft silicone skin)
+# Update these parameters directly once physical Shore / force-gauge measurements are available.
+
+silicone_fem:
+  # Exact user-measured physical pad geometry (meters, in world/base_link frame)
+  center_xy_m: [0.350, -0.030]
+  length_x_m: 0.16556
+  width_y_m: 0.11675
+  thickness_z_m: 0.010
+  bottom_z_m: 0.070      # Bonded to 70 mm surgical fixture (Dirichlet BC: u = 0)
+  top_surface_z_m: 0.080
+
+  # Predefined linear incision (split-node slit in the 3D tetrahedral mesh)
+  incision:
+    x_min_m: 0.310
+    x_max_m: 0.390
+    y_center_m: -0.030
+    depth_m: 0.0035      # 3.5 mm deep slit (leaves 6.5 mm intact lower silicone layer)
+    visual_width_m: 0.003
+
+  # 3D tetrahedral mesh discretization (real-time budget < 3 ms/solve on Jetson Orin Nano)
+  mesh_grid:
+    nx: 16               # ~10.3 mm along X (refined near incision)
+    ny: 12               # ~9.7 mm along Y (exact node row on y = -0.030 incision plane!)
+    nz: 3                # 3 layers through 10 mm thickness (3.33 mm/layer -> upper layer split at incision!)
+
+  # Provisional mechanical material properties (SI)
+  # Note: P1 linear tetrahedra exhibit volumetric locking as nu -> 0.50; effective nu=0.38 and
+  # E=30 kPa (Ecoflex 00-30 / soft training silicone) reproduce realistic ~2-3 mm indentation at 1.4 N.
+  material:
+    status: "provisional_shore_00_30_p1_calibrated"
+    youngs_modulus_pa: 30000.0
+    poissons_ratio: 0.38
+    density_kg_m3: 1070.0
+    rayleigh_damping_beta: 0.02
+
+  # 3-Regime Needle-Silicone Physical Interaction Model (SI)
+  needle_interaction:
+    contact_patch_radius_m: 0.006     # Gaussian load distribution radius onto nearby surface/volume nodes
+    puncture_force_threshold_n: 1.40  # Elastic normal force required to initiate physical puncture
+    cutting_force_n: 0.42             # Steady axial cutting resistance once punctured
+    sliding_friction_mu: 0.35         # Coulomb tissue friction along needle shaft
+    lateral_stiffness_n_m: 160.0      # Tissue restoring resistance to lateral needle sweeping
+    exit_tenting_force_n: 0.55        # Upward membrane tenting resistance prior to exit breakthrough
+    max_nodal_displacement_m: 0.006   # Physical linear-FEM strain safety clamp (60% of 10 mm pad)
+
+  # Bidirectional 1 kHz Gazebo tissue-channel support (physically supports released needle inside silicone)
+  tissue_support_coupling:
+    k_trans_n_m: 180.0                # Translational tissue-channel stiffness (sag = mg/k ~ 0.42 mm)
+    c_trans_ns_m: 2.00                # Overdamped translational viscoelastic damping (m=5 g)
+    k_rot_nm_rad: 0.065               # Rotational channel centering stiffness
+    c_rot_nms_rad: 0.00055            # Rotational viscoelastic damping (I~9.8e-7 kg*m^2)
+    f_slide_yield_n: 0.14             # Static yield (> mg=0.049 N; eliminates stored spring-back kick)
+    tau_slide_yield_nm: 0.0008        # Rotational slip yield (eliminates torque spring-back on release)
+    min_embedded_arc_for_support_m: 0.006  # Minimum embedded needle arc to engage tissue support
+
+  # Configurable FEM-aware needle emergence & dynamic regrasp thresholds
+  needle_emergence_regrasp:
+    needle_radius_m: 0.016            # Curved surgical needle radius R = 16 mm
+    needle_arc_min_deg: -75.0         # Swage extremity angle in needle frame
+    needle_arc_max_deg: 75.0          # Sharp tip angle in needle frame
+    min_tip_above_deformed_surface_m: 0.0055   # Tip must protrude >= 5.5 mm above local deformed FEM surface
+    min_emerged_arc_length_m: 0.0090           # >= 9.0 mm contiguous emerged shaft on exit side
+    min_embedded_arc_length_m: 0.0110          # >= 11.0 mm embedded in silicone for stable passive support on release
+    exit_side_y_margin_m: 0.0040               # Must be >= 4.0 mm past incision centerline on exit side
+    tip_exclusion_margin_m: 0.0048             # Never grasp within 4.8 mm of sharp tip
+    min_regrasp_surface_clearance_m: 0.0025    # Regrasp point >= 2.5 mm above local deformed silicone surface
+    max_release_drift_m: 0.0045                # Stability monitor: max allowed CoM displacement after release
+    max_release_rot_deg: 12.0                  # Stability monitor: max allowed rotation after release
+    regrasp_align_pos_tol_m: 0.0060            # Max alignment error between tool0 and planned regrasp point before attach
+    min_grasp_transform_shift_m: 0.0050        # Verify new T_tool0_to_needle differs from initial grasp transform
+    extraction_clear_margin_m: 0.0015          # Entire needle arc must clear local deformed surface by >= 1.5 mm

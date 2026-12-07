@@ -1,0 +1,101 @@
+# SURGISUTURE AI — Joint Limits, Gear Ratios, and CAD Reference Pose
+# Source CAD: SURGISUTURE_Assemblage_V2.step (7x MG996R servos)
+
+joint_limits:
+  joint_1:
+    role: base_yaw
+    axis: [0, 0, 1]
+    gear_ratio: 1.0  # Direct drive MG996R
+    has_position_limits: true
+    min_position: -1.570796
+    max_position: 1.570796
+    has_velocity_limits: true
+    max_velocity: 2.5
+    has_effort_limits: true
+    max_effort: 1.0
+    cad_reference_position: 0.0
+  joint_2:
+    role: shoulder_pitch
+    axis: [0, 1, 0]
+    gear_ratio: 4.0  # Planetary 20T sun / 60T ring (1 + 60/20 = 4:1)
+    has_position_limits: true
+    min_position: -1.570796
+    max_position: 1.570796
+    has_velocity_limits: true
+    max_velocity: 1.2
+    has_effort_limits: true
+    max_effort: 3.4
+    cad_reference_position: -0.400560
+  joint_3:
+    role: elbow_pitch
+    axis: [0, 1, 0]
+    gear_ratio: 7.0  # Planetary 12T sun / 72T ring (1 + 72/12 = 7:1)
+    has_position_limits: true
+    min_position: -1.570796
+    max_position: 2.094395
+    has_velocity_limits: true
+    max_velocity: 0.8
+    has_effort_limits: true
+    max_effort: 5.9
+    cad_reference_position: 0.850786
+  joint_4:
+    role: forearm_roll
+    axis: [1, 0, 0]
+    gear_ratio: 1.0  # Direct drive MG996R
+    has_position_limits: true
+    min_position: -1.570796
+    max_position: 1.570796
+    has_velocity_limits: true
+    max_velocity: 2.5
+    has_effort_limits: true
+    max_effort: 1.0
+    cad_reference_position: 0.0
+  joint_5:
+    role: wrist_pitch
+    axis: [0, 1, 0]
+    gear_ratio: 4.0  # Planetary 20T sun / 60T ring (1 + 60/20 = 4:1)
+    has_position_limits: true
+    min_position: -1.570796
+    max_position: 1.570796
+    has_velocity_limits: true
+    max_velocity: 1.2
+    has_effort_limits: true
+    max_effort: 3.4
+    cad_reference_position: -0.132903
+  joint_6:
+    role: wrist_roll
+    axis: [1, 0, 0]
+    gear_ratio: 1.0  # Direct drive MG996R
+    has_position_limits: true
+    min_position: -1.570796
+    max_position: 1.570796
+    has_velocity_limits: true
+    max_velocity: 2.5
+    has_effort_limits: true
+    max_effort: 1.0
+    cad_reference_position: 0.0
+  gripper_left_finger_joint:
+    role: gripper_parallel_jaw_left
+    axis: [0, 1, 0]
+    mechanism: crank_slider_r7.5mm_L12mm
+    has_position_limits: true
+    min_position: 0.0
+    max_position: 0.006  # 0..6 mm per jaw (0..12 mm total opening)
+    has_velocity_limits: true
+    max_velocity: 0.05
+    has_effort_limits: true
+    max_effort: 15.0
+    cad_reference_position: 0.002527
+  gripper_right_finger_joint:
+    role: gripper_parallel_jaw_right
+    axis: [0, -1, 0]
+    mimic_joint: gripper_left_finger_joint
+    mimic_multiplier: 1.0
+    has_position_limits: true
+    min_position: 0.0
+    max_position: 0.006
+    has_velocity_limits: true
+    max_velocity: 0.05
+    has_effort_limits: true
+    max_effort: 15.0
+    cad_reference_position: 0.002527
