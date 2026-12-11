@@ -10,6 +10,7 @@ from launch.actions import (
     IncludeLaunchDescription,
     RegisterEventHandler,
     SetEnvironmentVariable,
+    TimerAction,
 )
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
@@ -41,6 +42,11 @@ def generate_launch_description() -> LaunchDescription:
     )
     headless_arg = DeclareLaunchArgument(
         'headless', default_value='false', description='Run Gazebo server-only (-s)'
+    )
+    arm_controller_arg = DeclareLaunchArgument(
+        'arm_controller',
+        default_value='joint_trajectory_controller',
+        description='Active arm ros2_control controller (joint_trajectory_controller or forward_position_controller)',
     )
 
     if shutil.which('xacro'):
@@ -119,7 +125,7 @@ def generate_launch_description() -> LaunchDescription:
     arm_ctrl_spawner = Node(
         package='controller_manager',
         executable='spawner',
-        arguments=['joint_trajectory_controller', '--controller-manager', '/controller_manager'],
+        arguments=[LaunchConfiguration('arm_controller'), '--controller-manager', '/controller_manager'],
         output='screen',
     )
 
@@ -130,10 +136,24 @@ def generate_launch_description() -> LaunchDescription:
         output='screen',
     )
 
-    return LaunchDescription([
+    actions = [
         SetEnvironmentVariable(name='GZ_SIM_RESOURCE_PATH', value=gz_resource_path),
+    ]
+
+    # Auto-attach to Jetson desktop X11 display when launched from an SSH terminal without DISPLAY
+    if not os.environ.get('DISPLAY'):
+        for disp_num in ('1', '0'):
+            if os.path.exists(f'/tmp/.X11-unix/X{disp_num}'):
+                actions.append(SetEnvironmentVariable(name='DISPLAY', value=f':{disp_num}'))
+                gdm_xauth = f'/run/user/{os.getuid()}/gdm/Xauthority'
+                if not os.environ.get('XAUTHORITY') and os.path.exists(gdm_xauth):
+                    actions.append(SetEnvironmentVariable(name='XAUTHORITY', value=gdm_xauth))
+                break
+
+    actions.extend([
         world_arg,
         headless_arg,
+        arm_controller_arg,
         gz_sim,
         robot_state_publisher,
         clock_bridge,
@@ -141,7 +161,7 @@ def generate_launch_description() -> LaunchDescription:
         RegisterEventHandler(
             event_handler=OnProcessExit(
                 target_action=spawn_entity,
-                on_exit=[jsb_spawner],
+                on_exit=[TimerAction(period=2.5, actions=[jsb_spawner])],
             )
         ),
         RegisterEventHandler(
@@ -151,3 +171,5 @@ def generate_launch_description() -> LaunchDescription:
             )
         ),
     ])
+
+    return LaunchDescription(actions)

@@ -1,0 +1,59 @@
+digraph "01_global_system_architecture" {
+
+  graph [fontname="Liberation Sans", fontsize=11, bgcolor="#FFFFFF", pad="0.22", nodesep="0.38", ranksep="0.52", splines=polyline];
+  node  [fontname="Liberation Sans", fontsize=10, style="filled,rounded", shape=box, margin="0.14,0.09", penwidth=1.4];
+  edge  [fontname="Liberation Sans", fontsize=8.5, color="#12304A", fontcolor="#12304A", penwidth=1.3, arrowsize=0.75];
+
+  rankdir=LR;
+  subgraph cluster_hw {
+    label="Matériel Physique — Étape de Collecte (Behavior Learning)"; style="filled,rounded"; color="#12304A"; fillcolor="#EBF0F5"; fontcolor="#12304A";
+    master_arm [label="Bras Master Passif 6-DOF\n(Interface transitoire de démonstration)\n6x Potentiomètres 270° (3.3 V)", fillcolor="#12304A", fontcolor="#FFFFFF"];
+    esp32 [label="ESP32-WROOM\nADC 12-bit (GPIO 34,35,32,33,25,26)\nMedian-5 + One Euro @ 100 Hz\nNVS HOME + CRC-8", fillcolor="#12304A", fontcolor="#FFFFFF"];
+    cam [label="Caméra Logitech C920\n(Planifiée / Optionnelle)", fillcolor="#FFF6EB", color="#D9822B", style="filled,rounded,dashed", fontcolor="#12304A"];
+    master_arm -> esp32 [label="6x Analogique\n0–3.3 V"];
+  }
+
+  subgraph cluster_jetson {
+    label="NVIDIA Jetson Orin Nano — Middleware ROS 2 Jazzy"; style="filled,rounded"; color="#0B7E8B"; fillcolor="#F4F7FA"; fontcolor="#12304A";
+    teleop [label="surgisuture_teleop\n/master_teleop_node\n(100 Hz, 5 modes sûrs)", fillcolor="#0B7E8B", fontcolor="#FFFFFF"];
+    mission [label="surgisuture_simulation / mission\n/suturing_mission_controller\n/surgisuture_mission_fsm", fillcolor="#0B7E8B", fontcolor="#FFFFFF"];
+    fem [label="Co-Simulation FEM 3D\n/silicone_fem_cosim_node\n(25 Hz, 780 tets)", fillcolor="#0B7E8B", fontcolor="#FFFFFF"];
+    safety [label="Sécurité & Diagnostics\n/system_diagnostics_node\nJointSafetyGuard (C++)", fillcolor="#647D91", fontcolor="#FFFFFF"];
+    recorder [label="Behavior Learning\n/surgisuture_episode_recorder\n(20 Hz LeRobot .npz)", fillcolor="#647D91", fontcolor="#FFFFFF"];
+    vision [label="Vision AI (Planifié)\nsurgisuture_vision\nSegmentation incision", fillcolor="#FFF6EB", color="#D9822B", style="filled,rounded,dashed", fontcolor="#12304A"];
+    bl_train [label="Entraînement ACT /\nDiffusion Policy (Futur)", fillcolor="#FFF6EB", color="#D9822B", style="filled,rounded,dashed", fontcolor="#12304A"];
+    ws_bridge [label="Dashboard WS Bridge\n(Planifié — 20 Hz JSON)", fillcolor="#FFF6EB", color="#D9822B", style="filled,rounded,dashed", fontcolor="#12304A"];
+  }
+
+  subgraph cluster_sim {
+    label="Simulation Physique — Gazebo Harmonic (DART 1 kHz)"; style="filled,rounded"; color="#12304A"; fillcolor="#E6F6F7"; fontcolor="#12304A";
+    gz_ctrl [label="gz_ros2_control (100 Hz)\nForwardCommandController\nJointTrajectoryController", fillcolor="#12304A", fontcolor="#FFFFFF"];
+    gz_slave [label="Slave Virtuel 6-DOF + Gripper\nURDF STEP + Aiguille + Silicone\nPlugin TissueSupport (1 kHz)", fillcolor="#12304A", fontcolor="#FFFFFF"];
+    gz_ctrl -> gz_slave [label="DART 1 ms"];
+    gz_slave -> gz_ctrl [label="États réels"];
+  }
+
+  subgraph cluster_ext {
+    label="Application Externe (Équipe Dashboard)"; style="filled,rounded"; color="#647D91"; fillcolor="#FFFFFF"; fontcolor="#12304A";
+    dash [label="External Web Dashboard\n& Web Digital Twin", fillcolor="#FFF6EB", color="#D9822B", style="filled,rounded,dashed", fontcolor="#12304A"];
+  }
+
+  esp32 -> teleop [label="USB Serial\n115200 baud\nT/R CRC-8"];
+  teleop -> gz_ctrl [label="/forward_position_controller\n/commands (100 Hz)"];
+  gz_ctrl -> teleop [label="/joint_states\n(59–100 Hz)"];
+  mission -> gz_ctrl [label="Trajectoires 15 étapes"];
+  gz_slave -> fem [label="ros_gz_bridge\n/suturing/needle_pose"];
+  fem -> gz_slave [label="/cosim/gz/tissue_support_state\n(couplage 1 kHz)"];
+  fem -> mission [label="/cosim/emergence_state"];
+  teleop -> recorder [label="/master_teleop/sync_telemetry"];
+  gz_ctrl -> recorder [label="/joint_states"];
+  fem -> recorder [label="/cosim/reaction_wrench"];
+  mission -> recorder [label="/suturing/fsm/state"];
+  recorder -> bl_train [label="Dataset .npz/.jsonl", style=dashed, color="#D9822B"];
+  cam -> vision [label="/camera/image_raw", style=dashed, color="#D9822B"];
+  vision -> mission [label="/suturing/target_points", style=dashed, color="#D9822B"];
+  teleop -> ws_bridge [label="Topics ROS 2", style=dashed, color="#D9822B"];
+  gz_ctrl -> ws_bridge [label="/joint_states", style=dashed, color="#D9822B"];
+  ws_bridge -> dash [label="WebSocket JSON\n(20 Hz proposé)", style=dashed, color="#D9822B"];
+
+}

@@ -1,0 +1,40 @@
+digraph "10_mission_state_machine" {
+
+  graph [fontname="Liberation Sans", fontsize=11, bgcolor="#FFFFFF", pad="0.22", nodesep="0.38", ranksep="0.52", splines=polyline];
+  node  [fontname="Liberation Sans", fontsize=10, style="filled,rounded", shape=box, margin="0.14,0.09", penwidth=1.4];
+  edge  [fontname="Liberation Sans", fontsize=8.5, color="#12304A", fontcolor="#12304A", penwidth=1.3, arrowsize=0.75];
+
+  rankdir=TB;
+  node [fontsize=8.8];
+  subgraph cluster_main {
+    label="Contrôleur Déterministe 15 Étapes (suturing_mission_controller.py — Validé en Gazebo + FEM)"; style="filled,rounded"; color="#12304A"; fillcolor="#F4F7FA";
+    s01 [label="01 GO_HOME\n(Zone A)", fillcolor="#12304A", fontcolor="#FFFFFF"];
+    s02 [label="02 APPROACH_HOLDER\n03 ALIGN_GRIPPER", fillcolor="#0B7E8B", fontcolor="#FFFFFF"];
+    s04 [label="04 GRASP_NEEDLE\n05 VERIFY_GRASP", fillcolor="#0B7E8B", fontcolor="#FFFFFF"];
+    s06 [label="06 RETRACT_HOLDER\n07 APPROACH_SILICONE\n08 ALIGN_FIRST_PAIR", fillcolor="#0B7E8B", fontcolor="#FFFFFF"];
+    s09 [label="09 EXECUTE_FIRST_SUTURE_PAIR\n(12 sous-états FEM)", fillcolor="#12304A", fontcolor="#FFFFFF", penwidth=2.2];
+    s10 [label="10 VERIFY_RESULT\n11 REPOSITION_NEEDLE (Zone D)\n12 VERIFY_NEW_GRASP", fillcolor="#0B7E8B", fontcolor="#FFFFFF"];
+    s13 [label="13 EXECUTE_NEXT_SUTURE_PAIR\n(12 sous-états FEM)", fillcolor="#12304A", fontcolor="#FFFFFF", penwidth=2.2];
+    s14 [label="14 DEPOSIT_NEEDLE (Zone B)\n15 RETURN_HOME (Zone A)", fillcolor="#12304A", fontcolor="#FFFFFF"];
+    err [label="19 ERROR_RECOVERY\n(/suturing/mission/abort\nou timeout / collision)", fillcolor="#FFF6EB", color="#D9822B", fontcolor="#12304A"];
+
+    s01 -> s02 -> s04 -> s06 -> s09 -> s10 -> s13 -> s14;
+    s09 -> err [style=dashed, color="#D9822B", label="Échec/Abort"];
+    s13 -> err [style=dashed, color="#D9822B"];
+    err -> s01 [style=dashed, label="/suturing/fsm/recover"];
+  }
+
+  subgraph cluster_sub {
+    label="12 Sous-États Dynamiques de Relâchement & Re-Saisie (Étapes 09 & 13)"; style="filled,rounded"; color="#0B7E8B"; fillcolor="#E6F6F7";
+    u1 [label="1. NEEDLE_INSERTION\n2. NEEDLE_ROTATION", fillcolor="#FFFFFF", color="#0B7E8B"];
+    u2 [label="3. DETECT_TIP_EMERGENCE\n(FEM z_tip >= +5.5 mm)\n4. VERIFY_REGRASP_FEASIBILITY", fillcolor="#FFFFFF", color="#0B7E8B"];
+    u3 [label="5. RELEASE_NEEDLE (libre + support FEM)\n6. RETRACT_GRIPPER", fillcolor="#FFFFFF", color="#0B7E8B"];
+    u4 [label="7. PLAN_REGRASP (IK dynamique)\n8. APPROACH_EXIT_SIDE", fillcolor="#FFFFFF", color="#0B7E8B"];
+    u5 [label="9. REGRASP_NEEDLE (nouveau T_ee_ndl)\n10. VERIFY_GRASP", fillcolor="#FFFFFF", color="#0B7E8B"];
+    u6 [label="11. PULL_NEEDLE_THROUGH\n12. VERIFY_PAIR_COMPLETION", fillcolor="#FFFFFF", color="#0B7E8B"];
+    u1 -> u2 -> u3 -> u4 -> u5 -> u6;
+  }
+
+  s09 -> u1 [style=dotted, color="#0B7E8B", label="Pipeline 12 sous-états"];
+
+}

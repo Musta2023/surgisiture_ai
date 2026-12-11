@@ -1,0 +1,38 @@
+digraph "16_tf_frames_tree" {
+
+  graph [fontname="Liberation Sans", fontsize=11, bgcolor="#FFFFFF", pad="0.22", nodesep="0.38", ranksep="0.52", splines=polyline];
+  node  [fontname="Liberation Sans", fontsize=10, style="filled,rounded", shape=box, margin="0.14,0.09", penwidth=1.4];
+  edge  [fontname="Liberation Sans", fontsize=8.5, color="#12304A", fontcolor="#12304A", penwidth=1.3, arrowsize=0.75];
+
+  rankdir=TB;
+  w [label="world", fillcolor="#12304A", fontcolor="#FFFFFF"];
+  b [label="base_link", fillcolor="#12304A", fontcolor="#FFFFFF"];
+  l1 [label="link_1 (J1: Z)", fillcolor="#0B7E8B", fontcolor="#FFFFFF"];
+  l2 [label="link_2 (J2: Y)", fillcolor="#0B7E8B", fontcolor="#FFFFFF"];
+  l3 [label="link_3 (J3: Y)", fillcolor="#0B7E8B", fontcolor="#FFFFFF"];
+  l4 [label="link_4 (J4: X)", fillcolor="#0B7E8B", fontcolor="#FFFFFF"];
+  l5 [label="link_5 (J5: Y)", fillcolor="#0B7E8B", fontcolor="#FFFFFF"];
+  l6 [label="link_6 (J6: X)", fillcolor="#0B7E8B", fontcolor="#FFFFFF"];
+  gl [label="gripper_link\n(statique x=80.22 mm)", fillcolor="#E6F6F7", color="#0B7E8B"];
+  t0 [label="tool0 (TCP)\n(statique x=122.22 mm)", fillcolor="#12304A", fontcolor="#FFFFFF"];
+  gf [label="gripper_left/right\n_finger_link", fillcolor="#EBF0F5", color="#647D91"];
+
+  nh [label="needle_holder_frame\n(Zone B, statique)", fillcolor="#E6F6F7", color="#0B7E8B"];
+  ng [label="needle_grasp_frame\n(statique)", fillcolor="#E6F6F7", color="#0B7E8B"];
+  nr [label="needle_reposition_frame\n(Zone D, statique)", fillcolor="#E6F6F7", color="#0B7E8B"];
+  sf [label="silicone_frame\n(Zone C z=80 mm, statique)", fillcolor="#E6F6F7", color="#0B7E8B"];
+  inc [label="incision_frame\n(statique)", fillcolor="#E6F6F7", color="#0B7E8B"];
+  st [label="suture_target_frame\n(dynamique 20 Hz)", fillcolor="#647D91", fontcolor="#FFFFFF"];
+  nf [label="needle_frame\n(dynamique 20 Hz)", fillcolor="#647D91", fontcolor="#FFFFFF"];
+  nt [label="needle_tip_frame\n(statique sur needle_frame)", fillcolor="#E6F6F7", color="#0B7E8B"];
+
+  w -> b [label="base_fixed_joint"];
+  b -> l1 -> l2 -> l3 -> l4 -> l5 -> l6;
+  l6 -> gl; l6 -> t0; l6 -> gf;
+  b -> nh -> ng;
+  b -> nr;
+  b -> sf -> inc;
+  b -> st;
+  b -> nf -> nt;
+
+}

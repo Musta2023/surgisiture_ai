@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<title>SURGISUTURE AI — ROS 2 Software Architecture &amp; Communication Interfaces (v1.0)</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 17mm 13mm 16mm 13mm;
+    @top-left {
+      content: "SURGISUTURE AI — Architecture Logicielle ROS 2 (v1.0)";
+      font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
+      font-size: 7.4pt;
+      color: #647D91;
+      border-bottom: 0.6pt solid #D3DFE8;
+      padding-bottom: 2.5pt;
+    }
+    @top-right {
+      content: string(chapter-title);
+      font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
+      font-size: 7.4pt;
+      font-weight: bold;
+      color: #0B7E8B;
+      border-bottom: 0.6pt solid #D3DFE8;
+      padding-bottom: 2.5pt;
+    }
+    @bottom-left {
+      content: "Réalisé par Mustapha Laaraj — Responsable ROS 2 & Intégration Robotique";
+      font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
+      font-size: 7.2pt;
+      color: #647D91;
+      border-top: 0.6pt solid #D3DFE8;
+      padding-top: 2.5pt;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " / " counter(pages);
+      font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
+      font-size: 7.4pt;
+      font-weight: bold;
+      color: #12304A;
+      border-top: 0.6pt solid #D3DFE8;
+      padding-top: 2.5pt;
+    }
+  }
+
+  @page cover {
+    margin: 0;
+    @top-left { content: none; }
+    @top-right { content: none; }
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+  }
+
+  @page landscape_page {
+    size: A4 landscape;
+    margin: 14mm 12mm 14mm 12mm;
+    @top-left {
+      content: "SURGISUTURE AI — Architecture Logicielle ROS 2 (v1.0 · Vue Paysage)";
+      font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
+      font-size: 7.4pt;
+      color: #647D91;
+      border-bottom: 0.6pt solid #D3DFE8;
+      padding-bottom: 2.5pt;
+    }
+    @top-right {
+      content: string(chapter-title);
+      font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
+      font-size: 7.4pt;
+      font-weight: bold;
+      color: #0B7E8B;
+      border-bottom: 0.6pt solid #D3DFE8;
+      padding-bottom: 2.5pt;
+    }
+    @bottom-left {
+      content: "Réalisé par Mustapha Laaraj — Responsable ROS 2 & Intégration Robotique";
+      font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
+      font-size: 7.2pt;
+      color: #647D91;
+      border-top: 0.6pt solid #D3DFE8;
+      padding-top: 2.5pt;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " / " counter(pages);
+      font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
+      font-size: 7.4pt;
+      font-weight: bold;
+      color: #12304A;
+      border-top: 0.6pt solid #D3DFE8;
+      padding-top: 2.5pt;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: "DejaVu Sans", "Liberation Sans", sans-serif;
+    font-size: 8.6pt;
+    line-height: 1.40;
+    color: #1C2B36;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Cover */
+  .cover {
+    page: cover;
+    width: 210mm;
+    height: 297mm;
+    background: linear-gradient(155deg, #12304A 0%, #12304A 58%, #0B7E8B 100%);
+    color: #FFFFFF;
+    padding: 22mm 18mm 18mm 18mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cover code {
+    background: rgba(255,255,255,0.16);
+    color: #53C6D1;
+    font-size: 8.4pt;
+  }
+  .cover-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1.5pt solid rgba(83,198,209,0.5);
+    padding-bottom: 7mm;
+  }
+  .cover-tag {
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 9.5pt;
+    letter-spacing: 2pt;
+    text-transform: uppercase;
+    color: #53C6D1;
+    font-weight: bold;
+  }
+  .cover-main { margin-top: 14mm; margin-bottom: auto; }
+  .cover-title {
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 34pt;
+    font-weight: bold;
+    letter-spacing: 1pt;
+    margin: 0 0 4mm 0;
+    color: #FFFFFF;
+  }
+  .cover-subtitle {
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 16pt;
+    color: #53C6D1;
+    margin: 0 0 9mm 0;
+    line-height: 1.3;
+  }
+  .cover-bar {
+    width: 58mm;
+    height: 2.2mm;
+    background: #53C6D1;
+    border-radius: 2mm;
+    margin-bottom: 9mm;
+  }
+  .cover-summary {
+    font-size: 9.8pt;
+    line-height: 1.52;
+    color: #E3EFF5;
+    max-width: 168mm;
+  }
+  .cover-meta {
+    background: rgba(255,255,255,0.09);
+    border: 1pt solid rgba(83,198,209,0.45);
+    border-radius: 3mm;
+    padding: 5.5mm 7.5mm;
+    margin-top: 11mm;
+  }
+  .cover-meta table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  .cover-meta td {
+    padding: 2mm 2.5mm;
+    border-bottom: 0.4pt solid rgba(255,255,255,0.14);
+    vertical-align: top;
+  }
+  .cover-meta tr:last-child td { border-bottom: none; }
+  .cover-meta .k { color: #53C6D1; font-weight: bold; width: 32%; }
+  .cover-meta .v { color: #FFFFFF; }
+  .cover-footer {
+    font-size: 7.5pt;
+    color: #BFD3DF;
+    border-top: 0.6pt solid rgba(255,255,255,0.25);
+    padding-top: 3.5mm;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Headings */
+  h1 {
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 14.2pt;
+    font-weight: bold;
+    color: #12304A;
+    border-bottom: 1.8pt solid #0B7E8B;
+    padding-bottom: 1.8mm;
+    margin: 0 0 3.5mm 0;
+    string-set: chapter-title content();
+    page-break-after: avoid;
+  }
+  h2 {
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 10.6pt;
+    font-weight: bold;
+    color: #0B7E8B;
+    margin: 4mm 0 1.8mm 0;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 9.2pt;
+    font-weight: bold;
+    color: #12304A;
+    margin: 3mm 0 1.4mm 0;
+    page-break-after: avoid;
+  }
+  h4 {
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 8.6pt;
+    font-weight: bold;
+    color: #12304A;
+    margin: 1.8mm 0 0.8mm 0;
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 2.2mm 0; text-align: justify; }
+  ul, ol { margin: 0 0 2.5mm 0; padding-left: 5mm; }
+  li { margin-bottom: 0.8mm; }
+
+  .chapter { page-break-before: always; }
+  .flow-chapter { margin-top: 6mm; }
+  .landscape-section { page: landscape_page; page-break-before: always; }
+
+  /* Table of Contents */
+  .toc-list { list-style: none; padding: 0; margin: 4mm 0 0 0; }
+  .toc-item {
+    padding: 1.8mm 0;
+    font-size: 9.2pt;
+  }
+  .toc-item a {
+    text-decoration: none;
+    color: #12304A;
+    display: flex;
+    align-items: baseline;
+  }
+  .toc-title { font-weight: bold; white-space: nowrap; }
+  .toc-dots {
+    flex: 1;
+    border-bottom: 0.7pt dotted #9BB0BF;
+    margin: 0 3mm;
+  }
+  .toc-pg {
+    font-weight: bold;
+    color: #0B7E8B;
+    min-width: 10mm;
+    text-align: right;
+  }
+
+  /* Code */
+  code {
+    font-family: "DejaVu Sans Mono", "Liberation Mono", monospace;
+    font-size: 7.3pt;
+    background: #F0F5F8;
+    color: #12304A;
+    padding: 0.3pt 2pt;
+    border-radius: 2pt;
+    word-break: break-word;
+  }
+  pre.code-block {
+    font-family: "DejaVu Sans Mono", "Liberation Mono", monospace;
+    font-size: 6.9pt;
+    line-height: 1.28;
+    background: #F4F7FA;
+    border-left: 2.5pt solid #0B7E8B;
+    border-top: 0.5pt solid #D9E4EC;
+    border-right: 0.5pt solid #D9E4EC;
+    border-bottom: 0.5pt solid #D9E4EC;
+    padding: 2mm 2.8mm;
+    margin: 1.8mm 0 2.8mm 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    page-break-inside: avoid;
+  }
+
+  /* Tables */
+  .table-wrap { margin: 2mm 0 3.2mm 0; }
+  .table-caption {
+    font-size: 8pt;
+    color: #12304A;
+    margin-bottom: 1.2mm;
+    page-break-after: avoid;
+  }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.4pt;
+    line-height: 1.26;
+    table-layout: fixed;
+  }
+  table.small-table { font-size: 6.8pt; line-height: 1.22; }
+  table.data-table thead { display: table-header-group; }
+  table.data-table tr { page-break-inside: avoid; }
+  table.data-table th {
+    background: #12304A;
+    color: #FFFFFF;
+    font-family: "Liberation Sans", sans-serif;
+    font-weight: bold;
+    text-align: left;
+    padding: 1.6mm 1.5mm;
+    border: 0.5pt solid #12304A;
+    word-wrap: break-word;
+  }
+  table.data-table td {
+    padding: 1.3mm 1.5mm;
+    border: 0.45pt solid #D4E0E8;
+    vertical-align: top;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+  table.data-table tbody tr:nth-child(even) td { background: #F4F7FA; }
+  table.data-table tbody tr:nth-child(odd) td { background: #FFFFFF; }
+
+  /* Status Badges */
+  .badge {
+    display: inline-block;
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 6.3pt;
+    font-weight: bold;
+    padding: 0.7pt 3pt;
+    border-radius: 2pt;
+    line-height: 1.2;
+  }
+  .badge-ok   { background: #DCF2EE; color: #0B5E54; border: 0.5pt solid #0B7E8B; }
+  .badge-teal { background: #E3F4F8; color: #12304A; border: 0.5pt solid #53C6D1; }
+  .badge-plan { background: #FFF4E5; color: #8A4F08; border: 0.5pt solid #D9822B; }
+  .badge-grey { background: #EDF1F5; color: #4A6072; border: 0.5pt solid #647D91; }
+
+  /* Crisp Full-Width Vector Figures */
+  .fig-box {
+    margin: 2.2mm 0 3.2mm 0;
+    padding: 2.2mm;
+    background: #FFFFFF;
+    border: 0.7pt solid #D3DFE8;
+    border-radius: 2mm;
+    text-align: center;
+    page-break-inside: avoid;
+  }
+  .vec-fig {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+  }
+  .fig-box figcaption {
+    font-size: 7.7pt;
+    color: #4A6072;
+    margin-top: 1.6mm;
+    text-align: center;
+  }
+
+  /* KPI & Cards */
+  .kpi-grid {
+    display: flex;
+    gap: 2.8mm;
+    margin: 2.5mm 0 3.5mm 0;
+    page-break-inside: avoid;
+  }
+  .kpi-card {
+    flex: 1;
+    background: #F4F7FA;
+    border-top: 2.4pt solid #0B7E8B;
+    border-right: 0.5pt solid #D4E0E8;
+    border-bottom: 0.5pt solid #D4E0E8;
+    border-left: 0.5pt solid #D4E0E8;
+    border-radius: 2mm;
+    padding: 2mm 2.5mm;
+    text-align: center;
+  }
+  .kpi-val {
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 12.2pt;
+    font-weight: bold;
+    color: #12304A;
+  }
+  .kpi-lbl { font-size: 7.1pt; color: #647D91; margin-top: 0.6mm; }
+
+  .info-panel {
+    background: #F4F7FA;
+    border-left: 2.8pt solid #0B7E8B;
+    padding: 2.2mm 3.2mm;
+    margin: 2mm 0 2.8mm 0;
+    font-size: 8.1pt;
+    page-break-inside: avoid;
+  }
+  .iface-card {
+    margin-bottom: 2.6mm;
+    padding-bottom: 1.5mm;
+    border-bottom: 0.5pt solid #E1EBF2;
+    page-break-inside: avoid;
+  }
+  .iface-split {
+    display: flex;
+    gap: 3mm;
+    align-items: flex-start;
+  }
+  .iface-code { width: 34%; }
+  .iface-tbl  { width: 66%; }
+  .iface-tbl .table-wrap { margin: 0; }
+  .muted { color: #647D91; font-weight: normal; font-size: 7.4pt; }
+  .two-col { display: flex; gap: 3.5mm; }
+  .two-col > div { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- ===================================================================== -->
+<!-- COVER PAGE                                                            -->
+<!-- ===================================================================== -->
+<section class="cover">
+  <div class="cover-top">
+    <div>
+      <div class="cover-tag">Documentation d'Architecture Logicielle Officielle</div>
+      <div style="font-size:8.4pt; color:#C4DAE6; margin-top:1.2mm;">Démonstrateur de Recherche en Suture Robotique — Support Silicone Synthétique</div>
+    </div>
+    <div>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="76" height="76">
+      <rect x="6" y="6" width="108" height="108" rx="22" fill="#0B7E8B" stroke="#53C6D1" stroke-width="3"/>
+      <path d="M 30 82 C 30 42, 68 32, 92 42" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+      <path d="M 28 78 L 42 74 M 50 56 L 62 66 M 72 41 L 80 54" stroke="#53C6D1" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="92" cy="42" r="5.5" fill="#53C6D1"/>
+      <circle cx="30" cy="82" r="5.5" fill="#FFFFFF"/>
+      <text x="60" y="102" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" letter-spacing="1.5">AI · ROS 2</text>
+    </svg>
+    </div>
+  </div>
+
+  <div class="cover-main">
+    <div class="cover-title">SURGISUTURE AI</div>
+    <div class="cover-subtitle">ROS 2 Software Architecture &amp; Communication Interfaces</div>
+    <div class="cover-bar"></div>
+    <p class="cover-summary">
+      Référence technique complète de l'architecture logicielle ROS 2 Jazzy du projet SURGISUTURE AI,
+      établie par audit direct du code source, des interfaces IDL, des contrôleurs Gazebo Harmonic,
+      du solveur FEM tétraédrique 3D et de la chaîne de téléopération temps réel
+      <em>Master Physique (ESP32-WROOM) → Middleware NVIDIA Jetson Orin Nano → Slave Virtuel Gazebo</em>.
+    </p>
+
+    <div class="cover-meta">
+      <table>
+        <tr><td class="k">Version du document</td><td class="v">v1.0 — Référence d'audit vérifiée sur workspace actif</td></tr>
+        <tr><td class="k">Auteur</td><td class="v"><strong>Réalisé par Mustapha Laaraj</strong></td></tr>
+        <tr><td class="k">Rôle</td><td class="v">Responsable ROS 2 &amp; Intégration Robotique</td></tr>
+        <tr><td class="k">Date de génération</td><td class="v">11/12/2026</td></tr>
+        <tr><td class="k">Plateforme auditée</td><td class="v">NVIDIA Jetson Orin Nano · Ubuntu 24.04.5 LTS · ROS 2 Jazzy · Gazebo Harmonic 8.15</td></tr>
+        <tr><td class="k">Périmètre actuel</td><td class="v">Collecte Hardware-to-Simulation (Bras Master = étape intermédiaire pour le Behavior Learning)</td></tr>
+        <tr><td class="k">Workspace source</td><td class="v"><code>/home/team/surgisuture_ws</code> (11 packages, 22 nœuds, 36 topics, 20 services, 3 actions)</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="cover-footer">
+    <span>SURGISUTURE AI · Architecture ROS 2 v1.0</span>
+    <span>Typographie : Liberation Sans / DejaVu Sans / DejaVu Sans Mono (substitution Linux documentée)</span>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- TABLE OF CONTENTS                                                     -->
+<!-- ===================================================================== -->
+<section class="chapter">
+  <h1>Table des Matières</h1>
+  <p>
+    Ce document constitue le référentiel officiel d'architecture logicielle ROS 2 pour l'équipe d'ingénierie SURGISUTURE AI.
+    Chaque composant est classé selon son statut réel constaté lors de l'audit :
+    <span class="badge badge-ok">Implémenté et validé en exécution</span>,
+    <span class="badge badge-teal">Implémenté et validé par tests unitaires</span>,
+    <span class="badge badge-teal">Implémenté (banc test matériel)</span> ou
+    <span class="badge badge-plan">Planifié pour intégration future</span>.
+  </p>
+  <ul class="toc-list">
+    <li class="toc-item"><a href="#ch1"><span class="toc-title">Chapitre 1 — Résumé Exécutif</span><span class="toc-dots"></span><span class="toc-pg">3</span></a></li>
+<li class="toc-item"><a href="#ch2"><span class="toc-title">Chapitre 2 — Architecture Globale du Système</span><span class="toc-dots"></span><span class="toc-pg">4</span></a></li>
+<li class="toc-item"><a href="#ch3"><span class="toc-title">Chapitre 3 — Architecture du Workspace ROS 2</span><span class="toc-dots"></span><span class="toc-pg">5</span></a></li>
+<li class="toc-item"><a href="#ch4"><span class="toc-title">Chapitre 4 — Architecture des Nœuds ROS 2</span><span class="toc-dots"></span><span class="toc-pg">7</span></a></li>
+<li class="toc-item"><a href="#ch5"><span class="toc-title">Chapitre 5 — Architecture des Topics ROS 2</span><span class="toc-dots"></span><span class="toc-pg">13</span></a></li>
+<li class="toc-item"><a href="#ch6"><span class="toc-title">Chapitre 6 — Architecture des Services ROS 2</span><span class="toc-dots"></span><span class="toc-pg">18</span></a></li>
+<li class="toc-item"><a href="#ch7"><span class="toc-title">Chapitre 7 — Architecture des Actions ROS 2</span><span class="toc-dots"></span><span class="toc-pg">21</span></a></li>
+<li class="toc-item"><a href="#ch8"><span class="toc-title">Chapitre 8 — Interfaces ROS 2 Personnalisées</span><span class="toc-dots"></span><span class="toc-pg">22</span></a></li>
+<li class="toc-item"><a href="#ch9"><span class="toc-title">Chapitre 9 — Protocoles de Communication</span><span class="toc-dots"></span><span class="toc-pg">25</span></a></li>
+<li class="toc-item"><a href="#ch10"><span class="toc-title">Chapitre 10 — Téléopération Master–Slave</span><span class="toc-dots"></span><span class="toc-pg">26</span></a></li>
+<li class="toc-item"><a href="#ch11"><span class="toc-title">Chapitre 11 — Co-Simulation Gazebo et FEM 3D</span><span class="toc-dots"></span><span class="toc-pg">27</span></a></li>
+<li class="toc-item"><a href="#ch12"><span class="toc-title">Chapitre 12 — Machine à États de la Mission</span><span class="toc-dots"></span><span class="toc-pg">28</span></a></li>
+<li class="toc-item"><a href="#ch13"><span class="toc-title">Chapitre 13 — Intégration Dashboard Externe et Digital Twin Web</span><span class="toc-dots"></span><span class="toc-pg">29</span></a></li>
+<li class="toc-item"><a href="#ch14"><span class="toc-title">Chapitre 14 — Behavior Learning et Architecture du Dataset</span><span class="toc-dots"></span><span class="toc-pg">30</span></a></li>
+<li class="toc-item"><a href="#ch15"><span class="toc-title">Chapitre 15 — QoS, Latence et Synchronisation</span><span class="toc-dots"></span><span class="toc-pg">31</span></a></li>
+<li class="toc-item"><a href="#ch16"><span class="toc-title">Chapitre 16 — Sécurité et Gestion des Erreurs</span><span class="toc-dots"></span><span class="toc-pg">32</span></a></li>
+<li class="toc-item"><a href="#ch17"><span class="toc-title">Chapitre 17 — Architecture Actuelle vs Architecture Future</span><span class="toc-dots"></span><span class="toc-pg">33</span></a></li>
+<li class="toc-item"><a href="#ch18"><span class="toc-title">Chapitre 18 — Validation et Travaux Restants</span><span class="toc-dots"></span><span class="toc-pg">34</span></a></li>
+<li class="toc-item"><a href="#app"><span class="toc-title">Annexes Techniques (Commandes, Glossaire et Sources)</span><span class="toc-dots"></span><span class="toc-pg">35</span></a></li>
+  </ul>
+</section>
+
+<!-- ===================================================================== -->
+<!-- CHAPTER 1 — EXECUTIVE SUMMARY                                         -->
+<!-- ===================================================================== -->
+<section class="chapter">
+  <h1 id="ch1">Chapitre 1 — Résumé Exécutif</h1>
+  <p>
+    <strong>SURGISUTURE AI</strong> est un démonstrateur de recherche en suture robotique supervisée, dédié exclusivement aux modèles
+    de peau synthétique en silicone sous supervision humaine. Le projet combine une interface de téléopération intuitive à
+    6 degrés de liberté (6-DOF), une simulation physique réaliste couplant dynamique rigide (Gazebo Harmonic / DART 1 kHz) et
+    mécanique des milieux continus déformables (FEM tétraédrique 3D), ainsi qu'un pipeline de collecte de démonstrations destiné au
+    <em>Behavior Learning</em> (Behavior Cloning, ACT, Diffusion Policy).
+  </p>
+
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-val">11</div><div class="kpi-lbl">Packages ROS 2 Jazzy</div></div>
+    <div class="kpi-card"><div class="kpi-val">100 Hz</div><div class="kpi-lbl">Boucle Téléop ESP32 → Gazebo</div></div>
+    <div class="kpi-card"><div class="kpi-val">7,5–10,3 ms</div><div class="kpi-lbl">Latence Logicielle P95</div></div>
+    <div class="kpi-card"><div class="kpi-val">15 + 12</div><div class="kpi-lbl">Étapes &amp; Sous-États Suture</div></div>
+  </div>
+
+  <h2>1.1 Rôle Transitoire du Bras Master &amp; Périmètre Actuel</h2>
+  <p>
+    Dans la stratégie de développement de SURGISUTURE AI, <strong>le bras Master physique constitue uniquement une étape intermédiaire
+    dédiée au Behavior Learning</strong> : il sert d'interface ergonomique de démonstration humaine afin de générer des trajectoires
+    synchronisées propres (<code>EpisodeRecorderNode</code> → dataset LeRobot v2) pour l'entraînement futur des politiques d'apprentissage
+    par imitation (Behavior Cloning, ACT, Diffusion Policy). À la date de cet audit, cette étape s'exécute en mode
+    <strong>Hardware-to-Simulation</strong> (Master physique ESP32 → Slave <strong>exclusivement virtuel dans Gazebo Harmonic</strong>).
+    Dans l'architecture cible finale, une fois le modèle de Behavior Learning entraîné et validé, <strong>le bras Master est retiré de la
+    boucle d'exécution</strong> : le robot Slave (virtuel puis physique via ESP32 Slave / PCA9685 / MG996R) est piloté en autonomie
+    supervisée par la politique apprise couplée à la Vision AI.
+  </p>
+
+  <h2>1.2 Composants Logiciels Principaux</h2>
+  <ul>
+    <li><strong>Acquisition embarquée &amp; Téléopération 100 Hz</strong> (<code>firmware/master_ros_bridge</code> &amp; <code>surgisuture_teleop</code>) : acquisition ADC 12-bit avec filtre Médian-5 et One Euro adaptatif, trame compacte CRC-8 sur USB Serial (115200 baud), pont ROS 2 non bloquant avec 5 modes sûrs (<code>DISARMED</code>, <code>CALIBRATION</code>, <code>TELEOPERATION</code>, <code>PAUSED</code>, <code>SIMULATION_ERROR</code>) et commande directe <code>ForwardCommandController</code>.</li>
+    <li><strong>Simulation Physique &amp; Co-Simulation FEM 3D</strong> (<code>surgisuture_description</code> &amp; <code>surgisuture_simulation</code>) : pile <code>gz_ros2_control</code> à 100 Hz, solveur FEM 3D tétraédrique à 25 Hz (780 tétraèdres P1 sur peau silicone incisée), plugin C++ Gazebo <code>SiliconeTissueSupportSystem</code> à 1 kHz assurant le maintien physique de l'aiguille relâchée dans le tissu, et contrôleur déterministe 15 étapes / 12 sous-états de relâchement et re-saisie dynamique.</li>
+    <li><strong>Enregistrement Behavior Learning</strong> (<code>surgisuture_learning</code>) : nœud <code>surgisuture_episode_recorder</code> synchronisé à 20 Hz exportant des épisodes segmentés au format LeRobot v2 (<code>.npz</code> + <code>.jsonl</code> + <code>metadata.json</code>), séparant rigoureusement observations, actions commandées et validité des données.</li>
+    <li><strong>Modules préparés pour la suite</strong> : supervision Jetson (<code>surgisuture_bringup</code>), garde de sécurité C++ (<code>surgisuture_control</code>), transport série CRC-16 pour futur matériel (<code>surgisuture_hardware</code>), FSM 20 états (<code>surgisuture_mission</code>), squelettes Vision AI (<code>surgisuture_vision</code>) et MoveIt 2 (<code>surgisuture_moveit</code>), ainsi que le contrat WebSocket pour le Dashboard externe (Chapitre 13).</li>
+  </ul>
+</section>
+
+<!-- ===================================================================== -->
+<!-- CHAPTER 2 — GLOBAL SYSTEM ARCHITECTURE                                -->
+<!-- ===================================================================== -->
+<section class="chapter">
+  <h1 id="ch2">Chapitre 2 — Architecture Globale du Système</h1>
+  <p>
+    L'architecture globale de SURGISUTURE AI s'organise en quatre couches découplées : (1) le <strong>matériel physique</strong>
+    (bras Master passif et microcontrôleur ESP32-WROOM), (2) le <strong>middleware central ROS 2 Jazzy</strong> hébergé sur
+    NVIDIA Jetson Orin Nano, (3) le <strong>simulateur physique Gazebo Harmonic</strong> exécutant le bras Slave virtuel et le couplage
+    tissulaire à 1 kHz, et (4) les <strong>applications externes</strong> (Dashboard Web et Digital Twin développés séparément).
+  </p>
+  <figure class="fig-box"><img class="vec-fig" src="diagrams/01_global_system_architecture.svg" style="max-height:135mm;" alt="Architecture globale du système SURGISUTURE AI (traits pleins : flux implémentés ; traits pointillés : intégrations planifiées)."/><figcaption><strong>Figure 1</strong> — Architecture globale du système SURGISUTURE AI (traits pleins : flux implémentés ; traits pointillés : intégrations planifiées).</figcaption></figure>
+
+  <h2>2.1 Séparation des Domaines d'Exécution</h2>
+  <ul>
+    <li><strong>Boucle critique temps réel (100 Hz)</strong> : <code>ESP32-WROOM → /master_teleop_node → /forward_position_controller → Gazebo Slave → /joint_states</code>. Exécutée sur horloge murale (<code>use_sim_time: False</code>) avec QoS bornée <code>KEEP_LAST(1)</code> afin qu'aucun module annexe (FEM, enregistrement, Dashboard ou Vision AI) ne bloque le contrôle articulaire.</li>
+    <li><strong>Boucle physique &amp; mission supervisée (20–25 Hz / 1 kHz)</strong> : le solveur FEM 3D calcule déformations, forces 6 axes et détection d'émergence à 25 Hz et alimente le plugin C++ Gazebo à 1 kHz via <code>ros_gz_bridge</code>.</li>
+    <li><strong>Boucle d'observation &amp; supervision (1–20 Hz)</strong> : <code>/surgisuture_episode_recorder</code> (20 Hz), <code>/system_diagnostics_node</code> (1 Hz) et la future passerelle WebSocket Dashboard (20 Hz proposé) consomment les topics en lecture seule.</li>
+  </ul>
+</section>
+
+<!-- ===================================================================== -->
+<!-- CHAPTER 3 — ROS 2 WORKSPACE ARCHITECTURE                              -->
+<!-- ===================================================================== -->
+<section class="chapter">
+  <h1 id="ch3">Chapitre 3 — Architecture du Workspace ROS 2</h1>
+  <p>
+    Le workspace <code>/home/team/surgisuture_ws</code> regroupe <strong>11 packages ROS 2</strong> (construits via <code>colcon build --symlink-install</code>)
+    complétés par le répertoire <code>firmware/</code> (3 firmwares Arduino/ESP32) et les répertoires <code>docs/</code> et <code>reports/</code>.
+  </p>
+
+  <div class="table-wrap"><div class="table-caption"><strong>Tableau 1</strong> — Inventaire exhaustif des 11 packages du workspace surgisuture_ws.</div><table class="data-table small-table"><colgroup><col style="width:19%;"/><col style="width:11%;"/><col style="width:31%;"/><col style="width:23%;"/><col style="width:16%;"/></colgroup><thead><tr><th>Package</th><th>Langage</th><th>Responsabilité principale</th><th>Dépendances clés</th><th>Statut</th></tr></thead><tbody><tr><td><code>surgisuture_interfaces</code></td><td>CMake (IDL)</td><td>Définitions custom : 5 <code>.msg</code>, 2 <code>.srv</code>, 1 <code>.action</code>.</td><td><code>rosidl_default_generators</code>, <code>std_msgs</code>, <code>geometry_msgs</code></td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>surgisuture_description</code></td><td>CMake / Xacro / Py</td><td>URDF/Xacro issu du STEP CAD, maillages STL visuels/collision, GUI RViz.</td><td><code>xacro</code>, <code>robot_state_publisher</code></td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>surgisuture_simulation</code></td><td>CMake / Py / C++</td><td>Monde Gazebo Harmonic, <code>gz_ros2_control</code>, contrôleur 15 étapes, FEM 3D, plugin C++ 1 kHz.</td><td><code>ros_gz_sim</code>, <code>ros_gz_bridge</code>, <code>surgisuture_description</code>, <code>surgisuture_interfaces</code></td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>surgisuture_teleop</code></td><td>Python</td><td>Pont série 100 Hz (<code>master_teleop_node</code>), modes sûrs, calibration, benchmark.</td><td><code>rclpy</code>, <code>pyserial</code>, <code>surgisuture_interfaces</code>, <code>surgisuture_simulation</code></td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>surgisuture_learning</code></td><td>Python</td><td>Enregistreur synchronisé 20 Hz (<code>episode_recorder_node</code>) format LeRobot v2.</td><td><code>rclpy</code>, <code>tf2_ros</code>, <code>numpy</code>, <code>surgisuture_interfaces</code></td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>surgisuture_mission</code></td><td>Python</td><td>Machine à états supervisée 20 états (<code>mission_fsm_node</code>, YAML).</td><td><code>rclpy</code>, <code>std_srvs</code>, <code>surgisuture_interfaces</code></td><td><span class="badge badge-teal">Implémenté et validé par tests unitaires</span></td></tr>
+<tr><td><code>surgisuture_control</code></td><td>C++</td><td>Bibliothèque déterministe <code>JointSafetyGuard</code> (armement, E-Stop, bornes).</td><td><code>ament_cmake</code>, <code>gtest</code></td><td><span class="badge badge-teal">Implémenté et validé par tests unitaires</span></td></tr>
+<tr><td><code>surgisuture_hardware</code></td><td>C++</td><td>Transport série POSIX + CRC16-CCITT, drivers couche C (banc test matériel).</td><td><code>rclcpp</code>, <code>surgisuture_interfaces</code></td><td><span class="badge badge-teal">Implémenté (banc test matériel)</span></td></tr>
+<tr><td><code>surgisuture_bringup</code></td><td>Python</td><td>Launch système, <code>system_diagnostics_node</code> (RAM/CPU/temp Jetson) & heartbeat.</td><td><code>rclpy</code>, <code>diagnostic_msgs</code>, <code>surgisuture_interfaces</code></td><td><span class="badge badge-teal">Implémenté et validé par tests unitaires</span></td></tr>
+<tr><td><code>surgisuture_vision</code></td><td>Python</td><td>Squelette Vision AI (segmentation incision & détection aiguille caméra).</td><td><code>rclpy</code>, <code>sensor_msgs</code></td><td><span class="badge badge-plan">Planifié pour intégration future</span></td></tr>
+<tr><td><code>surgisuture_moveit</code></td><td>CMake</td><td>Squelette MoveIt 2 (groupes cinématiques, SRDF, planification).</td><td><code>surgisuture_description</code></td><td><span class="badge badge-plan">Planifié pour intégration future</span></td></tr></tbody></table></div>
+
+  <h2>3.1 Arborescence Réelle du Workspace</h2>
+  <pre class="code-block">surgisuture_ws/
+├── firmware/
+│   ├── master_ros_bridge/master_ros_bridge.ino   # Firmware V2 100 Hz (One Euro + NVS + CRC-8)
+│   ├── esp32_master_test/esp32_master_test.ino   # Banc test mono-axe GPIO25 (CRC-16)
+│   └── esp32_comm_test/esp32_comm_test.ino       # Banc test Slave GPIO12 (futur matériel)
+├── docs/ros2_architecture/                       # Documentation officielle, inventaires &amp; SVG
+├── reports/                                      # Rapports et courbes de validation expérimentale
+└── src/
+    ├── surgisuture_interfaces/                   # 5 .msg, 2 .srv, 1 .action (IDL ROS 2)
+    ├── surgisuture_description/                  # URDF/Xacro STEP, STL visuels/collision, GUI
+    ├── surgisuture_simulation/                   # Gazebo Harmonic, ros2_control, FEM 3D, plugin C++ 1 kHz
+    ├── surgisuture_teleop/                       # master_teleop_node 100 Hz, YAML mapping, benchmark
+    ├── surgisuture_learning/                     # EpisodeRecorder 20 Hz LeRobot v2 (.npz / .jsonl)
+    ├── surgisuture_mission/                      # Machine à états supervisée 20 états (YAML)
+    ├── surgisuture_control/                      # JointSafetyGuard C++ déterministe
+    ├── surgisuture_hardware/                     # Transport POSIX série &amp; CRC-16 (banc matériel)
+    ├── surgisuture_bringup/                      # Launch système &amp; system_diagnostics_node Jetson
+    ├── surgisuture_vision/                       # Squelette package Vision AI (planifié)
+    └── surgisuture_moveit/                       # Squelette package MoveIt 2 (planifié)</pre>
+
+  <h2>3.2 Graphe de Dépendances entre Packages</h2>
+  <p>
+    <code>surgisuture_interfaces</code> et <code>surgisuture_description</code> forment le socle partagé (contrats IDL et modèle URDF/STEP).
+    Les couches applicatives s'appuient sur ce socle sans dépendance circulaire.
+  </p>
+  <figure class="fig-box"><img class="vec-fig" src="diagrams/02_ros2_package_architecture.svg" style="max-height:102mm;" alt="Architecture et graphe de dépendances des 11 packages ROS 2 du workspace SURGISUTURE AI."/><figcaption><strong>Figure 2</strong> — Architecture et graphe de dépendances des 11 packages ROS 2 du workspace SURGISUTURE AI.</figcaption></figure>
+</section>
+
+<!-- ===================================================================== -->
+<!-- CHAPTER 4 — ROS 2 NODES ARCHITECTURE (LANDSCAPE FOR WIDE TABLE & GRAPH)-->
+<!-- ===================================================================== -->
+<section class="landscape-section">
+  <h1 id="ch4">Chapitre 4 — Architecture des Nœuds ROS 2</h1>
+  <p>
+    L'audit statique du code source et l'introspection runtime recensent <strong>22 ensembles de nœuds</strong> couvrant l'acquisition
+    série, la téléopération 6-DOF, la simulation Gazebo/<code>ros2_control</code>, la co-simulation FEM, la mission chirurgicale,
+    l'enregistrement Behavior Learning, les diagnostics et deux nœuds planifiés (<code>/surgisuture_vision_node</code> et <code>/dashboard_ws_bridge</code>).
+    Cette section utilise une mise en page paysage A4 afin de garantir la lisibilité intégrale de la matrice des nœuds et du graphe de calcul complet.
+  </p>
+
+  <div class="table-wrap"><div class="table-caption"><strong>Tableau 2</strong> — Inventaire complet des nœuds ROS 2 audités dans surgisuture_ws (format paysage).</div><table class="data-table small-table"><colgroup><col style="width:12%;"/><col style="width:10%;"/><col style="width:19%;"/><col style="width:15%;"/><col style="width:16%;"/><col style="width:11%;"/><col style="width:7%;"/><col style="width:10%;"/></colgroup><thead><tr><th>Nœud</th><th>Package</th><th>Fonction</th><th>Subscribers</th><th>Publishers</th><th>Services</th><th>Actions</th><th>Statut</th></tr></thead><tbody><tr><td><code>/master_teleop_node</code></td><td><code>surgisuture_teleop</code></td><td>Pont série USB 100 Hz (ESP32 V2 CRC-8 / V1 XOR), mapping articulaire 6-DOF, modes sûrs (DISARMED/CALIBRATION/TELEOPERATION/PAUSED/SIMULATION_ERROR), télémétrie synchronisée.</td><td><code>/joint_states</code></td><td><code>/forward_position_controller/commands; /joint_trajectory_controller/joint_trajectory; /master/joint_states; /master_teleop/sync_telemetry; /master_teleop/diagnostics</code></td><td><code>/calibrate_master_zero; /teleop/arm; /teleop/disarm; /teleop/pause; /teleop/resume</code></td><td><code>Aucun</code></td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/master_slave_teleop_node</code></td><td><code>surgisuture_teleop</code></td><td>Orchestrateur mono-axe couche B (banc test ESP32 Master GPIO25 -&gt; ESP32 Slave GPIO12) avec filtrage EMA, deadband et profil S-curve.</td><td><code>hardware/esp32_master/raw_adc; hardware/esp32_master/status</code></td><td><code>comm_test/target_angle; teleop/joint_feedback</code></td><td><code>Aucun</code></td><td><code>Aucun</code></td><td><span class="badge badge-ok">Implémenté mais non validé en exécution complète 6-DOF</span></td></tr>
+<tr><td><code>/teleop_benchmark_node</code></td><td><code>surgisuture_teleop</code></td><td>Outil CLI de mesure de latence logicielle (P50/P95/P99), bruit stationnaire, erreur de suivi et Real Time Factor Gazebo.</td><td><code>/master_teleop/sync_telemetry; /master/joint_states; /joint_states; /clock</code></td><td><code>Aucun (export JSON)</code></td><td><code>Aucun</code></td><td><code>Aucun</code></td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/teleop_axis_calibrator</code></td><td><code>surgisuture_teleop</code></td><td>Assistant interactif de calibration axe par axe des signes de rotation (+1/-1) entre Master physique et Slave virtuel.</td><td><code>/master/joint_states; /joint_states</code></td><td><code>Aucun (appel paramètres ROS 2)</code></td><td><code>Client /master_teleop_node/set_parameters</code></td><td><code>Aucun</code></td><td><span class="badge badge-ok">Implémenté mais non validé en exécution</span></td></tr>
+<tr><td><code>/esp32_master_bridge</code></td><td><code>surgisuture_hardware</code></td><td>Driver couche C POSIX série CRC16-CCITT pour lecture ADC mono-canal ESP32 Master (banc test GPIO25) + statut matériel et watchdog.</td><td><code>Aucun (port série POSIX)</code></td><td><code>hardware/esp32_master/raw_adc; hardware/esp32_master/status</code></td><td><code>Aucun</code></td><td><code>Aucun</code></td><td><span class="badge badge-ok">Implémenté mais non validé en exécution 6-DOF</span></td></tr>
+<tr><td><code>/esp32_comm_test_bridge</code></td><td><code>surgisuture_hardware</code></td><td>Pont série de test isolé Jetson &lt;-&gt; ESP32 Slave (1 servo GPIO12, protocole CRC16, armement sécurisé et E-Stop logiciel).</td><td><code>comm_test/target_angle</code></td><td><code>hardware/esp32_slave/status; hardware/joint_feedback</code></td><td><code>comm_test/set_arm_state; comm_test/trigger_estop</code></td><td><code>Aucun</code></td><td><span class="badge badge-teal">Implémenté (banc test matériel futur, non utilisé en Gazebo)</span></td></tr>
+<tr><td><code>/system_diagnostics_node</code></td><td><code>surgisuture_bringup</code></td><td>Supervision des ressources NVIDIA Jetson (RAM, disque, charge CPU, zones thermiques) et heartbeat initial de sécurité DISARMED.</td><td><code>Aucun (lecture /proc et /sys)</code></td><td><code>/diagnostics; safety/heartbeat</code></td><td><code>Aucun</code></td><td><code>Aucun</code></td><td><span class="badge badge-teal">Implémenté et validé par tests unitaires</span></td></tr>
+<tr><td><code>/suturing_mission_controller</code></td><td><code>surgisuture_simulation</code></td><td>Contrôleur déterministe 15 étapes + 12 sous-états (préhension, pénétration, émergence FEM, relâchement physique, re-saisie dynamique et extraction courbée).</td><td><code>/joint_states; /suturing/needle_owner; /suturing/needle_attached; /suturing/needle_pose; /suturing/contact_state; /cosim/emergence_state</code></td><td><code>/joint_trajectory_controller/joint_trajectory; /gripper_controller/joint_trajectory; /suturing/mission_status; /suturing/fsm/state; /suturing/fsm/episode_event; /suturing/regrasping_telemetry; (/joint_states en mode cinématique)</code></td><td><code>Serveur: /suturing/mission/abort | Clients: /suturing/needle/attach; /suturing/needle/release; /suturing/needle/handoff_to_holder; /suturing/needle/handoff_to_reposition</code></td><td><code>Aucun</code></td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/silicone_fem_cosim_node</code></td><td><code>surgisuture_simulation</code></td><td>Solveur FEM tétraédrique 3D temps réel (peau silicone incisée), calcul effort/couple de réaction 6 axes, détection d&#x27;émergence et couplage support tissulaire vers Gazebo.</td><td><code>/suturing/needle_pose; /suturing/needle_attached</code></td><td><code>/cosim/reaction_wrench; /cosim/interaction_state; /cosim/emergence_state; /cosim/gz/tissue_support_state; /suturing/contact_state; /cosim/deformed_silicone_mesh; /cosim/reaction_force_marker</code></td><td><code>/cosim/reset_fem</code></td><td><code>Aucun</code></td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/needle_attachment_manager</code></td><td><code>surgisuture_simulation</code></td><td>Gestionnaire atomique de transfert DetachableJoint entre Support Zone B, Gripper link_6, Station Zone D et état libre (support tissulaire FEM).</td><td><code>/suturing/gz/needle/attach_state; /suturing/gz/holder/attach_state; /suturing/gz/reposition/attach_state; /suturing/gz/needle/pose</code></td><td><code>/suturing/gz/needle/attach; /suturing/gz/needle/detach; /suturing/gz/holder/attach; /suturing/gz/holder/detach; /suturing/gz/reposition/attach; /suturing/gz/reposition/detach; /suturing/needle_pose; /suturing/needle_attached; /suturing/needle_owner</code></td><td><code>/suturing/needle/attach; /suturing/needle/release; /suturing/needle/handoff_to_holder; /suturing/needle/handoff_to_reposition</code></td><td><code>Aucun</code></td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/suture_target_publisher</code></td><td><code>surgisuture_simulation</code></td><td>Publication latched (TRANSIENT_LOCAL) des paires entrée/sortie de suture configurées et des marqueurs RViz/Gazebo.</td><td><code>Aucun (YAML suture_targets.yaml)</code></td><td><code>/suturing/target_points; /suturing/target_markers</code></td><td><code>Aucun</code></td><td><code>Aucun</code></td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/workstation_tf_broadcaster</code></td><td><code>surgisuture_simulation</code></td><td>Diffusion des repères TF statiques et dynamiques de la station chirurgicale (gripper_link, needle_holder_frame, silicone_frame, incision_frame, needle_frame, needle_tip_frame, suture_target_frame).</td><td><code>/suturing/target_points; /suturing/needle_attached</code></td><td><code>/tf_static; /tf</code></td><td><code>Aucun</code></td><td><code>Aucun</code></td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/contact_monitor</code></td><td><code>surgisuture_simulation</code></td><td>Moniteur de contact géométrique/Gazebo alternatif lorsque la co-simulation FEM est désactivée (use_fem_cosim:=false).</td><td><code>/suturing/needle_pose; /suturing/gz/needle/contact</code></td><td><code>/suturing/contact_state</code></td><td><code>Aucun</code></td><td><code>Aucun</code></td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/robot_spawner; /silicone_model_spawner; /needle_spawner</code></td><td><code>surgisuture_simulation</code></td><td>Nœuds éphémères d&#x27;injection des entités URDF/SDF (bras, peau silicone, aiguille courbée) dans Gazebo Harmonic au démarrage.</td><td><code>/robot_description (robot_spawner)</code></td><td><code>Aucun (appel ros_gz_sim create)</code></td><td><code>Aucun</code></td><td><code>Aucun</code></td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/surgisuture_mission_fsm</code></td><td><code>surgisuture_mission</code></td><td>Machine à états supervisée à 20 états (00_INITIALIZATION à 19_ERROR_RECOVERY) avec validation opérateur, timeouts et événements d&#x27;épisodes.</td><td><code>/suturing/contact_state; /suturing/collision_alarm</code></td><td><code>/suturing/fsm/state; /suturing/fsm/episode_event</code></td><td><code>Serveurs: /suturing/fsm/step_trigger; /suturing/fsm/operator_approve; /suturing/fsm/operator_abort; /suturing/fsm/recover | Client: /suturing/needle/attach</code></td><td><code>Aucun</code></td><td><span class="badge badge-teal">Implémenté et validé par tests unitaires</span></td></tr>
+<tr><td><code>/surgisuture_episode_recorder</code></td><td><code>surgisuture_learning</code></td><td>Enregistreur multi-modal synchronisé à 20 Hz vers JSONL + NumPy (.npz) compatible LeRobot / ACT / Diffusion Policy (séparation stricte observation/action).</td><td><code>/suturing/fsm/state; /suturing/fsm/episode_event; /joint_states; /master/joint_states; /master_teleop/sync_telemetry; /teleop/joint_feedback; /hardware/pca9685/pwm_commands; /gripper_controller/joint_trajectory; /suturing/needle_pose; /suturing/target_points; /suturing/contact_state; /cosim/reaction_wrench; /cosim/interaction_state; /suturing/collision_alarm; /camera/image_raw</code></td><td><code>/learning/recorder_status</code></td><td><code>/learning/start_episode; /learning/stop_episode</code></td><td><code>Aucun</code></td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/surgisuture_joint_state_publisher</code></td><td><code>surgisuture_description</code></td><td>Interface Tkinter autonome d&#x27;inspection manuelle des 6 articulations + pince dans RViz2 (sans Gazebo).</td><td><code>Aucun</code></td><td><code>/joint_states</code></td><td><code>Aucun</code></td><td><code>Aucun</code></td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/robot_state_publisher</code></td><td><code>robot_state_publisher (ROS 2 std)</code></td><td>Calcul de la cinématique directe URDF et diffusion de /robot_description, /tf et /tf_static pour tous les corps du bras.</td><td><code>/joint_states</code></td><td><code>/robot_description; /tf; /tf_static</code></td><td><code>Services paramètres ROS 2</code></td><td><code>Aucun</code></td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/controller_manager; /gz_ros_control; /joint_state_broadcaster; /forward_position_controller; /joint_trajectory_controller; /gripper_controller</code></td><td><code>gz_ros2_control / ros2_control</code></td><td>Pile temps réel ros2_control intégrée à Gazebo Harmonic (100 Hz) pilotant le Slave virtuel en position directe ou trajectoire.</td><td><code>/forward_position_controller/commands; /joint_trajectory_controller/joint_trajectory; /gripper_controller/joint_trajectory</code></td><td><code>/joint_states; /dynamic_joint_states; /joint_trajectory_controller/controller_state</code></td><td><code>/controller_manager/list_controllers; /controller_manager/switch_controller; /controller_manager/list_hardware_interfaces</code></td><td><code>/joint_trajectory_controller/follow_joint_trajectory; /gripper_controller/follow_joint_trajectory</code></td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/ros_gz_bridge (ou /clock_bridge)</code></td><td><code>ros_gz_bridge</code></td><td>Passerelle bidirectionnelle ROS 2 DDS &lt;-&gt; Gazebo Transport (/clock, DetachableJoint, pose aiguille, capteurs contact, état support tissulaire FEM).</td><td><code>Topics ROS_TO_GZ (attach/detach, tissue_support_state)</code></td><td><code>Topics GZ_TO_ROS (/clock, attach_state, needle/pose, contacts)</code></td><td><code>Aucun</code></td><td><code>Aucun</code></td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/surgisuture_vision_node (Planifié)</code></td><td><code>surgisuture_vision</code></td><td>Segmentation de l&#x27;incision et détection de l&#x27;aiguille via caméra (Logitech C920 / MaixSense A075V) pour génération dynamique des cibles.</td><td><code>/camera/image_raw (planifié)</code></td><td><code>/suturing/target_points; /vision/incision_mask (planifiés)</code></td><td><code>À définir</code></td><td><code>Aucun</code></td><td><span class="badge badge-plan">Planifié pour intégration future</span></td></tr>
+<tr><td><code>/dashboard_ws_bridge (Planifié)</code></td><td><code>À définir (ex. surgisuture_dashboard_bridge)</code></td><td>Passerelle découplée ROS 2 -&gt; JSON/WebSocket (20 Hz proposé) vers le Dashboard externe et le Digital Twin Web.</td><td><code>/master_teleop/sync_telemetry; /master/joint_states; /joint_states; /tf; /suturing/mission_status</code></td><td><code>Flux WebSocket JSON vers Dashboard externe</code></td><td><code>Aucun (lecture seule ou commandes supervisées à convenir)</code></td><td><code>Aucun</code></td><td><span class="badge badge-plan">Planifié pour intégration future</span></td></tr></tbody></table></div>
+</section>
+
+<section class="landscape-section">
+  <h2>4.1 Graphe Complet de Calcul ROS 2 (Vue Globale)</h2>
+  <p>
+    La Figure 3 synthétise le graphe de calcul complet audité (équivalent structuré de <code>rqt_graph</code>) reliant le Master physique
+    ESP32, les contrôleurs <code>ros2_control</code>, Gazebo Harmonic, la co-simulation FEM 3D, le contrôleur de mission et l'enregistreur d'épisodes.
+  </p>
+  <figure class="fig-box"><img class="vec-fig" src="diagrams/03_ros2_computation_graph.svg" style="max-height:142mm;" alt="Graphe complet de calcul ROS 2 audité du démonstrateur SURGISUTURE AI (ellipses : nœuds ; rectangles : topics)."/><figcaption><strong>Figure 3</strong> — Graphe complet de calcul ROS 2 audité du démonstrateur SURGISUTURE AI (ellipses : nœuds ; rectangles : topics).</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h2>4.2 Fiches Techniques des Nœuds Critiques &amp; Sous-Systèmes</h2>
+  <ul>
+    <li><strong><code>/master_teleop_node</code></strong> (<code>surgisuture_teleop</code>, 100 Hz) : thread lecteur série non bloquant vidant le tampon RX OS pour ne conserver que la dernière trame CRC-8 valide ; mapping exact 6-DOF, limites URDF, deadband hystérétique <code>0,004 rad</code>, rampe quintique <code>1,5 s</code> ; bascule en <code>SIMULATION_ERROR</code> sur perte série &gt; 250 ms ou gel <code>/joint_states</code> &gt; 1 s.</li>
+    <li><strong><code>/suturing_mission_controller</code></strong> (<code>surgisuture_simulation</code>, 20 Hz) : supervise les 15 étapes de suture et les 12 sous-états dynamiques de relâchement/re-saisie (Étapes 09 et 13) via <code>kinematics.py</code>, les services atomiques de <code>/needle_attachment_manager</code> et les retours d'émergence de <code>/silicone_fem_cosim_node</code>.</li>
+    <li><strong><code>/silicone_fem_cosim_node</code></strong> (<code>surgisuture_simulation</code>, 25 Hz) : solveur linéaire tétraédrique 3D (780 tétraèdres P1, 3 régimes physiques), publie le torseur 6 axes et l'émergence, et pilote à 25 Hz le plugin C++ 1 kHz <code>SiliconeTissueSupportSystem</code> dans Gazebo.</li>
+    <li><strong><code>/needle_attachment_manager</code></strong> (<code>surgisuture_simulation</code>, 20 Hz) : garantit l'atomicité des transferts <code>DetachableJoint</code> entre Zone B, Gripper <code>link_6</code>, Zone D et tissu libre en vérifiant les états avant tout détachement.</li>
+    <li><strong><code>/surgisuture_episode_recorder</code></strong> (<code>surgisuture_learning</code>, 20 Hz) : agrège 15 topics sans bloquer la boucle 100 Hz, résout <code>base_link → tool0</code> via TF2, et maintient <code>gripper_measured_position = None</code> en l'absence de capteur physique.</li>
+    <li><strong><code>/system_diagnostics_node</code></strong> (<code>surgisuture_bringup</code>, 1 Hz) : surveille RAM, disque, CPU et zones thermiques du Jetson, publie <code>/diagnostics</code> et un heartbeat <code>SafetyState</code> en <code>MODE_DISARMED</code>.</li>
+  </ul>
+  <figure class="fig-box"><img class="vec-fig" src="diagrams/04_nodes_topics_communication.svg" style="max-height:94mm;" alt="Architecture de communication Nœuds–Topics par domaines fonctionnels (Téléop, Simulation, FEM/Mission, Learning)."/><figcaption><strong>Figure 4</strong> — Architecture de communication Nœuds–Topics par domaines fonctionnels (Téléop, Simulation, FEM/Mission, Learning).</figcaption></figure>
+  <figure class="fig-box"><img class="vec-fig" src="diagrams/15_master_acquisition_subsystems.svg" style="max-height:55mm;" alt="Sous-système d&#x27;acquisition Master ESP32 V2 (GPIO préservés, Median-5, NVS, One Euro, CRC-8)."/><figcaption><strong>Figure 5</strong> — Sous-système d&#x27;acquisition Master ESP32 V2 (GPIO préservés, Median-5, NVS, One Euro, CRC-8).</figcaption></figure>
+</section>
+
+<!-- ===================================================================== -->
+<!-- CHAPTER 5 — ROS 2 TOPICS ARCHITECTURE (LANDSCAPE FOR 9-COLUMN TABLE)  -->
+<!-- ===================================================================== -->
+<section class="landscape-section">
+  <h1 id="ch5">Chapitre 5 — Architecture des Topics ROS 2</h1>
+  <p>
+    L'architecture repose sur <strong>36 groupes de topics</strong> partitionnés par nature physique. Règle stricte appliquée partout :
+    <strong>ne jamais confondre consignes commandées</strong> (<code>/forward_position_controller/commands</code>, <code>target_slave_rad</code>),
+    <strong>états simulés réels</strong> (<code>/joint_states</code>, <code>actual_slave_rad</code>) et <strong>mesures brutes Master</strong>
+    (<code>raw_adc</code>, <code>voltage_v</code>, <code>/master/joint_states</code>).
+  </p>
+
+  <div class="table-wrap"><div class="table-caption"><strong>Tableau 3</strong> — Inventaire complet des topics ROS 2 audités dans SURGISUTURE AI (format paysage).</div><table class="data-table small-table"><colgroup><col style="width:15%;"/><col style="width:12%;"/><col style="width:11%;"/><col style="width:13%;"/><col style="width:7%;"/><col style="width:11%;"/><col style="width:7%;"/><col style="width:15%;"/><col style="width:9%;"/></colgroup><thead><tr><th>Topic</th><th>Type de message</th><th>Publisher</th><th>Subscriber</th><th>Fréq.</th><th>QoS</th><th>Unité</th><th>Description</th><th>Statut</th></tr></thead><tbody><tr><td><code>/master/joint_states</code></td><td><code>sensor_msgs/msg/JointState</code></td><td>/master_teleop_node</td><td>/surgisuture_episode_recorder; RViz2; /dashboard_ws_bridge (planifié)</td><td>100 Hz</td><td><code>RELIABLE / KEEP_LAST(1) / VOLATILE</code></td><td>rad, rad/s</td><td>Positions cibles mappées issues du Master physique calibré (observation Master).</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/forward_position_controller/commands</code></td><td><code>std_msgs/msg/Float64MultiArray</code></td><td>/master_teleop_node</td><td>/forward_position_controller</td><td>100 Hz</td><td><code>RELIABLE / KEEP_LAST(1) / VOLATILE</code></td><td>rad</td><td>Consignes directes de position articulaire (6-DOF) vers le contrôleur Gazebo basse latence.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/joint_trajectory_controller/joint_trajectory</code></td><td><code>trajectory_msgs/msg/JointTrajectory</code></td><td>/suturing_mission_controller; /master_teleop_node (mode optionnel)</td><td>/joint_trajectory_controller</td><td>20 Hz (mission) / 50–100 Hz (téléop alt.)</td><td><code>RELIABLE / KEEP_LAST(1 ou 10) / VOLATILE</code></td><td>rad, rad/s, s</td><td>Trajectoires articulaires interpolées pour la mission autonome 15 étapes.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/gripper_controller/joint_trajectory</code></td><td><code>trajectory_msgs/msg/JointTrajectory</code></td><td>/suturing_mission_controller</td><td>/gripper_controller; /surgisuture_episode_recorder</td><td>Événementiel (changement pince)</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>m</td><td>Commande d&#x27;ouverture/fermeture des mors prismatiques du gripper (0.0008–0.0055 m).</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/joint_states</code></td><td><code>sensor_msgs/msg/JointState</code></td><td>/joint_state_broadcaster (Gazebo); /surgisuture_joint_state_publisher (GUI)</td><td>/robot_state_publisher; /master_teleop_node; /suturing_mission_controller; /surgisuture_episode_recorder; /teleop_benchmark_node</td><td>59–100 Hz (selon RTF)</td><td><code>RELIABLE / KEEP_LAST(1–20) / VOLATILE</code></td><td>rad, rad/s (bras); m (pince)</td><td>État articulaire RÉEL simulé du Slave Gazebo (ne pas confondre avec la commande).</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/master_teleop/sync_telemetry</code></td><td><code>std_msgs/msg/String (JSON)</code></td><td>/master_teleop_node</td><td>/surgisuture_episode_recorder; /teleop_benchmark_node; /dashboard_ws_bridge (planifié)</td><td>50 Hz</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>ADC, V, deg, rad, ms, ns</td><td>Télémétrie complète synchronisée : ADC bruts, tensions, angles bruts/filtrés, cibles, état Gazebo réel, erreurs de suivi, 4 horloges séparées, latence, RTF.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/master_teleop/diagnostics</code></td><td><code>std_msgs/msg/String (JSON)</code></td><td>/master_teleop_node</td><td>CLI / opérateur</td><td>2 Hz</td><td><code>RELIABLE / KEEP_LAST(5) / VOLATILE</code></td><td>Hz, ms, compteurs</td><td>Résumé lisible de l&#x27;état du pont téléop (mode, port série, CRC, drops, RTF, mapping).</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/clock</code></td><td><code>rosgraph_msgs/msg/Clock</code></td><td>/ros_gz_bridge (ou /clock_bridge)</td><td>/robot_state_publisher; /teleop_benchmark_node</td><td>1000 Hz (pas DART 1 ms)</td><td><code>BEST_EFFORT / KEEP_LAST(1–10) / VOLATILE</code></td><td>s, ns (temps simulation)</td><td>Horloge de simulation Gazebo Harmonic pontée depuis /clock Gazebo Transport.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/tf</code></td><td><code>tf2_msgs/msg/TFMessage</code></td><td>/robot_state_publisher; /workstation_tf_broadcaster</td><td>/surgisuture_episode_recorder; /needle_attachment_manager; RViz2</td><td>20–100 Hz</td><td><code>RELIABLE / KEEP_LAST(100) / VOLATILE</code></td><td>m, quaternion</td><td>Transformations dynamiques des liens robot (base_link..tool0) et repères mobiles (needle_frame, suture_target_frame).</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/tf_static</code></td><td><code>tf2_msgs/msg/TFMessage</code></td><td>/robot_state_publisher; /workstation_tf_broadcaster</td><td>Tous les consommateurs TF2</td><td>Statique (latched)</td><td><code>RELIABLE / KEEP_LAST(1) / TRANSIENT_LOCAL</code></td><td>m, quaternion</td><td>Repères statiques de la station : gripper_link, needle_holder_frame, needle_grasp_frame, needle_reposition_frame, silicone_frame, incision_frame, needle_tip_frame.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/suturing/needle_pose</code></td><td><code>geometry_msgs/msg/PoseStamped</code></td><td>/needle_attachment_manager</td><td>/silicone_fem_cosim_node; /suturing_mission_controller; /surgisuture_episode_recorder; /contact_monitor</td><td>20 Hz</td><td><code>RELIABLE / KEEP_LAST(10–20) / VOLATILE</code></td><td>m, quaternion (repère world)</td><td>Pose 6-DOF consolidée de l&#x27;aiguille chirurgicale courbée (issue de Gazebo /model/surgical_needle/pose).</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/suturing/needle_attached</code></td><td><code>std_msgs/msg/Bool</code></td><td>/needle_attachment_manager</td><td>/silicone_fem_cosim_node; /suturing_mission_controller; /workstation_tf_broadcaster</td><td>20 Hz</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>booléen</td><td>Indique si l&#x27;aiguille est physiquement attachée au gripper link_6.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/suturing/needle_owner</code></td><td><code>std_msgs/msg/String (JSON)</code></td><td>/needle_attachment_manager</td><td>/suturing_mission_controller</td><td>20 Hz</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>JSON</td><td>Propriétaire courant de l&#x27;aiguille (holder | gripper | reposition | free) et états DetachableJoint.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/suturing/target_points</code></td><td><code>surgisuture_interfaces/msg/SuturingPointPair</code></td><td>/suture_target_publisher</td><td>/workstation_tf_broadcaster; /surgisuture_episode_recorder</td><td>2 Hz (latched)</td><td><code>RELIABLE / KEEP_LAST(1) / TRANSIENT_LOCAL</code></td><td>m, normale unitaire</td><td>Paire active de points entrée/sortie de suture et normale de surface silicone.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/suturing/target_markers</code></td><td><code>visualization_msgs/msg/MarkerArray</code></td><td>/suture_target_publisher</td><td>RViz2</td><td>2 Hz (latched)</td><td><code>RELIABLE / KEEP_LAST(1) / TRANSIENT_LOCAL</code></td><td>m, RGBA</td><td>Sphères verte/rouge (entrée/sortie) et ligne de trajectoire planifiée.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/cosim/reaction_wrench</code></td><td><code>geometry_msgs/msg/WrenchStamped</code></td><td>/silicone_fem_cosim_node</td><td>/surgisuture_episode_recorder</td><td>25 Hz</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>N (force), N·m (couple)</td><td>Torseur de réaction 6 axes calculé par le solveur FEM 3D sur la pointe/corps de l&#x27;aiguille.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/cosim/interaction_state</code></td><td><code>std_msgs/msg/String (JSON)</code></td><td>/silicone_fem_cosim_node</td><td>/surgisuture_episode_recorder</td><td>25 Hz</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>mm, N, régime</td><td>Régime physique FEM (FREE_SPACE / INDENTATION / PENETRATION / EXIT), profondeur, déformation max, ouverture d&#x27;incision.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/cosim/emergence_state</code></td><td><code>std_msgs/msg/String (JSON)</code></td><td>/silicone_fem_cosim_node</td><td>/suturing_mission_controller</td><td>25 Hz</td><td><code>RELIABLE / KEEP_LAST(10–20) / VOLATILE</code></td><td>mm, bool</td><td>Détection d&#x27;émergence de la pointe, longueur d&#x27;arc émergée/immergée et faisabilité de re-saisie.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/cosim/gz/tissue_support_state</code></td><td><code>std_msgs/msg/String (JSON)</code></td><td>/silicone_fem_cosim_node</td><td>/ros_gz_bridge -&gt; plugin C++ Gazebo SiliconeTissueSupportSystem (1 kHz)</td><td>25 Hz</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>N/m, m, bool</td><td>Couplage bidirectionnel FEM -&gt; Gazebo activant le support viscoélastique du canal tissulaire à 1 kHz.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/cosim/deformed_silicone_mesh</code></td><td><code>visualization_msgs/msg/Marker</code></td><td>/silicone_fem_cosim_node</td><td>RViz2</td><td>25 Hz</td><td><code>RELIABLE / KEEP_LAST(5) / VOLATILE</code></td><td>m, RGB</td><td>Maillage de surface triangulé déformé en temps réel (TRIANGLE_LIST) coloré par champ de déplacement.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/cosim/reaction_force_marker</code></td><td><code>visualization_msgs/msg/Marker</code></td><td>/silicone_fem_cosim_node</td><td>RViz2</td><td>25 Hz</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>m, N</td><td>Flèche vectorielle 3D représentant la force de réaction FEM.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/suturing/contact_state</code></td><td><code>std_msgs/msg/String (JSON)</code></td><td>/silicone_fem_cosim_node (ou /contact_monitor)</td><td>/suturing_mission_controller; /surgisuture_mission_fsm; /surgisuture_episode_recorder</td><td>25 Hz (FEM) / 20 Hz</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>mm, bool</td><td>État de contact aiguille–silicone et distance signée à la surface déformée.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/suturing/mission_status</code></td><td><code>std_msgs/msg/String (JSON)</code></td><td>/suturing_mission_controller</td><td>Opérateur / Dashboard (planifié)</td><td>20 Hz</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>JSON</td><td>Avancement de la mission 15 étapes, sous-état courant, paire active et diagnostics d&#x27;erreur.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/suturing/regrasping_telemetry</code></td><td><code>std_msgs/msg/String (JSON)</code></td><td>/suturing_mission_controller</td><td>Analyse / validation</td><td>Événementiel / 20 Hz</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>mm, deg, bool</td><td>Télémétrie dédiée aux 12 sous-états de relâchement physique et re-saisie dynamique.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/suturing/fsm/state</code></td><td><code>std_msgs/msg/String (JSON)</code></td><td>/suturing_mission_controller; /surgisuture_mission_fsm</td><td>/surgisuture_episode_recorder</td><td>5–20 Hz</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>JSON</td><td>État courant de la machine à états (ID, nom, statut d&#x27;arrêt, approbation).</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/suturing/fsm/episode_event</code></td><td><code>std_msgs/msg/String (JSON)</code></td><td>/suturing_mission_controller; /surgisuture_mission_fsm</td><td>/surgisuture_episode_recorder</td><td>Événementiel (transitions)</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>JSON</td><td>Frontières d&#x27;épisodes et étiquettes succès/échec pour segmentation du dataset Behavior Learning.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/learning/recorder_status</code></td><td><code>std_msgs/msg/String (JSON)</code></td><td>/surgisuture_episode_recorder</td><td>Opérateur / supervision</td><td>20 Hz</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>JSON</td><td>Statut d&#x27;enregistrement courant, identifiant d&#x27;épisode et nombre de trames capturées.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/suturing/gz/needle/attach; detach; attach_state (et holder / reposition)</code></td><td><code>std_msgs/msg/Empty; std_msgs/msg/String</code></td><td>/needle_attachment_manager &lt;-&gt; /ros_gz_bridge</td><td>/ros_gz_bridge &lt;-&gt; /needle_attachment_manager</td><td>Événementiel / 20 Hz</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>vide / chaîne</td><td>Commandes et retours d&#x27;état des 3 plugins Gazebo Harmonic DetachableJoint.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/suturing/gz/needle/pose; /suturing/gz/needle/contact; /suturing/gz/silicone/contact</code></td><td><code>geometry_msgs/msg/PoseStamped; ros_gz_interfaces/msg/Contacts</code></td><td>/ros_gz_bridge</td><td>/needle_attachment_manager; /contact_monitor</td><td>20–100 Hz</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>m, quaternion, contacts</td><td>Vérité terrain Gazebo de la pose aiguille et des contacts rigides.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/diagnostics</code></td><td><code>diagnostic_msgs/msg/DiagnosticArray</code></td><td>/system_diagnostics_node</td><td>diagnostic_aggregator / opérateur</td><td>1 Hz</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>MiB, GiB, °C</td><td>Santé matérielle du Jetson Orin Nano (RAM, disque, charge CPU, températures).</td><td><span class="badge badge-teal">Implémenté et validé par tests unitaires</span></td></tr>
+<tr><td><code>/safety/heartbeat</code></td><td><code>surgisuture_interfaces/msg/SafetyState</code></td><td>/system_diagnostics_node</td><td>Superviseur sécurité (planifié)</td><td>1 Hz</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>enum, bool</td><td>État de sécurité global (démarre toujours en MODE_DISARMED).</td><td><span class="badge badge-teal">Implémenté et validé par tests unitaires</span></td></tr>
+<tr><td><code>/hardware/esp32_master/raw_adc; /hardware/esp32_master/status</code></td><td><code>std_msgs/msg/Int32; surgisuture_interfaces/msg/HardwareStatus</code></td><td>/esp32_master_bridge</td><td>/master_slave_teleop_node</td><td>50 Hz / 10 Hz</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>comptes ADC (0–4095), Hz, ms</td><td>Canal mono-axe couche C pour banc d&#x27;essai matériel ESP32 Master (GPIO25).</td><td><span class="badge badge-teal">Implémenté (banc test matériel)</span></td></tr>
+<tr><td><code>/comm_test/target_angle; /teleop/joint_feedback; /hardware/esp32_slave/status; /hardware/joint_feedback</code></td><td><code>std_msgs/msg/Float64; JointFeedbackState; HardwareStatus</code></td><td>/master_slave_teleop_node; /esp32_comm_test_bridge</td><td>/esp32_comm_test_bridge; /surgisuture_episode_recorder</td><td>20–50 Hz</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>rad, statuts</td><td>Chaîne de test isolée Master -&gt; Slave physique (1 servo GPIO12, futur matériel).</td><td><span class="badge badge-teal">Implémenté (banc test matériel futur)</span></td></tr>
+<tr><td><code>/camera/image_raw</code></td><td><code>sensor_msgs/msg/Image</code></td><td>Driver caméra C920 / MaixSense (planifié)</td><td>/surgisuture_episode_recorder; /surgisuture_vision_node (planifié)</td><td>À définir (20–30 Hz)</td><td><code>BEST_EFFORT / KEEP_LAST(5) / VOLATILE</code></td><td>pixels RGB</td><td>Flux image caméra pour segmentation d&#x27;incision et enregistrement visuel.</td><td><span class="badge badge-plan">Abonné implémenté; producteur planifié</span></td></tr>
+<tr><td><code>/suturing/collision_alarm</code></td><td><code>std_msgs/msg/Bool</code></td><td>Superviseur collision externe (planifié)</td><td>/surgisuture_mission_fsm; /surgisuture_episode_recorder</td><td>Événementiel</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>booléen</td><td>Alarme de collision déclenchant l&#x27;arrêt et la transition vers 19_ERROR_RECOVERY.</td><td><span class="badge badge-plan">Abonné implémenté; producteur planifié</span></td></tr>
+<tr><td><code>/hardware/pca9685/pwm_commands</code></td><td><code>std_msgs/msg/Int32MultiArray</code></td><td>Driver Slave ESP32/PCA9685 (futur)</td><td>/surgisuture_episode_recorder</td><td>Futur (50 Hz)</td><td><code>RELIABLE / KEEP_LAST(10) / VOLATILE</code></td><td>µs PWM (600–2400)</td><td>Largeurs d&#x27;impulsion PWM commandées aux servos MG996R du futur Slave physique.</td><td><span class="badge badge-plan">Planifié pour intégration future</span></td></tr></tbody></table></div>
+</section>
+
+<section class="chapter">
+  <h2>5.1 Classification Sémantique &amp; Exemple Runtime Authentique</h2>
+  <div class="two-col">
+    <div>
+      <ul>
+        <li><strong>ADC &amp; tensions brutes</strong> : <code>raw_adc</code>, <code>voltage_v</code> dans <code>/master_teleop/sync_telemetry</code> (trame <code>R</code> 10 Hz) et <code>hardware/esp32_master/raw_adc</code>.</li>
+        <li><strong>Master calibré</strong> : <code>/master/joint_states</code> (100 Hz) et <code>filtered_master_deg</code> (référencé HOME NVS).</li>
+        <li><strong>Consignes cibles Slave</strong> : <code>/forward_position_controller/commands</code> (100 Hz) et <code>/joint_trajectory_controller/joint_trajectory</code>.</li>
+        <li><strong>États réels Gazebo &amp; vitesses</strong> : <code>/joint_states</code> publié par <code>/joint_state_broadcaster</code> (59–100 Hz).</li>
+      </ul>
+    </div>
+    <div>
+      <ul>
+        <li><strong>Pose TCP &amp; Aiguille</strong> : <code>base_link → tool0</code> via <code>/tf</code> et <code>/suturing/needle_pose</code> (20 Hz).</li>
+        <li><strong>Cibles Suture</strong> : <code>/suturing/target_points</code> (<code>SuturingPointPair</code>, latched <code>TRANSIENT_LOCAL</code>).</li>
+        <li><strong>Forces FEM &amp; Déformation</strong> : <code>/cosim/reaction_wrench</code> (N, N·m), <code>/cosim/interaction_state</code>, <code>/cosim/deformed_silicone_mesh</code>.</li>
+        <li><strong>Mission &amp; Sécurité</strong> : <code>/suturing/mission_status</code>, <code>/suturing/fsm/state</code>, <code>/safety/heartbeat</code>, <code>/diagnostics</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Extrait Réel Runtime de <code>/master_teleop/sync_telemetry</code> (ESP32 V2 100 Hz + Gazebo Harmonic)</h3>
+  <pre class="code-block">{
+  &quot;mode&quot;: &quot;TELEOPERATION&quot;,
+  &quot;seq&quot;: 43901,
+  &quot;cal_valid&quot;: true,
+  &quot;flags_hex&quot;: &quot;1B&quot;,
+  &quot;adc_scan_us&quot;: 3013,
+  &quot;raw_adc&quot;: [2715, 1362, 2507, 0, 0, 1445],
+  &quot;voltage_v&quot;: [2.33, 1.242, 2.158, 0.142, 0.128, 1.292],
+  &quot;raw_master_deg&quot;: [-5.95, 53.11, -79.85, 0.0, -40.57, -113.22],
+  &quot;filtered_master_deg&quot;: [-6.37, 52.9, -79.67, 0.0, -40.57, -113.03],
+  &quot;target_slave_rad&quot;: [-0.1112, 0.9233, -0.1803, 0.0, -0.7081, -1.5708],
+  &quot;actual_slave_rad&quot;: [-0.1126, 0.9238, -0.1791, 0.0, -0.7042, -1.5708],
+  &quot;tracking_error_deg&quot;: [0.08, -0.03, -0.07, 0.0, -0.22, 0.0],
+  &quot;clamped_joints&quot;: [false, false, false, false, false, true],
+  &quot;clocks&quot;: {
+    &quot;wall_time_ns&quot;: 1796999450123456000,
+    &quot;ros_time_ns&quot;: 1796999450123456000,
+    &quot;gazebo_sim_time_ns&quot;: 438912000000,
+    &quot;esp32_local_us&quot;: 439012340
+  },
+  &quot;sw_comm_latency_ms&quot;: 7.471,
+  &quot;gazebo_rtf&quot;: 0.9684,
+  &quot;data_valid&quot;: true
+}</pre>
+</section>
+
+<!-- ===================================================================== -->
+<!-- CHAPTER 6 — ROS 2 SERVICES ARCHITECTURE (LANDSCAPE TABLE + PORTRAIT)  -->
+<!-- ===================================================================== -->
+<section class="landscape-section">
+  <h1 id="ch6">Chapitre 6 — Architecture des Services ROS 2</h1>
+  <p>
+    Les services ROS 2 encadrent les transactions synchrones d'état : calibration HOME sur NVS, transitions sûres de téléopération,
+    transferts atomiques de l'aiguille, réinitialisation FEM, contrôle d'enregistrement et supervision FSM (<strong>20 services</strong> audités).
+  </p>
+
+  <div class="table-wrap"><div class="table-caption"><strong>Tableau 4</strong> — Inventaire complet des services ROS 2 audités (format paysage).</div><table class="data-table small-table"><colgroup><col style="width:15%;"/><col style="width:12%;"/><col style="width:13%;"/><col style="width:11%;"/><col style="width:11%;"/><col style="width:11%;"/><col style="width:17%;"/><col style="width:10%;"/></colgroup><thead><tr><th>Service</th><th>Type</th><th>Serveur</th><th>Client</th><th>Requête</th><th>Réponse</th><th>Fonction</th><th>Statut</th></tr></thead><tbody><tr><td><code>/calibrate_master_zero</code></td><td><code>std_srvs/srv/Trigger</code></td><td><code>/master_teleop_node</code></td><td>Opérateur CLI / Dashboard (futur)</td><td>Vide (Trigger.Request)</td><td>bool success; string message</td><td>Envoie C à l&#x27;ESP32, vérifie l&#x27;immobilité sur 0,5 s (ptp &lt; 50 mV) et enregistre zeroVolts[6] en NVS.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/teleop/arm</code></td><td><code>std_srvs/srv/Trigger</code></td><td><code>/master_teleop_node</code></td><td>Opérateur CLI / Dashboard (futur)</td><td>Vide</td><td>bool success; string message</td><td>Vérifie calibration NVS, fraîcheur série, feedback Gazebo et proximité HOME puis passe en mode TELEOPERATION avec rampe douce.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/teleop/disarm</code></td><td><code>std_srvs/srv/Trigger</code></td><td><code>/master_teleop_node</code></td><td>Opérateur CLI</td><td>Vide</td><td>bool success; string message</td><td>Coupe immédiatement l&#x27;envoi de consignes vers Gazebo et passe en mode DISARMED.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/teleop/pause</code></td><td><code>std_srvs/srv/Trigger</code></td><td><code>/master_teleop_node</code></td><td>Opérateur CLI</td><td>Vide</td><td>bool success; string message</td><td>Suspend la téléopération en maintenant la dernière pose sûre (mode PAUSED).</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/teleop/resume</code></td><td><code>std_srvs/srv/Trigger</code></td><td><code>/master_teleop_node</code></td><td>Opérateur CLI</td><td>Vide</td><td>bool success; string message</td><td>Relance les pré-vérifications d&#x27;armement et reprend TELEOPERATION avec rampe douce.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/suturing/needle/attach</code></td><td><code>std_srvs/srv/SetBool</code></td><td><code>/needle_attachment_manager</code></td><td>/suturing_mission_controller; /surgisuture_mission_fsm</td><td>bool data (true=attacher au gripper, false=détacher)</td><td>bool success; string message</td><td>Attachement ou détachement atomique de l&#x27;aiguille sur link_6 (ordre sécurisé anti-chute).</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/suturing/needle/release</code></td><td><code>std_srvs/srv/Trigger</code></td><td><code>/needle_attachment_manager</code></td><td>/suturing_mission_controller</td><td>Vide</td><td>bool success; string message</td><td>Relâche physiquement l&#x27;aiguille dans le tissu silicone (propriétaire -&gt; free, gravité et support FEM actifs).</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/suturing/needle/handoff_to_holder</code></td><td><code>std_srvs/srv/Trigger</code></td><td><code>/needle_attachment_manager</code></td><td>/suturing_mission_controller</td><td>Vide</td><td>bool success; string message</td><td>Transfert atomique gripper -&gt; support Zone B (attache Zone B avant détachement gripper).</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/suturing/needle/handoff_to_reposition</code></td><td><code>std_srvs/srv/Trigger</code></td><td><code>/needle_attachment_manager</code></td><td>/suturing_mission_controller</td><td>Vide</td><td>bool success; string message</td><td>Transfert atomique gripper -&gt; station de repositionnement Zone D.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/suturing/mission/abort</code></td><td><code>std_srvs/srv/Trigger</code></td><td><code>/suturing_mission_controller</code></td><td>Opérateur CLI</td><td>Vide</td><td>bool success; string message</td><td>Interruption d&#x27;urgence de la séquence de suture 15 étapes et mise en arrêt sûr.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/cosim/reset_fem</code></td><td><code>std_srvs/srv/Trigger</code></td><td><code>/silicone_fem_cosim_node</code></td><td>Opérateur / scripts de test</td><td>Vide</td><td>bool success; string message</td><td>Réinitialise les champs de déplacement, puncture et historique de contact du solveur FEM 3D.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/learning/start_episode</code></td><td><code>std_srvs/srv/Trigger</code></td><td><code>/surgisuture_episode_recorder</code></td><td>Opérateur / FSM</td><td>Vide</td><td>bool success; string message</td><td>Clôture l&#x27;épisode actif (le cas échéant) et démarre un nouvel enregistrement segmenté.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/learning/stop_episode</code></td><td><code>std_srvs/srv/Trigger</code></td><td><code>/surgisuture_episode_recorder</code></td><td>Opérateur / FSM</td><td>Vide</td><td>bool success; string message</td><td>Finalise l&#x27;épisode courant et écrit trajectory.jsonl, episode_arrays.npz et metadata.json.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/suturing/fsm/step_trigger</code></td><td><code>std_srvs/srv/Trigger</code></td><td><code>/surgisuture_mission_fsm</code></td><td>Opérateur CLI</td><td>Vide</td><td>bool success; string message</td><td>Déclenche manuellement une transition contrôlée dans la FSM à 20 états.</td><td><span class="badge badge-teal">Implémenté et validé par tests unitaires</span></td></tr>
+<tr><td><code>/suturing/fsm/operator_approve</code></td><td><code>std_srvs/srv/Trigger</code></td><td><code>/surgisuture_mission_fsm</code></td><td>Opérateur CLI</td><td>Vide</td><td>bool success; string message</td><td>Enregistre l&#x27;approbation humaine requise avant l&#x27;état 11_SUTURE_PAIR.</td><td><span class="badge badge-teal">Implémenté et validé par tests unitaires</span></td></tr>
+<tr><td><code>/suturing/fsm/operator_abort</code></td><td><code>std_srvs/srv/Trigger</code></td><td><code>/surgisuture_mission_fsm</code></td><td>Opérateur CLI</td><td>Vide</td><td>bool success; string message</td><td>Arrête immédiatement la FSM et force la transition vers 19_ERROR_RECOVERY.</td><td><span class="badge badge-teal">Implémenté et validé par tests unitaires</span></td></tr>
+<tr><td><code>/suturing/fsm/recover</code></td><td><code>std_srvs/srv/Trigger</code></td><td><code>/surgisuture_mission_fsm</code></td><td>Opérateur CLI</td><td>Vide</td><td>bool success; string message</td><td>Autorise la reprise supervisée depuis 19_ERROR_RECOVERY vers 01_GO_HOME.</td><td><span class="badge badge-teal">Implémenté et validé par tests unitaires</span></td></tr>
+<tr><td><code>/comm_test/set_arm_state</code></td><td><code>surgisuture_interfaces/srv/SetArmState</code></td><td><code>/esp32_comm_test_bridge</code></td><td>Opérateur CLI (banc matériel)</td><td>bool arm; bool operator_confirmed</td><td>bool success; string message; bool servos_armed</td><td>Armement/désarmement sécurisé du servo de test ESP32 Slave (double confirmation obligatoire).</td><td><span class="badge badge-teal">Implémenté (banc test matériel futur)</span></td></tr>
+<tr><td><code>/comm_test/trigger_estop</code></td><td><code>surgisuture_interfaces/srv/TriggerEStop</code></td><td><code>/esp32_comm_test_bridge</code></td><td>Opérateur CLI (banc matériel)</td><td>bool engage; string reason</td><td>bool success; string message; uint8 current_mode</td><td>Verrouille ou libère l&#x27;arrêt d&#x27;urgence logiciel sur le pont de test matériel.</td><td><span class="badge badge-teal">Implémenté (banc test matériel futur)</span></td></tr>
+<tr><td><code>/controller_manager/list_controllers; switch_controller; list_hardware_interfaces</code></td><td><code>controller_manager_msgs/srv/*</code></td><td><code>/controller_manager</code></td><td>spawner / opérateur CLI</td><td>Standard ros2_control</td><td>Liste/statut contrôleurs et interfaces</td><td>Introspection et bascule à chaud entre forward_position_controller et joint_trajectory_controller.</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr></tbody></table></div>
+</section>
+
+<section class="chapter">
+  <h2>6.1 Préconditions, Comportement d'Exécution &amp; Séquence</h2>
+  <ul>
+    <li><strong><code>/calibrate_master_zero</code></strong> : passe en <code>CALIBRATION</code>, envoie <code>C
+</code> à l'ESP32 (50 trames sur 0,5 s). Succès si écart pic-à-pic &lt; 50 mV sur les 6 axes (<code>ACK,CAL_OK</code> écrit en NVS) ; rejet sûr si mouvement détecté (<code>ERR,CAL_MOVED</code>, ancienne calibration conservée) ou timeout &gt; 2,5 s.</li>
+    <li><strong><code>/teleop/arm</code></strong> : vérifie 4 préconditions (série &lt; 250 ms, <code>cal_valid == true</code>, <code>/joint_states</code> &lt; 1 s, offset Master dans la borne HOME) avant d'armer la rampe quintique 1,5 s et basculer en <code>TELEOPERATION</code>.</li>
+    <li><strong>Transferts atomiques d'aiguille</strong> (<code>/suturing/needle/attach</code>, <code>release</code>, <code>handoff_to_holder</code>, <code>handoff_to_reposition</code>) : vérifient l'attachement cible avant tout détachement source (anti-chute).</li>
+    <li><strong><code>/learning/start_episode</code> &amp; <code>stop_episode</code></strong> : segmentent et exportent proprement <code>trajectory.jsonl</code>, <code>episode_arrays.npz</code> et <code>metadata.json</code>.</li>
+  </ul>
+  <figure class="fig-box"><img class="vec-fig" src="diagrams/05_service_sequence.svg" style="max-height:102mm;" alt="Séquence des services ROS 2 : calibration HOME NVS, armement sécurisé et transfert atomique d&#x27;aiguille."/><figcaption><strong>Figure 6</strong> — Séquence des services ROS 2 : calibration HOME NVS, armement sécurisé et transfert atomique d&#x27;aiguille.</figcaption></figure>
+
+  <!-- CHAPTER 7 FLOWS CLEANLY RIGHT BELOW IF SPACE ALLOWS OR ON NEXT PAGE -->
+  <div class="chapter">
+    <h1 id="ch7">Chapitre 7 — Architecture des Actions ROS 2</h1>
+    <p>
+      Les actions ROS 2 gèrent les exécutions longues avec <em>Feedback</em> continu et annulation (<em>Cancel</em>). L'audit distingue
+      les actions standards <code>ros2_control</code> (actives) de l'action métier <code>ExecuteSuturingStep</code> (compilée dans
+      <code>surgisuture_interfaces</code>, serveur/client planifiés).
+    </p>
+
+    <div class="table-wrap"><div class="table-caption"><strong>Tableau 5</strong> — Inventaire complet des actions ROS 2.</div><table class="data-table small-table"><colgroup><col style="width:16%;"/><col style="width:14%;"/><col style="width:13%;"/><col style="width:11%;"/><col style="width:14%;"/><col style="width:12%;"/><col style="width:10%;"/><col style="width:10%;"/></colgroup><thead><tr><th>Action</th><th>Type</th><th>Serveur</th><th>Client</th><th>Goal</th><th>Feedback</th><th>Result</th><th>Statut</th></tr></thead><tbody><tr><td><code>/joint_trajectory_controller/follow_joint_trajectory</code></td><td><code>control_msgs/action/FollowJointTrajectory</code></td><td>/joint_trajectory_controller (ros2_control)</td><td>Optionnel (client mission utilise le topic direct)</td><td>JointTrajectory trajectory + tolérances</td><td>positions/vitesses désirées, réelles et erreurs</td><td>error_code + error_string</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/gripper_controller/follow_joint_trajectory</code></td><td><code>control_msgs/action/FollowJointTrajectory</code></td><td>/gripper_controller (ros2_control)</td><td>Optionnel (client mission utilise le topic direct)</td><td>JointTrajectory (2 doigts prismatiques)</td><td>positions/erreurs des doigts</td><td>error_code + error_string</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>/suturing/execute_step (nom cible à confirmer)</code></td><td><code>surgisuture_interfaces/action/ExecuteSuturingStep</code></td><td>Non implémenté (prévu dans surgisuture_mission)</td><td>Non implémenté (superviseur / Dashboard futur)</td><td>uint32 step_id; SuturingPointPair target_pair; bool require_operator_confirmation</td><td>string current_phase; float32 progress_ratio</td><td>bool success; string message</td><td><span class="badge badge-plan">Interface implémentée; serveur/client planifiés</span></td></tr></tbody></table></div>
+
+    <h2>7.1 Mécanisme Goal – Feedback – Result, Annulation et Timeouts</h2>
+    <ul>
+      <li><strong><code>FollowJointTrajectory</code> (Implémenté et actif)</strong> : exposé par <code>/joint_trajectory_controller</code> et <code>/gripper_controller</code> (tolérances d'arrêt <code>0,02 rad/s</code> et <code>0,002 m/s</code>, supervision 20 Hz, annulation préemptive). Note : <code>/suturing_mission_controller</code> publie actuellement en mode topic direct avec supervision fermée 20 Hz.</li>
+      <li><strong><code>ExecuteSuturingStep</code> (Interface prête, serveur/client planifiés)</strong> : prévu pour piloter une étape unitaire supervisée avec publication continue de <code>current_phase</code> et <code>progress_ratio</code>, timeout par étape et reprise vers <code>19_ERROR_RECOVERY</code>.</li>
+    </ul>
+    <figure class="fig-box"><img class="vec-fig" src="diagrams/06_action_sequence.svg" style="max-height:100mm;" alt="Séquence d&#x27;action ROS 2 : Goal Request → Feedback continu → Cancel optionnel → Result."/><figcaption><strong>Figure 7</strong> — Séquence d&#x27;action ROS 2 : Goal Request → Feedback continu → Cancel optionnel → Result.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- CHAPTER 8 — CUSTOM ROS 2 INTERFACES                                   -->
+<!-- ===================================================================== -->
+<section class="chapter">
+  <h1 id="ch8">Chapitre 8 — Interfaces ROS 2 Personnalisées (<code>surgisuture_interfaces</code>)</h1>
+  <p>
+    Toutes les interfaces personnalisées sont centralisées dans <code>surgisuture_interfaces</code> (génération IDL via
+    <code>rosidl_default_generators</code>). Chaque définition ci-dessous est extraite directement des fichiers sources du workspace.
+  </p>
+  <h2>8.1 Messages personnalisés (.msg)</h2><div class="iface-card"><h4><code>surgisuture_interfaces/msg/HardwareStatus</code> <span class="muted">(src/surgisuture_interfaces/msg/HardwareStatus.msg)</span></h4><p style="margin-bottom:1.2mm;">Publié par /esp32_master_bridge et /esp32_comm_test_bridge (10 Hz) pour superviser la santé matérielle, les erreurs CRC et le watchdog.</p><div class="iface-split"><div class="iface-code"><pre class="code-block" style="margin:0;">std_msgs/Header header
+uint8 ROLE_MASTER=0
+uint8 ROLE_SLAVE=1
+uint8 STATE_DISCONNECTED=0
+uint8 STATE_CONNECTED=1
+uint8 STATE_CALIBRATING=2
+uint8 STATE_READY=3
+uint8 STATE_FAULT=4
+uint8 STATE_ESTOP=5
+string device_id
+uint8 role
+uint8 state
+bool servos_armed
+bool watchdog_triggered
+uint32 last_sequence_id
+uint32 dropped_frames
+uint32 crc_errors
+float32 round_trip_ms
+float32 update_rate_hz
+string status_message</pre></div><div class="iface-tbl"><div class="table-wrap"><div class="table-caption"><strong>Tableau 6</strong> — Champs de surgisuture_interfaces/msg/HardwareStatus</div><table class="data-table small-table"><colgroup><col style="width:28%;"/><col style="width:22%;"/><col style="width:11%;"/><col style="width:39%;"/></colgroup><thead><tr><th>Champ</th><th>Type</th><th>Unité</th><th>Description</th></tr></thead><tbody><tr><td><code>header</code></td><td><code>std_msgs/Header</code></td><td>s, ns</td><td>Horodatage ROS 2 et repère</td></tr>
+<tr><td><code>device_id / role / state</code></td><td><code>string / uint8 / uint8</code></td><td>enum</td><td>Identifiant carte, rôle Master/Slave et état (0..5)</td></tr>
+<tr><td><code>servos_armed / watchdog_triggered</code></td><td><code>bool</code></td><td>—</td><td>Armement effectif et déclenchement watchdog</td></tr>
+<tr><td><code>last_sequence_id / dropped_frames / crc_errors</code></td><td><code>uint32</code></td><td>compteurs</td><td>Qualité de liaison et intégrité de trame</td></tr>
+<tr><td><code>round_trip_ms / update_rate_hz / status_message</code></td><td><code>float32 / string</code></td><td>ms / Hz</td><td>Latence, fréquence mesurée et diagnostic opérateur</td></tr></tbody></table></div></div></div></div><div class="iface-card"><h4><code>surgisuture_interfaces/msg/JointFeedbackState</code> <span class="muted">(src/surgisuture_interfaces/msg/JointFeedbackState.msg)</span></h4><p style="margin-bottom:1.2mm;">Publié par /master_slave_teleop_node et /esp32_comm_test_bridge ; consommé par /surgisuture_episode_recorder. Sépare commande ouverte et mesure physique.</p><div class="iface-split"><div class="iface-code"><pre class="code-block" style="margin:0;">std_msgs/Header header
+string[] joint_names
+float64[] master_measured_positions
+float64[] follower_commanded_positions
+float64[] follower_estimated_positions
+float64[] follower_measured_positions
+bool has_master_feedback
+bool has_follower_physical_feedback</pre></div><div class="iface-tbl"><div class="table-wrap"><div class="table-caption"><strong>Tableau 7</strong> — Champs de surgisuture_interfaces/msg/JointFeedbackState</div><table class="data-table small-table"><colgroup><col style="width:28%;"/><col style="width:22%;"/><col style="width:11%;"/><col style="width:39%;"/></colgroup><thead><tr><th>Champ</th><th>Type</th><th>Unité</th><th>Description</th></tr></thead><tbody><tr><td><code>header / joint_names</code></td><td><code>Header / string[]</code></td><td>s, ns</td><td>Horodatage ROS 2 et noms ordonnés des articulations</td></tr>
+<tr><td><code>master_measured_positions</code></td><td><code>float64[]</code></td><td>rad</td><td>Positions mesurées sur potentiomètres Master</td></tr>
+<tr><td><code>follower_commanded_positions</code></td><td><code>float64[]</code></td><td>rad</td><td>Positions cibles envoyées au Slave</td></tr>
+<tr><td><code>follower_estimated_positions</code></td><td><code>float64[]</code></td><td>rad</td><td>Estimation boucle ouverte bornée en vitesse/accélération</td></tr>
+<tr><td><code>follower_measured_positions</code></td><td><code>float64[]</code></td><td>rad</td><td>Mesure physique Slave (vide sans encodeur matériel)</td></tr>
+<tr><td><code>has_master_feedback / has_follower_physical_feedback</code></td><td><code>bool</code></td><td>—</td><td>Indicateurs explicites de présence capteur</td></tr></tbody></table></div></div></div></div><div class="iface-card"><h4><code>surgisuture_interfaces/msg/SafetyState</code> <span class="muted">(src/surgisuture_interfaces/msg/SafetyState.msg)</span></h4><p style="margin-bottom:1.2mm;">Publié par /system_diagnostics_node sur /safety/heartbeat (1 Hz). Ne remplace jamais un arrêt d&#x27;urgence matériel câblé.</p><div class="iface-split"><div class="iface-code"><pre class="code-block" style="margin:0;">std_msgs/Header header
+uint8 MODE_DISARMED=0
+uint8 MODE_SIMULATION=1
+uint8 MODE_TELEOP_SUPERVISED=2
+uint8 MODE_AUTONOMOUS_SUPERVISED=3
+uint8 MODE_FAULT=4
+uint8 MODE_ESTOP=5
+uint8 mode
+bool software_estop_active
+bool hardware_estop_active
+bool motion_permitted
+bool calibration_valid
+string[] active_faults</pre></div><div class="iface-tbl"><div class="table-wrap"><div class="table-caption"><strong>Tableau 8</strong> — Champs de surgisuture_interfaces/msg/SafetyState</div><table class="data-table small-table"><colgroup><col style="width:28%;"/><col style="width:22%;"/><col style="width:11%;"/><col style="width:39%;"/></colgroup><thead><tr><th>Champ</th><th>Type</th><th>Unité</th><th>Description</th></tr></thead><tbody><tr><td><code>header / mode</code></td><td><code>Header / uint8</code></td><td>enum</td><td>Horodatage et mode global (DISARMED=0 .. ESTOP=5)</td></tr>
+<tr><td><code>software_estop_active / hardware_estop_active</code></td><td><code>bool</code></td><td>—</td><td>Arrêts d&#x27;urgence logiciel et matériel</td></tr>
+<tr><td><code>motion_permitted / calibration_valid</code></td><td><code>bool</code></td><td>—</td><td>Autorisation de mouvement et validité calibration</td></tr>
+<tr><td><code>active_faults</code></td><td><code>string[]</code></td><td>—</td><td>Liste des défauts actifs</td></tr></tbody></table></div></div></div></div><div class="iface-card"><h4><code>surgisuture_interfaces/msg/ServoCalibration</code> <span class="muted">(src/surgisuture_interfaces/msg/ServoCalibration.msg)</span></h4><p style="margin-bottom:1.2mm;">Structure de calibration par articulation pour la future intégration matérielle PCA9685 / MG996R.</p><div class="iface-split"><div class="iface-code"><pre class="code-block" style="margin:0;">string joint_name
+uint8 pca9685_channel
+uint16 pwm_min_us
+uint16 pwm_max_us
+uint16 pwm_neutral_us
+float64 rad_min
+float64 rad_max
+float64 rad_offset
+bool inverted
+float64 max_velocity_rad_s
+float64 max_acceleration_rad_s2</pre></div><div class="iface-tbl"><div class="table-wrap"><div class="table-caption"><strong>Tableau 9</strong> — Champs de surgisuture_interfaces/msg/ServoCalibration</div><table class="data-table small-table"><colgroup><col style="width:28%;"/><col style="width:22%;"/><col style="width:11%;"/><col style="width:39%;"/></colgroup><thead><tr><th>Champ</th><th>Type</th><th>Unité</th><th>Description</th></tr></thead><tbody><tr><td><code>joint_name / pca9685_channel</code></td><td><code>string / uint8</code></td><td>0–15</td><td>Nom URDF et canal PWM PCA9685 (futur)</td></tr>
+<tr><td><code>pwm_min_us / pwm_max_us / pwm_neutral_us</code></td><td><code>uint16</code></td><td>µs</td><td>Impulsions PWM bornées et neutre</td></tr>
+<tr><td><code>rad_min / rad_max / rad_offset / inverted</code></td><td><code>float64 / bool</code></td><td>rad</td><td>Bornes articulaires, offset et sens de rotation</td></tr>
+<tr><td><code>max_velocity_rad_s / max_acceleration_rad_s2</code></td><td><code>float64</code></td><td>rad/s, rad/s²</td><td>Contraintes cinématiques de sécurité</td></tr></tbody></table></div></div></div></div><div class="iface-card"><h4><code>surgisuture_interfaces/msg/SuturingPointPair</code> <span class="muted">(src/surgisuture_interfaces/msg/SuturingPointPair.msg)</span></h4><p style="margin-bottom:1.2mm;">Publié en TRANSIENT_LOCAL par /suture_target_publisher sur /suturing/target_points ; consommé par /workstation_tf_broadcaster et /surgisuture_episode_recorder.</p><div class="iface-split"><div class="iface-code"><pre class="code-block" style="margin:0;">std_msgs/Header header
+uint32 pair_index
+geometry_msgs/Point entry_point
+geometry_msgs/Point exit_point
+geometry_msgs/Vector3 surface_normal
+float32 confidence
+bool operator_approved</pre></div><div class="iface-tbl"><div class="table-wrap"><div class="table-caption"><strong>Tableau 10</strong> — Champs de surgisuture_interfaces/msg/SuturingPointPair</div><table class="data-table small-table"><colgroup><col style="width:28%;"/><col style="width:22%;"/><col style="width:11%;"/><col style="width:39%;"/></colgroup><thead><tr><th>Champ</th><th>Type</th><th>Unité</th><th>Description</th></tr></thead><tbody><tr><td><code>header / pair_index</code></td><td><code>Header / uint32</code></td><td>s, ns</td><td>Horodatage, repère et indice de paire (0, 1, ...)</td></tr>
+<tr><td><code>entry_point / exit_point</code></td><td><code>geometry_msgs/Point</code></td><td>m</td><td>Coordonnées 3D d&#x27;entrée et de sortie sur le silicone</td></tr>
+<tr><td><code>surface_normal</code></td><td><code>geometry_msgs/Vector3</code></td><td>unitaire</td><td>Normale locale à la surface du silicone</td></tr>
+<tr><td><code>confidence / operator_approved</code></td><td><code>float32 / bool</code></td><td>0..1</td><td>Confiance détection et validation humaine</td></tr></tbody></table></div></div></div></div><h2>8.2 Services personnalisés (.srv)</h2><div class="iface-card"><h4><code>surgisuture_interfaces/srv/SetArmState</code> <span class="muted">(src/surgisuture_interfaces/srv/SetArmState.srv)</span></h4><p style="margin-bottom:1.2mm;">Service exposé par /esp32_comm_test_bridge (comm_test/set_arm_state) imposant une double confirmation opérateur avant armement.</p><div class="iface-split"><div class="iface-code"><pre class="code-block" style="margin:0;">bool arm
+bool operator_confirmed
+---
+bool success
+string message
+bool servos_armed</pre></div><div class="iface-tbl"><div class="table-wrap"><div class="table-caption"><strong>Tableau 11</strong> — Champs de surgisuture_interfaces/srv/SetArmState</div><table class="data-table small-table"><colgroup><col style="width:28%;"/><col style="width:22%;"/><col style="width:11%;"/><col style="width:39%;"/></colgroup><thead><tr><th>Champ</th><th>Type</th><th>Unité</th><th>Description</th></tr></thead><tbody><tr><td><code>arm / operator_confirmed (Req)</code></td><td><code>bool</code></td><td>—</td><td>Demande armement et confirmation humaine explicite</td></tr>
+<tr><td><code>success / servos_armed / message (Res)</code></td><td><code>bool / string</code></td><td>—</td><td>Résultat, état effectif et diagnostic</td></tr></tbody></table></div></div></div></div><div class="iface-card"><h4><code>surgisuture_interfaces/srv/TriggerEStop</code> <span class="muted">(src/surgisuture_interfaces/srv/TriggerEStop.srv)</span></h4><p style="margin-bottom:1.2mm;">Service exposé par /esp32_comm_test_bridge (comm_test/trigger_estop) gérant le verrouillage E-Stop logiciel.</p><div class="iface-split"><div class="iface-code"><pre class="code-block" style="margin:0;">bool engage
+string reason
+---
+bool success
+string message
+uint8 current_mode</pre></div><div class="iface-tbl"><div class="table-wrap"><div class="table-caption"><strong>Tableau 12</strong> — Champs de surgisuture_interfaces/srv/TriggerEStop</div><table class="data-table small-table"><colgroup><col style="width:28%;"/><col style="width:22%;"/><col style="width:11%;"/><col style="width:39%;"/></colgroup><thead><tr><th>Champ</th><th>Type</th><th>Unité</th><th>Description</th></tr></thead><tbody><tr><td><code>engage / reason (Req)</code></td><td><code>bool / string</code></td><td>—</td><td>Verrouillage ou libération E-Stop et motif</td></tr>
+<tr><td><code>success / current_mode / message (Res)</code></td><td><code>bool / uint8 / string</code></td><td>enum</td><td>Confirmation, mode résultant et diagnostic</td></tr></tbody></table></div></div></div></div><h2>8.3 Actions personnalisées (.action)</h2><div class="iface-card"><h4><code>surgisuture_interfaces/action/ExecuteSuturingStep</code> <span class="muted">(src/surgisuture_interfaces/action/ExecuteSuturingStep.action)</span></h4><p style="margin-bottom:1.2mm;">Action compilée dans surgisuture_interfaces pour l&#x27;orchestration supervisée future (serveur/client non encore implémentés).</p><div class="iface-split"><div class="iface-code"><pre class="code-block" style="margin:0;">uint32 step_id
+surgisuture_interfaces/SuturingPointPair target_pair
+bool require_operator_confirmation
+---
+bool success
+string message
+---
+string current_phase
+float32 progress_ratio</pre></div><div class="iface-tbl"><div class="table-wrap"><div class="table-caption"><strong>Tableau 13</strong> — Champs de surgisuture_interfaces/action/ExecuteSuturingStep</div><table class="data-table small-table"><colgroup><col style="width:28%;"/><col style="width:22%;"/><col style="width:11%;"/><col style="width:39%;"/></colgroup><thead><tr><th>Champ</th><th>Type</th><th>Unité</th><th>Description</th></tr></thead><tbody><tr><td><code>step_id / target_pair / require_operator_confirmation (Goal)</code></td><td><code>uint32 / SuturingPointPair / bool</code></td><td>m</td><td>Paramètres de l&#x27;étape supervisée</td></tr>
+<tr><td><code>current_phase / progress_ratio (Feedback)</code></td><td><code>string / float32</code></td><td>0..1</td><td>Phase courante et avancement temps réel</td></tr>
+<tr><td><code>success / message (Result)</code></td><td><code>bool / string</code></td><td>—</td><td>Bilan final d&#x27;exécution</td></tr></tbody></table></div></div></div></div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- CHAPTER 9 — COMMUNICATION PROTOCOLS                                   -->
+<!-- ===================================================================== -->
+<section class="chapter">
+  <h1 id="ch9">Chapitre 9 — Protocoles de Communication</h1>
+  <p>
+    SURGISUTURE AI sépare rigoureusement les <strong>interfaces électriques</strong> (signaux analogiques 0–3,3 V et liaison UART/USB),
+    les <strong>protocoles réseau/middleware</strong> (ROS 2 RMW, Fast DDS, OMG RTPS, UDP/IP, WebSocket) et les <strong>passerelles
+    logicielles</strong> (<code>ros_gz_bridge</code>, couplage FEM 1 kHz, futur pont WebSocket).
+  </p>
+  <figure class="fig-box"><img class="vec-fig" src="diagrams/08_dds_rtps_udp_protocol_stack.svg" style="max-height:96mm;" alt="Pile protocolaire complète : signaux électriques, UART CRC-8, pile ROS 2 / Fast DDS / RTPS / UDP-IP et passerelles."/><figcaption><strong>Figure 8</strong> — Pile protocolaire complète : signaux électriques, UART CRC-8, pile ROS 2 / Fast DDS / RTPS / UDP-IP et passerelles.</figcaption></figure>
+  <div class="table-wrap"><div class="table-caption"><strong>Tableau 14</strong> — Synthèse des couches et protocoles de communication.</div><table class="data-table small-table"><colgroup><col style="width:15%;"/><col style="width:12%;"/><col style="width:16%;"/><col style="width:17%;"/><col style="width:10%;"/><col style="width:19%;"/><col style="width:11%;"/></colgroup><thead><tr><th>Couche / Mécanisme</th><th>Catégorie</th><th>Source ↔ Destination</th><th>Format de données</th><th>Fréquence</th><th>Fiabilité & Latence</th><th>Statut</th></tr></thead><tbody><tr><td>Signaux analogiques</td><td>Interface électrique</td><td>Potentiomètres → ESP32 ADC</td><td>Diviseur 0–3,3 V (12-bit, 11 dB)</td><td>100 Hz (3,02 ms)</td><td>Filtré Median-5 + One Euro</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td>UART / USB Serial</td><td>Protocole série</td><td>ESP32-WROOM ↔ Jetson (<code>/dev/ttyUSB0</code>)</td><td>ASCII <code>T/R</code> + CRC-8 @ 115200 8N1 (~60 B)</td><td>100 Hz / 10 Hz</td><td>0 err / 43 901 trames ; ~5,2 ms</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td>ROS 2 / RMW / DDS / RTPS / UDP-SHM</td><td>Middleware distribué</td><td>Inter-nœuds sur Jetson Orin Nano</td><td>CDR sur Fast DDS (<code>rmw_fastrtps_cpp</code>)</td><td>1–1000 Hz</td><td>QoS RELIABLE/BEST_EFFORT ; P95 6,4–10,3 ms</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td>Gazebo Transport</td><td>Bus simu interne</td><td>Serveur Gazebo ↔ plugins C++</td><td>Protobuf sur ZeroMQ interne</td><td>1000 Hz (1 ms)</td><td>Local synchrone / asynchrone</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td><code>ros_gz_bridge</code></td><td>Passerelle logicielle</td><td>ROS 2 DDS ↔ Gazebo Transport</td><td>Traduction YAML (<code>ros_gz_bridge.yaml</code>)</td><td>20–1000 Hz</td><td>Pont C++ officiel ROS-Gazebo</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td>Couplage FEM ↔ Gazebo</td><td>Passerelle applicative</td><td><code>/silicone_fem_cosim_node</code> → <code>SiliconeTissueSupportSystem</code></td><td>JSON sur <code>/cosim/gz/tissue_support_state</code></td><td>25 Hz → 1 kHz</td><td>Bidirectionnel (retenue élastoplastique)</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td>WebSocket JSON</td><td>Protocole réseau</td><td>Jetson Bridge → External Dashboard</td><td>RFC 6455 texte JSON sur TCP/IP</td><td>20 Hz (proposé)</td><td>Découplé de la boucle 100 Hz</td><td><span class="badge badge-plan">Planifié pour intégration future</span></td></tr></tbody></table></div>
+
+  <h2>9.1 Relation entre ROS 2, RMW, DDS, RTPS, UDP et IP</h2>
+  <p>
+    Sous ROS 2 Jazzy, <code>rclpy</code> et <code>rclcpp</code> s'appuient sur la couche <strong>RMW</strong> implémentée par
+    <strong>eProsima Fast DDS</strong> (<code>rmw_fastrtps_cpp</code>). Fast DDS sérialise chaque message en binaire <strong>CDR</strong> et
+    l'encapsule dans le protocole filaire <strong>OMG RTPS</strong> (découverte dynamique, heartbeats, retransmissions sélectives en
+    <code>RELIABLE</code>). En local sur le Jetson Orin Nano, Fast DDS exploite <strong>UDP/IPv4 loopback</strong> et <strong>mémoire
+    partagée (SHM)</strong>, maintenant une latence logicielle P95 de <strong>6,4 à 10,3 ms</strong>.
+  </p>
+</section>
+
+<!-- ===================================================================== -->
+<!-- CHAPTER 10 — MASTER-SLAVE TELEOPERATION                               -->
+<!-- ===================================================================== -->
+<section class="chapter">
+  <h1 id="ch10">Chapitre 10 — Téléopération Master–Slave (Étape de Collecte Behavior Learning)</h1>
+  <p>
+    La chaîne de téléopération relie le bras passif physique Master (6 potentiomètres 270° / 3,3 V) au bras Slave virtuel Gazebo Harmonic à
+    <strong>100 Hz</strong>. <strong>Son rôle est strictement celui d'une étape intermédiaire de collecte de démonstrations expertes pour le
+    Behavior Learning</strong> : garantir un suivi fluide, sans déphasage ni oscillation afin que les paires <em>(observation, action)</em>
+    enregistrées soient directement exploitables pour entraîner les politiques autonomes supervisées.
+  </p>
+  <figure class="fig-box"><img class="vec-fig" src="diagrams/07_teleop_sequence.svg" style="max-height:70mm;" alt="Séquence temps réel complète de téléopération Master Physique (ESP32) → Jetson ROS 2 → Gazebo Slave Virtuel."/><figcaption><strong>Figure 9</strong> — Séquence temps réel complète de téléopération Master Physique (ESP32) → Jetson ROS 2 → Gazebo Slave Virtuel.</figcaption></figure>
+
+  <h2>10.1 Acquisition, Calibration HOME, Mapping et Contrôleur</h2>
+  <ul>
+    <li><strong>GPIO préservés</strong> : <code>J1=34</code>, <code>J2=35</code>, <code>J3=32</code>, <code>J4=33</code>, <code>J5=25</code>, <code>J6=26</code> (Wi-Fi/BT désactivés pour ADC2).</li>
+    <li><strong>Conditionnement bas-latence</strong> : 1 lecture de stabilisation mux + <strong>Médian-5</strong> (<code>scan_us = 3,02 ms</code> mesuré) + filtre <strong>One Euro</strong> (<code>fc_min = 1,20 Hz</code>, <code>β = 0,08</code>) — éliminant les 160 ms de double filtrage EMA historique.</li>
+    <li><strong>Formule exacte (conversion degrés→radians unique)</strong> :
+      <code>q_target[i] = clamp(q_home_sim[i] + dir[i] × scale[i] × (delta_deg[cmap[i]] × π/180), lower[i], upper[i])</code>.</li>
+    <li><strong>Contrôleur Gazebo optimisé</strong> : <code>ForwardCommandController</code> à 100 Hz, <code>position_proportional_gain = 0,22</code> (éliminant les oscillations de <code>joint_6</code> de 5,90° → 0,078° std et le déphasage de 285,4 ms → 20,0 ms) + deadband <code>0,004 rad</code>.</li>
+  </ul>
+
+  <div class="table-wrap"><div class="table-caption"><strong>Tableau 15</strong> — Mapping cinématique validé Master (ESP32) → Slave Virtuel (URDF).</div><table class="data-table small-table"><colgroup><col style="width:10%;"/><col style="width:13%;"/><col style="width:17%;"/><col style="width:9%;"/><col style="width:14%;"/><col style="width:10%;"/><col style="width:10%;"/><col style="width:11%;"/><col style="width:6%;"/></colgroup><thead><tr><th>Joint URDF</th><th>GPIO Master</th><th>Chaîne parent → enfant</th><th>Axe</th><th>Limites (rad)</th><th>Vel / Effort</th><th>Damp / Fric</th><th>q_home_sim</th><th>Dir</th></tr></thead><tbody><tr><td><code>joint_1</code></td><td>GPIO34 (ADC1_6)</td><td><code>base_link → link_1</code></td><td>(0, 0, 1)</td><td>[-1,571, +1,571]</td><td>2,50 / 1,00</td><td>0,15 / 0,05</td><td>0,0</td><td>+1,0</td></tr>
+<tr><td><code>joint_2</code></td><td>GPIO35 (ADC1_7)</td><td><code>link_1 → link_2</code></td><td>(0, 1, 0)</td><td>[-1,571, +1,571]</td><td>1,20 / 3,40</td><td>0,30 / 0,08</td><td>0,0</td><td>+1,0</td></tr>
+<tr><td><code>joint_3</code></td><td>GPIO32 (ADC1_4)</td><td><code>link_2 → link_3</code></td><td>(0, 1, 0)</td><td>[-1,571, +2,094]</td><td>0,80 / 5,90</td><td>0,30 / 0,08</td><td>-1,571 / 0,0</td><td>-1,0</td></tr>
+<tr><td><code>joint_4</code></td><td>GPIO33 (ADC1_5)</td><td><code>link_3 → link_4</code></td><td>(1, 0, 0)</td><td>[-1,571, +1,571]</td><td>2,50 / 1,00</td><td>0,10 / 0,04</td><td>0,0</td><td>+1,0</td></tr>
+<tr><td><code>joint_5</code></td><td>GPIO25 (ADC2_8)</td><td><code>link_4 → link_5</code></td><td>(0, 1, 0)</td><td>[-1,571, +1,571]</td><td>1,20 / 3,40</td><td>0,20 / 0,05</td><td>0,0</td><td>+1,0</td></tr>
+<tr><td><code>joint_6</code></td><td>GPIO26 (ADC2_9)</td><td><code>link_5 → link_6</code></td><td>(1, 0, 0)</td><td>[-1,571, +1,571]</td><td>2,50 / 1,00</td><td>0,08 / 0,03</td><td>0,0 (centré)</td><td>+1,0</td></tr></tbody></table></div>
+
+  <div class="info-panel">
+    <strong>Constats matériels en essai réel sur le bras Master :</strong>
+    <code>J3</code> (GPIO32) proche de 3,13 V en pose verticale (débloqué via <code>dir_j3 = -1,0</code>) ;
+    <code>J6</code> (GPIO26) à centrer vers ~1,65 V lors de <code>/calibrate_master_zero</code> (ou compenser par <code>zero_offsets_rad[5]</code>) pour exploiter les 180° complets ;
+    <code>J4</code> (GPIO33) mesuré à <code>adc = 0</code> (142 mV) — câblage potentiomètre à vérifier physiquement.
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- CHAPTER 11 — GAZEBO AND FEM CO-SIMULATION                             -->
+<!-- ===================================================================== -->
+<section class="chapter">
+  <h1 id="ch11">Chapitre 11 — Co-Simulation Gazebo Harmonic et FEM 3D</h1>
+  <p>
+    La simulation couple le moteur rigide <strong>DART (1 ms / 1 kHz)</strong> de Gazebo Harmonic à un solveur <strong>FEM tétraédrique 3D</strong>
+    pour le silicone. La propriété physique est strictement séparée : Gazebo gère le bras 6-DOF, les stations, les 3 <code>DetachableJoint</code>
+    et l'aiguille rigide (<code>R = 16 mm</code>, 150°, <code>m = 5 g</code>, gravité active) ; <code>/silicone_fem_cosim_node</code> gère le
+    maillage volumique incisé (grille <code>16×12×3</code>, <strong>780 tétraèdres P1</strong>, base encastrée <code>z = 70 mm</code>).
+  </p>
+  <figure class="fig-box"><img class="vec-fig" src="diagrams/09_gazebo_fem_cosimulation.svg" style="max-height:80mm;" alt="Co-simulation bidirectionnelle Gazebo Harmonic (DART 1 kHz) ↔ Solveur FEM 3D tétraédrique (25 Hz)."/><figcaption><strong>Figure 10</strong> — Co-simulation bidirectionnelle Gazebo Harmonic (DART 1 kHz) ↔ Solveur FEM 3D tétraédrique (25 Hz).</figcaption></figure>
+
+  <h2>11.1 Couplage Unidirectionnel vs Bidirectionnel &amp; Arbre TF2</h2>
+  <ul>
+    <li><strong>Unidirectionnel (25 Hz)</strong> : Gazebo fournit <code>/suturing/needle_pose</code> → le FEM résout les 3 régimes (indentation élastique, ponction <code>F_puncture = 1,40 N</code>, coupe <code>0,42 N</code>, frottement <code>μ = 0,35</code>) et publie <code>/cosim/reaction_wrench</code> et le maillage déformé.</li>
+    <li><strong>Bidirectionnel (1 kHz)</strong> : le FEM publie <code>/cosim/gz/tissue_support_state</code> vers le plugin C++ <code>SiliconeTissueSupportSystem</code> (<code>PreUpdate</code> 1 kHz) qui applique les forces viscoélastiques Kelvin-Voigt (<code>k = 180 N/m</code>, <code>c = 2,0 N·s/m</code>) soutenant physiquement l'aiguille relâchée dans le silicone sous gravité réelle.</li>
+    <li><strong>Limites actuelles</strong> : paramètres matériaux provisoires (<code>E = 30 kPa</code>, <code>ν = 0,38</code>, Shore 00-30), absence de fil de suture souple, et RTF = 0,62 en mode GUI complet (0,80 headless).</li>
+  </ul>
+  <figure class="fig-box"><img class="vec-fig" src="diagrams/16_tf_frames_tree.svg" style="max-height:78mm;" alt="Arbre TF2 complet du bras 6-DOF et des 9 repères chirurgicaux de la plateforme."/><figcaption><strong>Figure 11</strong> — Arbre TF2 complet du bras 6-DOF et des 9 repères chirurgicaux de la plateforme.</figcaption></figure>
+</section>
+
+<!-- ===================================================================== -->
+<!-- CHAPTER 12 — MISSION STATE MACHINE                                    -->
+<!-- ===================================================================== -->
+<section class="chapter">
+  <h1 id="ch12">Chapitre 12 — Machine à États de la Mission Chirurgicale</h1>
+  <p>
+    La mission combine le contrôleur déterministe fermé <code>/suturing_mission_controller</code> (<strong>15 étapes + 12 sous-états
+    dynamiques</strong> de relâchement physique et re-saisie validés en Gazebo + FEM sur 2 paires en 127,71 s) et la FSM générale à
+    <strong>20 états</strong> (<code>/surgisuture_mission_fsm</code>, <code>mission_fsm.yaml</code>) préparant l'intégration Vision AI et
+    l'approbation opérateur.
+  </p>
+  <figure class="fig-box"><img class="vec-fig" src="diagrams/10_mission_state_machine.svg" style="max-height:82mm;" alt="Machine à états : 15 étapes déterministes, 12 sous-états dynamiques FEM et récupération 19_ERROR_RECOVERY."/><figcaption><strong>Figure 12</strong> — Machine à états : 15 étapes déterministes, 12 sous-états dynamiques FEM et récupération 19_ERROR_RECOVERY.</figcaption></figure>
+  <div class="table-wrap"><div class="table-caption"><strong>Tableau 16</strong> — États de la mission chirurgicale et statut réel d&#x27;implémentation.</div><table class="data-table small-table"><colgroup><col style="width:8%;"/><col style="width:17%;"/><col style="width:13%;"/><col style="width:24%;"/><col style="width:14%;"/><col style="width:13%;"/><col style="width:11%;"/></colgroup><thead><tr><th>ID</th><th>État(s)</th><th>Entrée</th><th>Traitement principal</th><th>Sortie</th><th>Échec</th><th>Statut</th></tr></thead><tbody><tr><td>01</td><td>GO_HOME (01_GO_HOME)</td><td>Système initialisé, contrôleurs actifs</td><td>Rejoint HOME Zone A (pince ouverte 5,5 mm)</td><td>Erreur articulaire < 0,02 rad</td><td>Timeout / collision</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td>02–03</td><td>APPROACH_HOLDER / ALIGN_GRIPPER</td><td>À HOME, aiguille stable Zone B</td><td>Approche verticale Zone B puis alignement sur swage</td><td>Pose préhension IK < 2 mm</td><td>Collision / IK invalide</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td>04–05</td><td>GRASP_NEEDLE / VERIFY_GRASP</td><td>Aligné en Zone B</td><td>Fermeture pince (0,8 mm) + /suturing/needle/attach</td><td>owner == gripper confirmé</td><td>Échec attachement</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td>06–08</td><td>RETRACT / APPROACH_SILICONE / ALIGN_PAIR</td><td>Aiguille saisie en sécurité</td><td>Extraction > 40 mm, transfert Zone C, alignement Paire 0</td><td>Pointe au-dessus entrée</td><td>Perte prise / collision</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td>09</td><td>EXECUTE_FIRST_SUTURE_PAIR (12 sous-états)</td><td>Aligné Paire 0, FEM actif</td><td>Insertion → Rotation → Émergence FEM (≥5,5 mm) → Relâchement (support 1 kHz) → Retrait → Planif IK → Re-saisie nouveau T_ee_ndl → Extraction</td><td>Arc extrait ≥ 1,5 mm au-dessus surface déformée</td><td>Dérive >4,5 mm / rot >12° / timeout</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td>10–12</td><td>VERIFY_RESULT / REPOSITION / VERIFY_NEW_GRASP</td><td>Paire 0 extraite</td><td>Vérification FEM, dépôt/repositionnement Zone D, re-saisie swage</td><td>Nouvelle prise vérifiée</td><td>Échec transfert Zone D</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td>13</td><td>EXECUTE_NEXT_SUTURE_PAIR (12 sous-états)</td><td>Aiguille repositionnée</td><td>Exécution complète des 12 sous-états sur Paire 1</td><td>Paire 1 extraite et vérifiée</td><td>Erreur FEM / abort</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td>14–15</td><td>DEPOSIT_NEEDLE / RETURN_HOME</td><td>Toutes paires terminées</td><td>Dépôt atomique Zone B (/handoff_to_holder) puis retour Zone A</td><td>owner == holder & HOME</td><td>Timeout / échec dépôt</td><td><span class="badge badge-ok">Implémenté et validé en exécution</span></td></tr>
+<tr><td>00,02,07,08,18,19</td><td>États supervisés FSM 20 états (surgisuture_mission)</td><td>Config mission_fsm.yaml</td><td>00_INITIALIZATION, 02_DETECT_NEEDLE, 07_DETECT_INCISION, 08_GENERATE_TARGETS, 18_MISSION_COMPLETE, 19_ERROR_RECOVERY</td><td>Approbation / reprise supervisée</td><td>Alarme collision / abort</td><td><span class="badge badge-plan">Implémenté (FSM unitaires; vision planifiée)</span></td></tr></tbody></table></div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- CHAPTER 13 — DASHBOARD AND DIGITAL TWIN INTEGRATION                   -->
+<!-- ===================================================================== -->
+<section class="chapter">
+  <h1 id="ch13">Chapitre 13 — Intégration Dashboard Externe et Digital Twin Web</h1>
+  <p>
+    Le Dashboard Web et le Digital Twin 3D étant développés par un autre membre de l'équipe, aucun frontend n'est créé ni modifié.
+    Cette architecture définit la passerelle découplée transmettant les états ROS 2 en temps réel <strong>sans impacter la boucle
+    critique de téléopération à 100 Hz</strong>.
+  </p>
+  <figure class="fig-box"><img class="vec-fig" src="diagrams/11_dashboard_integration.svg" style="max-height:50mm;" alt="Passerelle découplée ROS 2 → JSON → WebSocket (20 Hz proposé) → External Dashboard &amp; Web Digital Twin."/><figcaption><strong>Figure 13</strong> — Passerelle découplée ROS 2 → JSON → WebSocket (20 Hz proposé) → External Dashboard &amp; Web Digital Twin.</figcaption></figure>
+
+  <h2>13.1 Topics Sources &amp; Contrat JSON Proposé (<code>dashboard_data_contract.json</code>)</h2>
+  <p>
+    Topics ROS 2 sources : <code>/master/joint_states</code> (Master calibré), <code>/master_teleop/sync_telemetry</code> (cibles, erreurs,
+    RTF, modes), <code>/joint_states</code> (état Gazebo réel), <code>/tf</code> (pose TCP <code>base_link → tool0</code>) et
+    <code>/suturing/mission_status</code>. Fréquence initiale proposée : <strong>20 Hz (non mesurée)</strong>, QoS
+    <code>BEST_EFFORT / KEEP_LAST(1)</code> sur processus séparé.
+  </p>
+  <pre class="code-block" style="font-size:6.2pt; line-height:1.15; padding:1.5mm 2.2mm;">{
+  &quot;message_type&quot;: &quot;robot_telemetry_frame&quot;,
+  &quot;source&quot;: &quot;surgisuture_ros2_jetson_bridge&quot;,
+  &quot;architecture_mode&quot;: &quot;HARDWARE_MASTER_TO_VIRTUAL_SLAVE&quot;,
+  &quot;sequence_number&quot;: 43901,
+  &quot;timestamp&quot;: {
+    &quot;wall_time_ns&quot;: 1796999450123456000,
+    &quot;ros_time_ns&quot;: 1796999450123456000,
+    &quot;gazebo_sim_time_ns&quot;: 438912000000,
+    &quot;esp32_local_us&quot;: 439012340
+  },
+  &quot;angular_unit&quot;: &quot;rad&quot;,
+  &quot;joint_names&quot;: [&quot;joint_1&quot;, &quot;joint_2&quot;, &quot;joint_3&quot;, &quot;joint_4&quot;, &quot;joint_5&quot;, &quot;joint_6&quot;],
+  &quot;joint_positions&quot;: {
+    &quot;master_calibrated_rad&quot;: [-0.1112, 0.9233, -1.3905, 0.0, -0.7081, -1.9727],
+    &quot;slave_target_rad&quot;: [-0.1112, 0.9233, -0.1803, 0.0, -0.7081, -1.5708],
+    &quot;slave_actual_gazebo_rad&quot;: [-0.1126, 0.9238, -0.1791, 0.0, -0.7042, -1.5708],
+    &quot;slave_actual_vel_rad_s&quot;: [0.001, -0.002, 0.001, 0.0, 0.0, 0.0],
+    &quot;tracking_error_rad&quot;: [0.0014, -0.0005, -0.0012, 0.0, -0.0039, 0.0]
+  },
+  &quot;tcp_pose_base_link&quot;: {
+    &quot;position_m&quot;: [0.3421, -0.031, 0.1485],
+    &quot;orientation_xyzw&quot;: [0.0, 0.7071, 0.0, 0.7071]
+  },
+  &quot;system_status&quot;: {
+    &quot;teleop_mode&quot;: &quot;TELEOPERATION&quot;,
+    &quot;calibration_valid&quot;: true,
+    &quot;clamped_joints&quot;: [false, false, false, false, false, true],
+    &quot;gazebo_rtf&quot;: 0.9684,
+    &quot;sw_comm_latency_ms&quot;: 7.471
+  },
+  &quot;data_valid&quot;: true,
+  &quot;connection_status&quot;: {
+    &quot;esp32_master_connected&quot;: true,
+    &quot;gazebo_sim_connected&quot;: true,
+    &quot;fem_cosim_active&quot;: false
+  }
+}</pre>
+
+  <h2>13.2 Paramètres d'Intégration à Valider Conjointement</h2>
+  <div class="table-wrap"><div class="table-caption"><strong>Tableau 17</strong> — Contrat d&#x27;intégration réseau et données avec le Dashboard externe.</div><table class="data-table small-table"><colgroup><col style="width:24%;"/><col style="width:36%;"/><col style="width:40%;"/></colgroup><thead><tr><th>Paramètre</th><th>Proposition ROS 2 v1.0</th><th>Point à convenir avec le développeur Dashboard</th></tr></thead><tbody><tr><td>Protocole de transport</td><td>WebSocket (RFC 6455) sur TCP/IP</td><td>À confirmer avec le développeur Dashboard (alternative : rosbridge_suite)</td></tr>
+<tr><td>Adresse IP / Port / Endpoint</td><td><code>ws://&lt;JETSON_IP&gt;:8765/ws/surgisuture/telemetry</code></td><td>À figer selon topologie réseau LAN et règles pare-feu</td></tr>
+<tr><td>Client / Serveur</td><td>Jetson = Serveur WebSocket (diffusion flux) ; Dashboard = Client Web</td><td>Permet plusieurs clients (Dashboard + Digital Twin) sans impacter ROS 2</td></tr>
+<tr><td>Schéma JSON & Unités</td><td><code>dashboard_data_contract.json</code> · Radians (<code>"rad"</code>) · ordre <code>joint_1..6</code></td><td>Conversion degrés côté UI si souhaitée ; noms strictement URDF</td></tr>
+<tr><td>Fréquence de mise à jour</td><td><strong>20 Hz (proposition initiale — non mesurée)</strong></td><td>Découplée de la boucle critique 100 Hz</td></tr>
+<tr><td>Authentification & Sécurité</td><td>Token Bearer ou LAN isolé ; lecture seule par défaut</td><td>Toute commande distante (/teleop/pause) requiert politique sécurité dédiée</td></tr></tbody></table></div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- CHAPTER 14 — BEHAVIOR LEARNING AND DATASET ARCHITECTURE               -->
+<!-- ===================================================================== -->
+<section class="chapter">
+  <h1 id="ch14">Chapitre 14 — Behavior Learning et Architecture du Dataset</h1>
+  <p>
+    Le nœud <code>/surgisuture_episode_recorder</code> (<code>surgisuture_learning</code>) enregistre à <strong>20,00 Hz</strong>
+    (<code>mean_dt = 49,998 ms</code>, jitter max <code>4,361 ms</code> sur 274 trames validées) sans bloquer la boucle 100 Hz.
+    <strong>Le bras Master physique n'intervient que dans la Phase 1 (collecte de démonstrations)</strong> ; dès la Phase 2 (inférence
+    autonome supervisée), la politique entraînée remplace le bras Master pour commander directement le Slave.
+  </p>
+  <figure class="fig-box"><img class="vec-fig" src="diagrams/12_behavior_learning_pipeline.svg" style="max-height:66mm;" alt="Pipeline Behavior Learning en 2 phases : Phase 1 (collecte via Bras Master) → Phase 2 (inférence autonome supervisée sans Bras Master)."/><figcaption><strong>Figure 14</strong> — Pipeline Behavior Learning en 2 phases : Phase 1 (collecte via Bras Master) → Phase 2 (inférence autonome supervisée sans Bras Master).</figcaption></figure>
+
+  <ul>
+    <li><strong>Observation (27D)</strong> : <code>q_slave</code> mesuré Gazebo (6D) + pose TCP <code>ee_pose_world</code> (7D) + pose aiguille (7D) + torseur FEM <code>reaction_wrench</code> (6D) + déformation max (1D).</li>
+    <li><strong>Action (7D)</strong> : cible Slave <code>slave_target_action_q</code> (6D) + <code>gripper_command</code> (1D). Sans capteur pince, <code>gripper_measured_position</code> reste strictement <code>None</code>.</li>
+    <li><strong>Stockage LeRobot v2 (<code>episode_arrays.npz</code> — 15 tableaux)</strong> : <code>timestamp_ns</code>, <code>gazebo_sim_time_ns</code>, <code>observation_state</code>, <code>action</code>, <code>master_observation_q</code>, <code>slave_target_action_q</code>, <code>slave_measured_q</code>, <code>slave_measured_vel</code>, <code>tracking_error_rad</code>, <code>ee_pose_world</code>, <code>needle_pose_world</code>, <code>reaction_wrench_n_nm</code>, <code>max_silicone_deformation_mm</code>, <code>gripper_command</code>, <code>data_valid</code> + <code>trajectory.jsonl</code> + <code>metadata.json</code>.</li>
+    <li><strong>Implémenté vs Planifié</strong> : l'enregistrement synchronisé et la segmentation par transitions FSM (<code>SUCCESS</code> / <code>ABORTED</code> / <code>FAILED</code>) sont <strong>implémentés et validés</strong> ; le flux <code>/camera/image_raw</code> et l'entraînement ACT / Diffusion Policy sont <strong>planifiés</strong>.</li>
+  </ul>
+
+  <!-- CHAPTER 15 -->
+  <div class="chapter">
+    <h1 id="ch15">Chapitre 15 — QoS, Latence et Synchronisation</h1>
+    <p>
+      La maîtrise de la latence repose sur deux choix vérifiés : des files bornées <code>KEEP_LAST(1)</code> sur toute la chaîne de commande
+      et l'exécution de <code>/master_teleop_node</code> sur horloge murale (<code>use_sim_time: False</code>) en lisant le temps Gazebo
+      depuis <code>/joint_states.header.stamp</code> (50–100 Hz) plutôt que depuis <code>/clock</code> à 1 kHz (qui coûtait ~89% d'un cœur Python).
+      Les quatre horloges indépendantes (<code>wall_time_ns</code>, <code>ros_time_ns</code>, <code>gazebo_sim_time_ns</code>,
+      <code>esp32_local_us</code>) sont strictement séparées sans soustraction inter-horloges.
+    </p>
+    <div class="table-wrap"><div class="table-caption"><strong>Tableau 18</strong> — Politiques QoS ROS 2 / DDS et configuration réelle.</div><table class="data-table small-table"><colgroup><col style="width:22%;"/><col style="width:34%;"/><col style="width:44%;"/></colgroup><thead><tr><th>Politique QoS</th><th>Rôle technique</th><th>Usage effectif dans SURGISUTURE AI</th></tr></thead><tbody><tr><td><code>RELIABLE</code></td><td>Garantit la livraison (retransmission RTPS en cas de perte).</td><td><code>/forward_position_controller/commands</code>, <code>/joint_states</code>, <code>/master/joint_states</code>, <code>/suturing/*</code>, services.</td></tr>
+<tr><td><code>BEST_EFFORT</code></td><td>Livraison au mieux sans retransmission (latence minimale).</td><td><code>/clock</code> (1 kHz) ; recommandé pour <code>/camera/image_raw</code> et le futur pont Dashboard 20 Hz.</td></tr>
+<tr><td><code>KEEP_LAST(1)</code></td><td>Ne conserve que le dernier échantillon valide (zéro file obsolète).</td><td>Tous les publishers/subscribers temps réel de <code>master_teleop_node</code> (100 Hz).</td></tr>
+<tr><td><code>KEEP_LAST(10..20)</code></td><td>Tampon borné évitant les pertes de rafales de messages.</td><td>Topics FEM (25 Hz), FSM et <code>EpisodeRecorderNode</code> (20 Hz).</td></tr>
+<tr><td><code>KEEP_ALL</code></td><td>Conserve tous les échantillons jusqu'à consommation.</td><td>Non utilisé (risque saturation RAM sur Jetson 7,2 Go sans swap).</td></tr>
+<tr><td><code>VOLATILE</code></td><td>Un nouvel abonné ne reçoit que les messages futurs.</td><td>Défaut pour flux dynamiques (commandes, états articulaires, forces FEM).</td></tr>
+<tr><td><code>TRANSIENT_LOCAL</code></td><td>Mémorisation du dernier message pour abonnés tardifs (latched).</td><td><code>/tf_static</code>, <code>/robot_description</code>, <code>/suturing/target_points</code>, <code>/suturing/target_markers</code>.</td></tr>
+<tr><td><code>Deadline / Lifespan / Liveliness</code></td><td>Détection DDS de perte de périodicité, expiration ou crash.</td><td>Non configurés en DDS ; assurés par watchdogs applicatifs (<code>0,25 s</code> téléop, <code>0,50 s</code> C++).</td></tr></tbody></table></div>
+    <div class="table-wrap"><div class="table-caption"><strong>Tableau 19</strong> — Objectifs d&#x27;ingénierie vs résultats expérimentalement mesurés.</div><table class="data-table small-table"><colgroup><col style="width:23%;"/><col style="width:16%;"/><col style="width:44%;"/><col style="width:17%;"/></colgroup><thead><tr><th>Paramètre</th><th>Objectif cible</th><th>Mesure réelle constatée</th><th>Statut</th></tr></thead><tbody><tr><td>Acquisition & série ESP32 V2</td><td>50–100 Hz</td><td><strong>100,3 Hz</strong> mesurés sur matériel réel (<code>scan_us = 3,02 ms</code>, 0 erreur CRC / 43 901 trames)</td><td>Validé matériel réel</td></tr>
+<tr><td>Publication commandes ROS 2</td><td>50–100 Hz</td><td><strong>99,98 Hz</strong> mesurés en exécution (<code>master_teleop_node</code>)</td><td>Validé matériel + Gazebo</td></tr>
+<tr><td>Boucle contrôleur Gazebo</td><td>≥ 100 Hz</td><td><strong>100 Hz</strong> (<code>ForwardCommandController</code> & <code>JointTrajectoryController</code>)</td><td>Validé en exécution</td></tr>
+<tr><td>Feedback simulé <code>/joint_states</code></td><td>50–100 Hz</td><td><strong>97,5 Hz</strong> (robot seul) / <strong>59,2 Hz</strong> (simu complète GUI + FEM + enregistreur)</td><td>Validé en exécution</td></tr>
+<tr><td>Gazebo Real Time Factor (RTF)</td><td>≈ 1,0</td><td><strong>0,97–0,98</strong> (robot seul) / <strong>0,80</strong> (FEM headless) / <strong>0,62</strong> (GUI + FEM + enregistreur)</td><td>Mesuré (charge Jetson)</td></tr>
+<tr><td>Latence logicielle com. (P95)</td><td>< 30 ms</td><td><strong>7,47–10,33 ms</strong> (robot seul) / <strong>6,40 ms</strong> (simu complète FEM + enregistreur)</td><td>Validé (3× sous cible)</td></tr>
+<tr><td>Déphasage dynamique 0,4 Hz</td><td>Minimisé</td><td>Réduit de <strong>285,4 ms</strong> à <strong>20,0 ms</strong> (-93%) ; <strong>0,0 ms</strong> sur sinus J6 0,5 Hz</td><td>Validé HIL + Gazebo</td></tr>
+<tr><td>Bruit stationnaire angulaire</td><td>< 0,5°</td><td>Matériel ESP32 : <code>J1=0,40°</code>, <code>J2=0,22°</code>, <code>J5=0,39°</code> ptp ; Gazebo J6 <code>std=0,078°</code></td><td>Validé (câblage J4 à vérifier)</td></tr>
+<tr><td>Erreur de suivi stabilisée</td><td>±1,0°</td><td><strong>0,001°–0,090°</strong> (poses sans collision) ; répétabilité HOME <strong>0,144°</strong> max</td><td>Validé HIL + Gazebo</td></tr>
+<tr><td>Enregistrement Behavior Learning</td><td>20 Hz</td><td><strong>20,00 Hz</strong> mesurés (<code>mean_dt = 49,998 ms</code>, 274 trames, jitter max 4,36 ms)</td><td>Validé en exécution</td></tr>
+<tr><td>Fréquence Dashboard WebSocket</td><td>20 Hz (proposé)</td><td><em>Non vérifié — pont WebSocket planifié (Chapitre 13)</em></td><td>À définir / planifié</td></tr></tbody></table></div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- CHAPTER 16 — SAFETY AND ERROR HANDLING                                -->
+<!-- ===================================================================== -->
+<section class="chapter">
+  <h1 id="ch16">Chapitre 16 — Sécurité et Gestion des Erreurs</h1>
+  <p>
+    La sûreté de fonctionnement distingue les <strong>garde-fous logiciels actuels</strong> (simulation &amp; téléopération) des
+    <strong>protections matérielles obligatoires</strong> avant toute mise sous tension du futur bras Slave physique. Un arrêt d'urgence
+    logiciel ne remplace jamais une coupure matérielle de l'alimentation des servomoteurs.
+  </p>
+  <div class="table-wrap"><div class="table-caption"><strong>Tableau 20</strong> — Matrice de sécurité actuelle et future.</div><table class="data-table small-table"><colgroup><col style="width:20%;"/><col style="width:43%;"/><col style="width:37%;"/></colgroup><thead><tr><th>Risque / Anomalie</th><th>Mécanisme implémenté (Simulation / Téléop)</th><th>Exigence complémentaire (Futur Robot Physique)</th></tr></thead><tbody><tr><td>Perte communication série</td><td>Timeout <code>0,25 s</code> → transition automatique vers <code>SIMULATION_ERROR</code> et arrêt des consignes.</td><td>Watchdog matériel ESP32 Slave (500 ms) + coupure puissance servos.</td></tr>
+<tr><td>Trames série corrompues</td><td>Rejet strict CRC-8 (V2) / CRC-16 (C++), vidange RX sans blocage, compteurs diagnostics.</td><td>Identique + double checksum sur bus ESP32 Slave.</td></tr>
+<tr><td>Calibration HOME invalide</td><td>Refus <code>/teleop/arm</code> si <code>cal_valid == false</code> ; vérif immobilité <code>&lt; 50 mV</code> avant NVS.</td><td>Contrôle supplémentaire butées mécaniques et tension 6 V.</td></tr>
+<tr><td>Dépassement limites URDF</td><td>Saturation bornes URDF + drapeau <code>clamped_joints</code> + limitation vitesse.</td><td><code>JointSafetyGuard</code> C++ + butées physiques + limiteur courant PCA9685.</td></tr>
+<tr><td>Armement / reprise</td><td>Démarrage forcé en <code>DISARMED</code>, contrôle écart HOME, rampe minimum-jerk <code>1,5 s</code>.</td><td>Double confirmation <code>SetArmState(arm=true, operator_confirmed=true)</code>.</td></tr>
+<tr><td>Collision / erreur mission</td><td>Collisions DART 100% actives ; <code>/suturing/mission/abort</code> → <code>19_ERROR_RECOVERY</code>.</td><td>Arrêt d'urgence matériel indépendant (coupure physique 6 V).</td></tr></tbody></table></div>
+
+  <h2>16.1 Modes Sûrs (<code>TeleopMode</code>) &amp; <code>JointSafetyGuard</code></h2>
+  <p>
+    <code>/master_teleop_node</code> gère cinq modes stricts (<code>DISARMED</code>, <code>CALIBRATION</code>, <code>TELEOPERATION</code>,
+    <code>PAUSED</code>, <code>SIMULATION_ERROR</code>) avec repli automatique sur perte série (&gt; 250 ms), invalidation calibration ou gel
+    de <code>/joint_states</code>. Côté C++, <code>JointSafetyGuard</code> (<code>surgisuture_control</code>) rejette <code>NaN/Inf</code>,
+    verrouille l'E-Stop et limite position et vitesse par pas de temps.
+  </p>
+
+  <!-- CHAPTER 17 ON NEXT PAGE -->
+  <div class="chapter">
+    <h1 id="ch17">Chapitre 17 — Architecture Actuelle vs Architecture Future</h1>
+    <p>
+      Les Figures 15 et 16 séparent explicitement l'<strong>Architecture A</strong> (phase actuelle Hardware-to-Simulation où le bras Master
+      sert à valider la chaîne et collecter le dataset Behavior Learning) de l'<strong>Architecture B</strong> (cible finale autonome supervisée
+      où <strong>la politique Behavior Learning + Vision AI remplace le bras Master en boucle d'exécution</strong> pour piloter le bras Slave
+      physique MG996R + PCA9685, le Master n'étant plus sollicité qu'hors-ligne pour d'éventuelles nouvelles démonstrations).
+    </p>
+    <h2>17.1 Architecture A — Système Actuel (Étape de Collecte Hardware-to-Simulation)</h2>
+    <figure class="fig-box"><img class="vec-fig" src="diagrams/13_arch_a_current_hw_to_sim.svg" style="max-height:48mm;" alt="Architecture A (Actuelle) : Bras Master (étape collecte BL) → ESP32 → Jetson ROS 2 → Slave virtuel Gazebo + Recorder."/><figcaption><strong>Figure 15</strong> — Architecture A (Actuelle) : Bras Master (étape collecte BL) → ESP32 → Jetson ROS 2 → Slave virtuel Gazebo + Recorder.</figcaption></figure>
+    <h2>17.2 Architecture B — Système Futur (Autonomie Supervisée par Behavior Learning, Sans Master en Exécution)</h2>
+    <figure class="fig-box"><img class="vec-fig" src="diagrams/14_arch_b_future_physical_slave.svg" style="max-height:52mm;" alt="Architecture B (Future) : Politique Behavior Learning + Vision AI → ESP32 Slave → PCA9685 → MG996R (Master hors-ligne uniquement)."/><figcaption><strong>Figure 16</strong> — Architecture B (Future) : Politique Behavior Learning + Vision AI → ESP32 Slave → PCA9685 → MG996R (Master hors-ligne uniquement).</figcaption></figure>
+    <div class="table-wrap"><div class="table-caption"><strong>Tableau 21</strong> — Comparaison entre phase actuelle de collecte via Master et architecture cible autonome supervisée.</div><table class="data-table small-table"><colgroup><col style="width:17%;"/><col style="width:34%;"/><col style="width:35%;"/><col style="width:14%;"/></colgroup><thead><tr><th>Sous-système</th><th>Architecture A — Actuelle (Collecte BL)</th><th>Architecture B — Future (Autonomie Supervisée)</th><th>Statut</th></tr></thead><tbody><tr><td>Bras Master</td><td>Physique 6-DOF (6 potentiomètres + ESP32-WROOM) — <strong>étape transitoire de collecte de démonstrations</strong></td><td><strong>Retiré de la boucle d'exécution</strong> (utilisé uniquement hors-ligne pour enrichir / ré-entraîner le dataset BL)</td><td>Étape intermédiaire BL</td></tr>
+<tr><td>Génération de commandes</td><td>Téléopération humaine temps réel (<code>/master_teleop_node</code> 100 Hz) + contrôleur de référence</td><td><strong>Inférence Behavior Learning supervisée</strong> (ACT / Diffusion Policy) pilotée par Vision AI + état articulaire</td><td>Téléop active / BL futur</td></tr>
+<tr><td>Middleware central</td><td>NVIDIA Jetson Orin Nano (ROS 2 Jazzy)</td><td>NVIDIA Jetson Orin Nano (ROS 2 Jazzy + Vision AI + Inférence BL)</td><td>Opérationnel / BL futur</td></tr>
+<tr><td>Bras Slave</td><td><strong>Exclusivement virtuel dans Gazebo Harmonic</strong></td><td>Bras physique 6-DOF (ESP32 Slave + PCA9685 + 6× MG996R + gripper 360°)</td><td>Virtuel actif / Physique futur</td></tr>
+<tr><td>Feedback Slave</td><td><code>/joint_states</code> simulé Gazebo (59–100 Hz)</td><td>Feedback analogique MG996R + synchronisation Digital Twin</td><td>Simulé actif / Physique futur</td></tr>
+<tr><td>Peau & Aiguille</td><td>Modèle silicone FEM 3D (780 tets) + plugin 1 kHz</td><td>Peau synthétique réelle + Digital Twin synchronisé</td><td>Simulé validé</td></tr>
+<tr><td>Vision AI</td><td>Cibles configurables YAML (<code>suture_targets.yaml</code>)</td><td>Caméra C920 / MaixSense + segmentation incision temps réel</td><td>Planifié</td></tr>
+<tr><td>Dashboard & Digital Twin</td><td>Contrat JSON WebSocket 20 Hz spécifié (Ch. 13)</td><td>Dashboard externe connecté en temps réel au Jetson</td><td>Planifié</td></tr></tbody></table></div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- CHAPTER 18 — VALIDATION AND REMAINING WORK                            -->
+<!-- ===================================================================== -->
+<section class="chapter">
+  <h1 id="ch18">Chapitre 18 — Validation et Travaux Restants</h1>
+
+  <h2>18.1 Fonctionnalités Implémentées et Validées</h2>
+  <ul>
+    <li><strong>Téléopération temps réel 100 Hz</strong> : validée sur ESP32-WROOM réel (43 901 trames CRC-8 sans erreur, 100,3 Hz, latence logicielle P95 = 7,5–10,3 ms) et Gazebo Harmonic (<code>ForwardCommandController</code>, <code>gain = 0,22</code>, oscillation J6 réduite de 5,90° à 0,078° std, déphasage réduit de 285,4 ms à 20,0 ms).</li>
+    <li><strong>Co-simulation chirurgicale complète</strong> : mission 15 étapes + 12 sous-états dynamiques de relâchement physique et re-saisie validée sur 2 paires de suture (127,71 s) avec couplage FEM 3D ↔ Gazebo 1 kHz.</li>
+    <li><strong>Enregistrement Behavior Learning</strong> : 20,00 Hz stables, 15 tableaux <code>.npz</code> LeRobot v2, tests unitaires et HIL validés.</li>
+  </ul>
+
+  <h2>18.2 Limites Actuelles et Points Matériels Ouverts</h2>
+  <ul>
+    <li><strong>Prototype Master physique</strong> : <code>J4</code> (GPIO33) mesuré bloqué à <code>adc = 0</code> (142 mV) — vérifier le potentiomètre/câblage ; recentrer mécaniquement <code>J3</code> (GPIO32) et <code>J6</code> (GPIO26) autour de ~1,65 V en pose HOME pour maximiser la course bidirectionnelle.</li>
+    <li><strong>RTF simulation complète avec GUI</strong> : 0,62 sur Jetson Orin Nano (0,80 headless) sous charge conjointe Ogre2 + DART 1 ms + FEM 3D.</li>
+    <li><strong>Paramètres FEM provisoires</strong> : <code>E = 30 kPa</code>, <code>ν = 0,38</code>, <code>F_puncture = 1,40 N</code> à recalibrer par essais physiques sur silicone réel.</li>
+  </ul>
+
+  <h2>18.3 Feuille de Route &amp; Priorités Recommandées</h2>
+  <ol>
+    <li><strong>Priorité 1 — Finalisation matérielle du Master</strong> : réparer le câblage <code>J4</code>, recentrer <code>J3</code>/<code>J6</code> et mesurer les pentes <code>degPerVolt[i]</code> au rapporteur (commande NVS <code>K,i,dpv</code>).</li>
+    <li><strong>Priorité 2 — Passerelle Dashboard WebSocket (20 Hz)</strong> : valider le contrat <code>dashboard_data_contract.json</code> avec le développeur Dashboard et implémenter le nœud découplé <code>/dashboard_ws_bridge</code>.</li>
+    <li><strong>Priorité 3 — Vision AI (<code>surgisuture_vision</code>)</strong> : connecter la caméra C920 sur <code>/camera/image_raw</code> et générer dynamiquement <code>/suturing/target_points</code>.</li>
+    <li><strong>Priorité 4 — Collecte Dataset via Master &amp; Entraînement Behavior Learning</strong> : collecter les démonstrations expertes via le bras Master (étape transitoire), entraîner et valider la politique ACT / Diffusion Policy puis exposer l'action supervisée <code>ExecuteSuturingStep</code>.</li>
+    <li><strong>Priorité 5 — Déploiement Autonome Supervisé sur Bras Slave Physique (Architecture B)</strong> : retirer le bras Master de la boucle d'exécution et déployer la politique apprise + Vision AI sur ESP32 Slave + PCA9685 + MG996R + feedback analogique + arrêt d'urgence matériel indépendant.</li>
+  </ol>
+</section>
+
+<!-- ===================================================================== -->
+<!-- APPENDICES                                                            -->
+<!-- ===================================================================== -->
+<section class="chapter">
+  <h1 id="app">Annexes Techniques</h1>
+
+  <h2>Annexe A — Commandes d'Introspection ROS 2</h2>
+  <pre class="code-block">source /opt/ros/jazzy/setup.bash &amp;&amp; source ~/surgisuture_ws/install/setup.bash
+ros2 pkg list | grep surgisuture
+ros2 node list --no-daemon &amp;&amp; ros2 node info /master_teleop_node
+ros2 topic list -t --no-daemon &amp;&amp; ros2 topic info -v /forward_position_controller/commands
+ros2 topic hz /joint_states
+ros2 service list -t --no-daemon &amp;&amp; ros2 action list -t --no-daemon
+ros2 interface show surgisuture_interfaces/msg/JointFeedbackState
+ros2 param list /master_teleop_node
+ros2 service call /controller_manager/list_controllers controller_manager_msgs/srv/ListControllers {}
+ros2 service call /controller_manager/list_hardware_interfaces controller_manager_msgs/srv/ListHardwareInterfaces {}</pre>
+
+  <h2>Annexe B — Commandes de Lancement de Référence</h2>
+  <pre class="code-block"># 1. Téléopération Master physique -> Slave virtuel Gazebo (robot seul)
+ros2 launch surgisuture_teleop teleop_gazebo.launch.py sim_mode:=empty serial_port:=/dev/ttyUSB0
+# 2. Calibration HOME (immobile) puis armement sécurisé
+ros2 service call /calibrate_master_zero std_srvs/srv/Trigger {}
+ros2 service call /teleop/arm std_srvs/srv/Trigger {}
+# 3. Environnement complet (Silicone + Aiguille + FEM 3D + Enregistreur 20 Hz)
+ros2 launch surgisuture_teleop teleop_gazebo.launch.py sim_mode:=training record_episodes:=true
+# 4. Mission autonome déterministe 15 étapes + 12 sous-états FEM
+ros2 launch surgisuture_simulation surgical_training.launch.py auto_start:=true use_fem_cosim:=true
+# 5. Benchmark latence, erreur de suivi et RTF
+ros2 run surgisuture_teleop teleop_benchmark --duration 15 --output reports/live_hw_bench.json</pre>
+
+  <div class="two-col">
+    <div>
+      <h2>Annexe C — Artefacts &amp; Sources Générés</h2>
+      <ul>
+        <li><code>docs/ros2_architecture/nodes_inventory.csv</code> (22 nœuds)</li>
+        <li><code>docs/ros2_architecture/topics_inventory.csv</code> (36 topics)</li>
+        <li><code>docs/ros2_architecture/services_inventory.csv</code> (20 services)</li>
+        <li><code>docs/ros2_architecture/actions_inventory.csv</code> (3 actions)</li>
+        <li><code>docs/ros2_architecture/interfaces_inventory.json</code></li>
+        <li><code>docs/ros2_architecture/dashboard_data_contract.json</code></li>
+        <li><code>docs/ros2_architecture/diagrams/*.svg</code> (16 SVG + sources)</li>
+        <li><code>docs/ros2_architecture/scripts/*.py</code> &amp; <code>README.md</code></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Annexe D — Glossaire Technique</h2>
+      <ul>
+        <li><strong>ADC1 / ADC2</strong> : Convertisseurs 12-bit ESP32 (ADC2 exige Wi-Fi OFF).</li>
+        <li><strong>CDR / DDS / RTPS</strong> : Sérialisation, middleware et protocole OMG Fast DDS.</li>
+        <li><strong>DART</strong> : Moteur physique dynamique Gazebo Harmonic (pas 1 ms).</li>
+        <li><strong>FEM</strong> : Éléments finis tétraédriques 3D (peau silicone déformable).</li>
+        <li><strong>NVS</strong> : Flash persistante ESP32 conservant la calibration HOME.</li>
+        <li><strong>One Euro Filter</strong> : Filtre adaptatif bas bruit / faible déphasage.</li>
+        <li><strong>RTF</strong> : Real Time Factor Gazebo (1,0 = temps réel exact).</li>
+        <li><strong>TCP</strong> : Tool Center Point (<code>tool0</code> entre les mors de la pince).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440">
+<rect x="0" y="0" width="960" height="440" rx="8" fill="#FFFFFF" stroke="#EBF0F5" stroke-width="1.2"/>
+<rect x="0" y="0" width="960" height="38" rx="8" fill="#12304A"/>
+<rect x="0" y="24" width="960" height="14" fill="#12304A"/>
+<text x="480.0" y="24" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="13.5" font-weight="bold" fill="#FFFFFF">Pile Protocolaire &amp; Interfaces de Communication — SURGISUTURE AI</text>
+<rect x="24" y="54" width="240" height="364" rx="7" fill="#F4F7FA" stroke="#647D91" stroke-width="1.2"/>
+<text x="144.0" y="76" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="11" font-weight="bold" fill="#12304A">Interfaces Matérielles &amp; Série</text>
+<rect x="36" y="90.0" width="216" height="71.5" rx="5" fill="#12304A" stroke="#12304A" stroke-width="1.1"/>
+<text x="144.0" y="109.0" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9.8" font-weight="bold" fill="#FFFFFF">Couche Applicative ESP32</text>
+<text x="144.0" y="125.0" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#FFFFFF">Trames ASCII T/R + CRC-8 (100 Hz)</text>
+<text x="144.0" y="138.0" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#FFFFFF">Commandes C, S, D, F50/F100</text>
+<rect x="36" y="171.5" width="216" height="71.5" rx="5" fill="#0B7E8B" stroke="#12304A" stroke-width="1.1"/>
+<text x="144.0" y="190.5" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9.8" font-weight="bold" fill="#FFFFFF">Liaison Série UART / USB</text>
+<text x="144.0" y="206.5" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#FFFFFF">CP210x /dev/ttyUSB0 — 115200 8N1</text>
+<text x="144.0" y="219.5" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#FFFFFF">(~6.0 kB/s, 52% bande passante)</text>
+<rect x="36" y="253.0" width="216" height="71.5" rx="5" fill="#647D91" stroke="#12304A" stroke-width="1.1"/>
+<text x="144.0" y="272.0" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9.8" font-weight="bold" fill="#FFFFFF">Conversion Analogique-Num.</text>
+<text x="144.0" y="288.0" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#FFFFFF">ESP32 SAR ADC 12-bit, attén. 11 dB</text>
+<text x="144.0" y="301.0" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#FFFFFF">ADC1 (34,35,32,33) + ADC2 (25,26)</text>
+<rect x="36" y="334.5" width="216" height="71.5" rx="5" fill="#EBF0F5" stroke="#12304A" stroke-width="1.1"/>
+<text x="144.0" y="353.5" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9.8" font-weight="bold" fill="#12304A">Signaux Électriques</text>
+<text x="144.0" y="369.5" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#12304A">6x Diviseurs potentiométriques</text>
+<text x="144.0" y="382.5" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#12304A">0.0 V – 3.3 V (Wi-Fi/BT OFF)</text>
+<rect x="292" y="54" width="376" height="364" rx="7" fill="#F4F7FA" stroke="#647D91" stroke-width="1.2"/>
+<text x="480.0" y="76" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="11" font-weight="bold" fill="#12304A">Pile Middleware ROS 2 Jazzy (Jetson)</text>
+<rect x="304" y="90.0" width="352" height="55.2" rx="5" fill="#12304A" stroke="#12304A" stroke-width="1.1"/>
+<text x="480.0" y="109.0" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9.8" font-weight="bold" fill="#FFFFFF">Application ROS 2 (rclpy / rclcpp)</text>
+<text x="480.0" y="125.0" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#FFFFFF">Nœuds SURGISUTURE (Topics, Services, Actions, TF2)</text>
+<rect x="304" y="155.2" width="352" height="55.2" rx="5" fill="#0B7E8B" stroke="#12304A" stroke-width="1.1"/>
+<text x="480.0" y="174.2" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9.8" font-weight="bold" fill="#FFFFFF">ROS Middleware Interface (RMW)</text>
+<text x="480.0" y="190.2" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#FFFFFF">rmw_fastrtps_cpp — Abstraction QoS (RELIABLE / KEEP_LAST)</text>
+<rect x="304" y="220.4" width="352" height="55.2" rx="5" fill="#0B7E8B" stroke="#12304A" stroke-width="1.1"/>
+<text x="480.0" y="239.4" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9.8" font-weight="bold" fill="#FFFFFF">DDS (eProsima Fast DDS)</text>
+<text x="480.0" y="255.4" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#FFFFFF">Découverte dynamique, DataWriters/DataReaders, sérialisation CDR</text>
+<rect x="304" y="285.6" width="352" height="55.2" rx="5" fill="#647D91" stroke="#12304A" stroke-width="1.1"/>
+<text x="480.0" y="304.6" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9.8" font-weight="bold" fill="#FFFFFF">RTPS (Real-Time Publish-Subscribe)</text>
+<text x="480.0" y="320.6" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#FFFFFF">Protocole filaire OMG RTPS (fiabilité, fragmentation, heartbeat)</text>
+<rect x="304" y="350.8" width="352" height="55.2" rx="5" fill="#EBF0F5" stroke="#12304A" stroke-width="1.1"/>
+<text x="480.0" y="369.8" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9.8" font-weight="bold" fill="#12304A">Transport UDP / IPv4 / SHM</text>
+<text x="480.0" y="385.8" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#12304A">Sockets UDP loopback (127.0.0.1) + Mémoire partagée intra-Jetson</text>
+<rect x="696" y="54" width="240" height="364" rx="7" fill="#F4F7FA" stroke="#647D91" stroke-width="1.2"/>
+<text x="816.0" y="76" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="11" font-weight="bold" fill="#12304A">Passerelles Simu &amp; Externe</text>
+<rect x="708" y="90.0" width="216" height="71.5" rx="5" fill="#12304A" stroke="#12304A" stroke-width="1.1"/>
+<text x="816.0" y="109.0" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9.8" font-weight="bold" fill="#FFFFFF">Gazebo Transport (Protobuf)</text>
+<text x="816.0" y="125.0" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#FFFFFF">Topics /clock, /model/.../pose</text>
+<text x="816.0" y="138.0" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#FFFFFF">Plugin C++ TissueSupport (1 kHz)</text>
+<rect x="708" y="171.5" width="216" height="71.5" rx="5" fill="#0B7E8B" stroke="#12304A" stroke-width="1.1"/>
+<text x="816.0" y="190.5" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9.8" font-weight="bold" fill="#FFFFFF">ros_gz_bridge (C++)</text>
+<text x="816.0" y="206.5" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#FFFFFF">Traduction DDS &lt;-&gt; ZeroMQ/Protobuf</text>
+<text x="816.0" y="219.5" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#FFFFFF">(ros_gz_bridge.yaml)</text>
+<rect x="708" y="253.0" width="216" height="71.5" rx="5" fill="#647D91" stroke="#12304A" stroke-width="1.1"/>
+<text x="816.0" y="272.0" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9.8" font-weight="bold" fill="#FFFFFF">Bridge FEM Interne (ROS 2)</text>
+<text x="816.0" y="288.0" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#FFFFFF">Couplage 25 Hz FEM &lt;-&gt; 1 kHz DART</text>
+<text x="816.0" y="301.0" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#FFFFFF">(/cosim/gz/tissue_support_state)</text>
+<rect x="708" y="334.5" width="216" height="71.5" rx="5" fill="#FFF6EB" stroke="#D9822B" stroke-width="1.1" stroke-dasharray="5,3"/>
+<text x="816.0" y="353.5" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9.8" font-weight="bold" fill="#12304A">WebSocket JSON (Planifié)</text>
+<text x="816.0" y="369.5" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#12304A">RFC 6455 sur TCP/IP (20 Hz proposé)</text>
+<text x="816.0" y="382.5" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.4" fill="#12304A">Jetson -&gt; Dashboard &amp; Digital Twin</text>
+<line x1="264" y1="128" x2="290" y2="128" stroke="#12304A" stroke-width="2"/>
+<line x1="668" y1="128" x2="694" y2="128" stroke="#12304A" stroke-width="2"/>
+<line x1="264" y1="225" x2="290" y2="225" stroke="#12304A" stroke-width="2"/>
+<line x1="668" y1="225" x2="694" y2="225" stroke="#12304A" stroke-width="2"/>
+</svg>

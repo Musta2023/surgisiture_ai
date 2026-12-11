@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 582" width="980" height="582">
+<defs>
+  <marker id="arr-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#12304A"/></marker>
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#0B7E8B"/></marker>
+  <marker id="arr-dash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#647D91"/></marker>
+</defs>
+<rect x="0" y="0" width="980" height="582" rx="8" fill="#FFFFFF" stroke="#EBF0F5" stroke-width="1.2"/>
+<rect x="0" y="0" width="980" height="38" rx="8" fill="#12304A"/>
+<rect x="0" y="24" width="980" height="14" fill="#12304A"/>
+<text x="490.0" y="24" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="13.5" font-weight="bold" fill="#FFFFFF">Chaîne Temps Réel de Téléopération Master Physique -&gt; Slave Virtuel Gazebo (100 Hz)</text>
+<line x1="85.0" y1="102" x2="85.0" y2="540" stroke="#647D91" stroke-width="1.3" stroke-dasharray="5,4"/>
+<rect x="1.0" y="58" width="168" height="44" rx="6" fill="#12304A" stroke="#12304A" stroke-width="1.2"/>
+<text x="85.0" y="77" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="10" font-weight="bold" fill="#FFFFFF">6x Potentiomètres</text>
+<text x="85.0" y="92" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9" fill="#F4F7FA">Master (GPIO)</text>
+<rect x="1.0" y="540" width="168" height="24" rx="5" fill="#F4F7FA" stroke="#647D91" stroke-width="1"/>
+<text x="85.0" y="555.5" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9" font-weight="bold" fill="#12304A">6x Potentiomètres</text>
+<line x1="287.5" y1="102" x2="287.5" y2="540" stroke="#647D91" stroke-width="1.3" stroke-dasharray="5,4"/>
+<rect x="203.5" y="58" width="168" height="44" rx="6" fill="#0B7E8B" stroke="#12304A" stroke-width="1.2"/>
+<text x="287.5" y="77" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="10" font-weight="bold" fill="#FFFFFF">ESP32-WROOM</text>
+<text x="287.5" y="92" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9" fill="#F4F7FA">(100 Hz V2)</text>
+<rect x="203.5" y="540" width="168" height="24" rx="5" fill="#F4F7FA" stroke="#647D91" stroke-width="1"/>
+<text x="287.5" y="555.5" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9" font-weight="bold" fill="#12304A">ESP32-WROOM</text>
+<line x1="490.0" y1="102" x2="490.0" y2="540" stroke="#647D91" stroke-width="1.3" stroke-dasharray="5,4"/>
+<rect x="406.0" y="58" width="168" height="44" rx="6" fill="#0B7E8B" stroke="#12304A" stroke-width="1.2"/>
+<text x="490.0" y="77" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="10" font-weight="bold" fill="#FFFFFF">/master_teleop</text>
+<text x="490.0" y="92" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9" fill="#F4F7FA">_node (Jetson)</text>
+<rect x="406.0" y="540" width="168" height="24" rx="5" fill="#F4F7FA" stroke="#647D91" stroke-width="1"/>
+<text x="490.0" y="555.5" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9" font-weight="bold" fill="#12304A">/master_teleop</text>
+<line x1="692.5" y1="102" x2="692.5" y2="540" stroke="#647D91" stroke-width="1.3" stroke-dasharray="5,4"/>
+<rect x="608.5" y="58" width="168" height="44" rx="6" fill="#12304A" stroke="#12304A" stroke-width="1.2"/>
+<text x="692.5" y="77" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="10" font-weight="bold" fill="#FFFFFF">ForwardCommand</text>
+<text x="692.5" y="92" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9" fill="#F4F7FA">Controller (100 Hz)</text>
+<rect x="608.5" y="540" width="168" height="24" rx="5" fill="#F4F7FA" stroke="#647D91" stroke-width="1"/>
+<text x="692.5" y="555.5" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9" font-weight="bold" fill="#12304A">ForwardCommand</text>
+<line x1="895.0" y1="102" x2="895.0" y2="540" stroke="#647D91" stroke-width="1.3" stroke-dasharray="5,4"/>
+<rect x="811.0" y="58" width="168" height="44" rx="6" fill="#647D91" stroke="#12304A" stroke-width="1.2"/>
+<text x="895.0" y="77" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="10" font-weight="bold" fill="#FFFFFF">Gazebo Slave</text>
+<text x="895.0" y="92" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9" fill="#F4F7FA">(DART 1 ms)</text>
+<rect x="811.0" y="540" width="168" height="24" rx="5" fill="#F4F7FA" stroke="#647D91" stroke-width="1"/>
+<text x="895.0" y="555.5" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9" font-weight="bold" fill="#12304A">Gazebo Slave</text>
+<line x1="85.0" y1="128" x2="281.5" y2="128" stroke="#12304A" stroke-width="1.7" marker-end="url(#arr-solid)"/>
+<text x="186.25" y="121" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9.5" font-weight="bold" fill="#12304A">[ADC] 6 tensions analogiques 0–3.3 V (scan 6 axes = 3,02 ms)</text>
+<rect x="18" y="154" width="944" height="44" rx="4" fill="#F4F7FA" opacity="0.55"/>
+<path d="M 287.5 170 L 333.5 170 L 333.5 190 L 290.5 190" fill="none" stroke="#0B7E8B" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+<text x="341.5" y="183" font-family="Liberation Sans, sans-serif" font-size="9.5" fill="#12304A">Median-5 -&gt; (V - zeroVolts)*dpv -&gt; Filtre One Euro (fc=1.2 Hz, β=0.08)</text>
+<line x1="287.5" y1="224" x2="484.0" y2="224" stroke="#12304A" stroke-width="1.7" marker-end="url(#arr-solid)"/>
+<text x="388.75" y="217" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9.5" font-weight="bold" fill="#12304A">[UART] Trame USB 115200 : T,seq,us,a1..a6,cal,flags*CRC8 (100 Hz, ~5.2 ms)</text>
+<rect x="18" y="250" width="944" height="44" rx="4" fill="#F4F7FA" opacity="0.55"/>
+<path d="M 490.0 266 L 536.0 266 L 536.0 286 L 493.0 286" fill="none" stroke="#0B7E8B" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+<text x="544.0" y="279" font-family="Liberation Sans, sans-serif" font-size="9.5" fill="#12304A">Vidange RX -&gt; Vérif CRC-8 -&gt; q_target = q_home + dir*scale*deg2rad -&gt; deadband 0.004 rad</text>
+<line x1="490.0" y1="320" x2="686.5" y2="320" stroke="#0B7E8B" stroke-width="1.7" marker-end="url(#arr-teal)"/>
+<text x="591.25" y="313" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9.5" font-weight="bold" fill="#12304A">[PUB] /forward_position_controller/commands (Float64MultiArray, QoS depth=1)</text>
+<rect x="18" y="346" width="944" height="44" rx="4" fill="#F4F7FA" opacity="0.55"/>
+<line x1="692.5" y1="368" x2="889.0" y2="368" stroke="#12304A" stroke-width="1.7" marker-end="url(#arr-solid)"/>
+<text x="793.75" y="361" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9.5" font-weight="bold" fill="#12304A">[DART] Servo vitesse DART (position_proportional_gain = 0.22, pas 1 ms)</text>
+<line x1="895.0" y1="416" x2="496.0" y2="416" stroke="#647D91" stroke-width="1.7" stroke-dasharray="6,4" marker-end="url(#arr-dash)"/>
+<text x="692.5" y="409" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="9.5" font-weight="bold" fill="#12304A">[FEEDBACK] /joint_states (positions &amp; vitesses réelles simulées, 59–100 Hz)</text>
+<rect x="18" y="442" width="944" height="44" rx="4" fill="#F4F7FA" opacity="0.55"/>
+<path d="M 490.0 458 L 536.0 458 L 536.0 478 L 493.0 478" fill="none" stroke="#0B7E8B" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+<text x="544.0" y="471" font-family="Liberation Sans, sans-serif" font-size="9.5" fill="#12304A">Calcul tracking_error = q_target - q_actual -&gt; /master_teleop/sync_telemetry (50 Hz)</text>
+</svg>

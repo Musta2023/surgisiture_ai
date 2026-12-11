@@ -1,0 +1,156 @@
+# =============================================================================
+# SURGISUTURE AI — Physical Master to Virtual Gazebo Slave Joint Mapping
+# File: src/surgisuture_teleop/config/master_slave_mapping.yaml
+#
+# Mapping equation (Section 7):
+#   delta_rad[i] = delta_q_master_deg[channel_map[i]] * (pi / 180.0)
+#   q_target[i]  = clamp(q_home_sim[i] + direction[i] * scale[i] * delta_rad[i],
+#                        lower_rad[i], upper_rad[i])
+#
+# Rules enforced:
+#   - Degrees -> radians converted EXACTLY once (in master_teleop_node.py).
+#   - HOME offset subtracted EXACTLY once (on ESP32 relative to NVS zeroVolts).
+#   - Exact URDF limits extracted from surgisuture_arm_macro.xacro.
+#   - No arbitrary 0..180 deg clamping.
+#   - Master GPIO mapping preserved: {34, 35, 32, 33, 25, 26}.
+# =============================================================================
+
+master_hardware:
+  mcu: "ESP32-WROOM"
+  adc_bits: 12
+  nominal_supply_v: 3.3
+  nominal_pot_range_deg: 270.0
+  serial_baud: 115200
+  acquisition_rate_hz: 100
+  wifi_enabled: false   # Must stay false so ADC2 (GPIO25, GPIO26) has zero RF contention
+
+urdf_joints:
+  - index: 0
+    name: joint_1
+    master_gpio: 34
+    adc_channel: "ADC1_CH6"
+    type: revolute
+    parent_link: base_link
+    child_link: link_1
+    origin_xyz_m: [0.000000, 0.000000, 0.135000]
+    origin_rpy_rad: [0.0, 0.0, 0.0]
+    axis_xyz: [0, 0, 1]
+    lower_rad: -1.570796
+    upper_rad: 1.570796
+    effort_nm: 1.00
+    velocity_rad_s: 2.500
+    damping: 0.150
+    friction: 0.050
+    q_home_sim_vertical_rad: 0.0
+    q_home_sim_lshape_rad: 0.0
+    direction: 1.0
+    scale: 1.0
+
+  - index: 1
+    name: joint_2
+    master_gpio: 35
+    adc_channel: "ADC1_CH7"
+    type: revolute
+    parent_link: link_1
+    child_link: link_2
+    origin_xyz_m: [0.000000, 0.000000, 0.000000]
+    origin_rpy_rad: [0.0, 0.0, 0.0]
+    axis_xyz: [0, 1, 0]
+    lower_rad: -1.570796
+    upper_rad: 1.570796
+    effort_nm: 3.40
+    velocity_rad_s: 1.200
+    damping: 0.300
+    friction: 0.080
+    q_home_sim_vertical_rad: 0.0
+    q_home_sim_lshape_rad: 0.0
+    direction: 1.0
+    scale: 1.0
+
+  - index: 2
+    name: joint_3
+    master_gpio: 32
+    adc_channel: "ADC1_CH4"
+    type: revolute
+    parent_link: link_2
+    child_link: link_3
+    origin_xyz_m: [0.000000, -0.060000, 0.150000]
+    origin_rpy_rad: [0.0, 0.0, 0.0]
+    axis_xyz: [0, 1, 0]
+    lower_rad: -1.570796
+    upper_rad: 2.094395
+    effort_nm: 5.90
+    velocity_rad_s: 0.800
+    damping: 0.300
+    friction: 0.080
+    # NOTE: In URDF q=[0,0,0,0,0,0], link_2 points +Z (vertical) and link_3..tool0 point +X (parallel to ground).
+    # True straight-up vertical perpendicular to the ground is q_3 = -1.570796 rad (exact lower URDF limit).
+    # Calibrating HOME at q_home_sim = [0,0,0,0,0,0] (forearm horizontal) gives bidirectional -90..+120 deg elbow range;
+    # calibrating HOME at q_home_sim = [0,0,-1.570796,0,0,0] (fully vertical upward) gives 0..+210 deg forward flexion.
+    q_home_sim_vertical_rad: -1.570796
+    q_home_sim_lshape_rad: 0.0
+    direction: -1.0
+    scale: 1.0
+
+  - index: 3
+    name: joint_4
+    master_gpio: 33
+    adc_channel: "ADC1_CH5"
+    type: revolute
+    parent_link: link_3
+    child_link: link_4
+    origin_xyz_m: [0.122575, 0.000000, 0.000000]
+    origin_rpy_rad: [0.0, 0.0, 0.0]
+    axis_xyz: [1, 0, 0]
+    lower_rad: -1.570796
+    upper_rad: 1.570796
+    effort_nm: 1.00
+    velocity_rad_s: 2.500
+    damping: 0.100
+    friction: 0.040
+    q_home_sim_vertical_rad: 0.0
+    q_home_sim_lshape_rad: 0.0
+    direction: 1.0
+    scale: 1.0
+
+  - index: 4
+    name: joint_5
+    master_gpio: 25
+    adc_channel: "ADC2_CH8 (Wi-Fi OFF)"
+    type: revolute
+    parent_link: link_4
+    child_link: link_5
+    origin_xyz_m: [0.053424, 0.030000, 0.000000]
+    origin_rpy_rad: [0.0, 0.0, 0.0]
+    axis_xyz: [0, 1, 0]
+    lower_rad: -1.570796
+    upper_rad: 1.570796
+    effort_nm: 3.40
+    velocity_rad_s: 1.200
+    damping: 0.200
+    friction: 0.050
+    q_home_sim_vertical_rad: 0.0
+    q_home_sim_lshape_rad: 0.0
+    direction: 1.0
+    scale: 1.0
+
+  - index: 5
+    name: joint_6
+    master_gpio: 26
+    adc_channel: "ADC2_CH9 (Wi-Fi OFF)"
+    type: revolute
+    parent_link: link_5
+    child_link: link_6
+    origin_xyz_m: [0.122576, 0.000000, 0.000000]
+    origin_rpy_rad: [0.0, 0.0, 0.0]
+    axis_xyz: [1, 0, 0]
+    lower_rad: -1.570796
+    upper_rad: 1.570796
+    effort_nm: 1.00
+    velocity_rad_s: 2.500
+    damping: 0.080
+    friction: 0.030
+    q_home_sim_vertical_rad: 0.0
+    q_home_sim_lshape_rad: 0.0
+    direction: 1.0
+    scale: 1.0

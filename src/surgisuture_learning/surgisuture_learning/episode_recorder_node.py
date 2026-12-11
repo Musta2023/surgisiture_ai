@@ -50,6 +50,11 @@ class EpisodeRecorderNode(Node):
         self._operator_intervention = False
         self._master_q: Optional[List[float]] = None
         self._slave_q: List[float] = [0.0] * 6
+        self._slave_vel: List[float] = [0.0] * 6
+        self._slave_target_q: Optional[List[float]] = None
+        self._tracking_err: Optional[List[float]] = None
+        self._gz_sim_time_ns: Optional[int] = None
+        self._data_valid: bool = True
         self._pwm_us: Optional[List[int]] = None
         self._gripper_cmd: float = 0.0
         self._needle_pose: List[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
@@ -72,6 +77,8 @@ class EpisodeRecorderNode(Node):
         self.create_subscription(String, '/suturing/fsm/state', self._on_fsm_state, 10)
         self.create_subscription(String, '/suturing/fsm/episode_event', self._on_episode_event, 10)
         self.create_subscription(JointState, '/joint_states', self._on_joint_states, 20)
+        self.create_subscription(JointState, '/master/joint_states', self._on_master_joint_states, 10)
+        self.create_subscription(String, '/master_teleop/sync_telemetry', self._on_sync_telemetry, 10)
         self.create_subscription(JointFeedbackState, '/teleop/joint_feedback', self._on_teleop_fb, 10)
         self.create_subscription(Int32MultiArray, '/hardware/pca9685/pwm_commands', self._on_pwm, 10)
         self.create_subscription(JointTrajectory, '/gripper_controller/joint_trajectory', self._on_gripper_cmd, 10)
@@ -135,7 +142,27 @@ class EpisodeRecorderNode(Node):
 
     def _on_joint_states(self, msg: JointState) -> None:
         name_map = dict(zip(msg.name, msg.position))
+        vel_map = dict(zip(msg.name, msg.velocity)) if msg.velocity else {}
         self._slave_q = [float(name_map.get(j, self._slave_q[i])) for i, j in enumerate(self._arm_joints)]
+        self._slave_vel = [float(vel_map.get(j, self._slave_vel[i])) for i, j in enumerate(self._arm_joints)]
+
+    def _on_master_joint_states(self, msg: JointState) -> None:
+        if len(msg.position) >= 6:
+            self._master_q = [float(x) for x in msg.position[:6]]
+
+    def _on_sync_telemetry(self, msg: String) -> None:
+        try:
+            d = json.loads(msg.data)
+            if d.get('target_slave_rad'):
+                self._slave_target_q = [float(x) for x in d['target_slave_rad']]
+            if d.get('tracking_error_rad'):
+                self._tracking_err = [float(x) for x in d['tracking_error_rad']]
+            clocks = d.get('clocks') or {}
+            if clocks.get('gazebo_sim_time_ns') is not None:
+                self._gz_sim_time_ns = int(clocks['gazebo_sim_time_ns'])
+            self._data_valid = bool(d.get('data_valid', True))
+        except Exception:
+            pass
 
     def _on_teleop_fb(self, msg: JointFeedbackState) -> None:
         if msg.master_measured_positions:
@@ -221,6 +248,11 @@ class EpisodeRecorderNode(Node):
             max_silicone_deformation_mm=self._max_def_mm,
             incision_opening_mm=self._incision_opening_mm,
             operator_intervention=self._operator_intervention,
+            slave_target_action_rad=list(self._slave_target_q) if self._slave_target_q else None,
+            slave_measured_joint_velocities_rad_s=list(self._slave_vel),
+            tracking_error_rad=list(self._tracking_err) if self._tracking_err else None,
+            gazebo_sim_time_ns=self._gz_sim_time_ns,
+            data_valid=self._data_valid,
         )
         self._writer.append(fr)
         self._status_pub.publish(String(data=json.dumps({

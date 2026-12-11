@@ -1,0 +1,34 @@
+digraph "02_ros2_package_architecture" {
+
+  graph [fontname="Liberation Sans", fontsize=11, bgcolor="#FFFFFF", pad="0.22", nodesep="0.38", ranksep="0.52", splines=polyline];
+  node  [fontname="Liberation Sans", fontsize=10, style="filled,rounded", shape=box, margin="0.14,0.09", penwidth=1.4];
+  edge  [fontname="Liberation Sans", fontsize=8.5, color="#12304A", fontcolor="#12304A", penwidth=1.3, arrowsize=0.75];
+
+  rankdir=TB;
+  ifaces [label="surgisuture_interfaces\n(CMake | 5 msg, 2 srv, 1 action)\n[Validé]", fillcolor="#12304A", fontcolor="#FFFFFF"];
+  desc   [label="surgisuture_description\n(CMake | URDF/Xacro STEP + STLs)\n[Validé]", fillcolor="#12304A", fontcolor="#FFFFFF"];
+  ctrl   [label="surgisuture_control\n(C++ | JointSafetyGuard)\n[Validé tests unitaires]", fillcolor="#0B7E8B", fontcolor="#FFFFFF"];
+  hw     [label="surgisuture_hardware\n(C++ | POSIX Serial CRC16)\n[Banc test matériel]", fillcolor="#647D91", fontcolor="#FFFFFF"];
+  teleop [label="surgisuture_teleop\n(Python | 100 Hz V2 + Safe Modes)\n[Validé en exécution]", fillcolor="#0B7E8B", fontcolor="#FFFFFF"];
+  sim    [label="surgisuture_simulation\n(CMake/Py/C++ | Gazebo + FEM 3D)\n[Validé en exécution]", fillcolor="#0B7E8B", fontcolor="#FFFFFF"];
+  miss   [label="surgisuture_mission\n(Python | FSM 20 états)\n[Validé tests unitaires]", fillcolor="#0B7E8B", fontcolor="#FFFFFF"];
+  learn  [label="surgisuture_learning\n(Python | EpisodeRecorder 20 Hz)\n[Validé en exécution]", fillcolor="#0B7E8B", fontcolor="#FFFFFF"];
+  bring  [label="surgisuture_bringup\n(Python | Diagnostics Jetson)\n[Validé tests unitaires]", fillcolor="#647D91", fontcolor="#FFFFFF"];
+  vis    [label="surgisuture_vision\n(Python | Squelette Vision AI)\n[Planifié]", fillcolor="#FFF6EB", color="#D9822B", style="filled,rounded,dashed", fontcolor="#12304A"];
+  mov    [label="surgisuture_moveit\n(CMake | Squelette MoveIt 2)\n[Planifié]", fillcolor="#FFF6EB", color="#D9822B", style="filled,rounded,dashed", fontcolor="#12304A"];
+
+  teleop -> ifaces;
+  teleop -> sim;
+  sim -> desc;
+  sim -> ifaces;
+  learn -> ifaces;
+  learn -> sim [style=dashed];
+  miss -> ifaces;
+  hw -> ifaces;
+  bring -> ifaces;
+  bring -> hw;
+  bring -> teleop;
+  vis -> ifaces [style=dashed, color="#D9822B"];
+  mov -> desc [style=dashed, color="#D9822B"];
+
+}

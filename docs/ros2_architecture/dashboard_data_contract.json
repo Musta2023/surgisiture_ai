@@ -1,0 +1,123 @@
+{
+  "contract_version": "1.0.0-proposed",
+  "status": "PROPOSED_TO_AGREE_WITH_DASHBOARD_DEVELOPER",
+  "master_arm_role": "INTERMEDIATE_DEMONSTRATION_COLLECTION_STAGE_FOR_BEHAVIOR_LEARNING",
+  "supported_architecture_modes": [
+    "HARDWARE_MASTER_TO_VIRTUAL_SLAVE (phase actuelle de collecte Behavior Learning)",
+    "AUTONOMOUS_BEHAVIOR_LEARNING_SUPERVISED (phase cible sans bras Master en boucle d execution)"
+  ],
+  "transport": {
+    "protocol": "WebSocket (RFC 6455, JSON text frames)",
+    "proposed_endpoint": "ws://<JETSON_IP>:8765/ws/surgisuture/telemetry",
+    "proposed_update_rate_hz": 20,
+    "rate_note": "20 Hz est une fréquence initiale proposée (non mesurée), découplée de la boucle temps réel 100 Hz.",
+    "server_role": "Jetson ROS 2 Subscriber Bridge (serveur WebSocket lecture seule par défaut)",
+    "client_role": "External Web Dashboard & Web Digital Twin",
+    "authentication": "À définir (ex. Bearer token ou réseau local isolé)"
+  },
+  "source_ros2_topics": {
+    "master_positions": "/master/joint_states",
+    "slave_target_and_telemetry": "/master_teleop/sync_telemetry",
+    "slave_actual_gazebo": "/joint_states",
+    "tcp_pose": "/tf (base_link -> tool0)",
+    "mission_status": "/suturing/mission_status",
+    "fem_interaction": "/cosim/interaction_state",
+    "safety_state": "/safety/heartbeat"
+  },
+  "example_message": {
+    "message_type": "robot_telemetry_frame",
+    "source": "surgisuture_ros2_jetson_bridge",
+    "architecture_mode": "HARDWARE_MASTER_TO_VIRTUAL_SLAVE",
+    "sequence_number": 43901,
+    "timestamp": {
+      "wall_time_ns": 1796999450123456000,
+      "ros_time_ns": 1796999450123456000,
+      "gazebo_sim_time_ns": 438912000000,
+      "esp32_local_us": 439012340
+    },
+    "angular_unit": "rad",
+    "joint_names": [
+      "joint_1",
+      "joint_2",
+      "joint_3",
+      "joint_4",
+      "joint_5",
+      "joint_6"
+    ],
+    "joint_positions": {
+      "master_calibrated_rad": [
+        -0.1112,
+        0.9233,
+        -1.3905,
+        0.0,
+        -0.7081,
+        -1.9727
+      ],
+      "slave_target_rad": [
+        -0.1112,
+        0.9233,
+        -0.1803,
+        0.0,
+        -0.7081,
+        -1.5708
+      ],
+      "slave_actual_gazebo_rad": [
+        -0.1126,
+        0.9238,
+        -0.1791,
+        0.0,
+        -0.7042,
+        -1.5708
+      ],
+      "slave_actual_vel_rad_s": [
+        0.001,
+        -0.002,
+        0.001,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tracking_error_rad": [
+        0.0014,
+        -0.0005,
+        -0.0012,
+        0.0,
+        -0.0039,
+        0.0
+      ]
+    },
+    "tcp_pose_base_link": {
+      "position_m": [
+        0.3421,
+        -0.031,
+        0.1485
+      ],
+      "orientation_xyzw": [
+        0.0,
+        0.7071,
+        0.0,
+        0.7071
+      ]
+    },
+    "system_status": {
+      "teleop_mode": "TELEOPERATION",
+      "calibration_valid": true,
+      "clamped_joints": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "gazebo_rtf": 0.9684,
+      "sw_comm_latency_ms": 7.471
+    },
+    "data_valid": true,
+    "connection_status": {
+      "esp32_master_connected": true,
+      "gazebo_sim_connected": true,
+      "fem_cosim_active": false
+    }
+  }
+}

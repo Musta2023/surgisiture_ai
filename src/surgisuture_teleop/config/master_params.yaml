@@ -1,0 +1,79 @@
+# =============================================================================
+# SURGISUTURE AI — Optimized 100 Hz Physical Master -> Virtual Slave Parameters
+# File: src/surgisuture_teleop/config/master_params.yaml
+#
+# See master_slave_mapping.yaml for full URDF joint kinematics & GPIO table.
+# Mapping formula (single deg->rad conversion, no double HOME subtraction):
+#   q_target[i] = clamp(q_home_sim[i] + dir[i] * scale[i] * (delta_deg[src] * pi/180),
+#                       min_positions[i], max_positions[i])
+# =============================================================================
+
+master_teleop_node:
+  ros__parameters:
+    # --- USB Serial & Real-Time Loop Configuration ---
+    serial_port: "/dev/ttyUSB0"
+    baud_rate: 115200
+    publish_rate_hz: 100.0           # Matches 100 Hz ESP32 V2 stream & 100 Hz Gazebo controller_manager
+    telemetry_rate_hz: 50.0          # /master_teleop/sync_telemetry publication rate
+    require_checksum: true           # Enforce CRC-8 integrity on V2 T/R packets
+    serial_timeout_sec: 0.02
+    reconnect_interval_sec: 1.0
+    stale_packet_timeout_sec: 0.25   # Comm-loss guard -> transitions to SIMULATION_ERROR
+    slave_feedback_timeout_sec: 1.0  # Guard ensuring Gazebo /joint_states is alive
+
+    # --- Exact Kinematic Order (URDF & surgisuture_controllers.yaml; NOT alphabetical) ---
+    joint_names:
+      - joint_1   # GPIO34 | axis (0,0,1) Base yaw
+      - joint_2   # GPIO35 | axis (0,1,0) Shoulder pitch
+      - joint_3   # GPIO32 | axis (0,1,0) Elbow pitch
+      - joint_4   # GPIO33 | axis (1,0,0) Forearm roll
+      - joint_5   # GPIO25 | axis (0,1,0) Wrist pitch
+      - joint_6   # GPIO26 | axis (1,0,0) Wrist roll
+
+    # ESP32 packet index [0..5] -> Slave joint [0..5]
+    channel_map: [0, 1, 2, 3, 4, 5]
+
+    # Per-joint validated rotation direction multipliers (+1.0 or -1.0; live-tunable)
+    # Note: GPIO32 (J3) sits at 3.134 V at vertical HOME and decreases when flexing forward,
+    # so dir_j3 = -1.0 maps decreasing voltage to positive elbow flexion (-pi/2 -> +2.094 rad).
+    dir_j1: 1.0
+    dir_j2: 1.0
+    dir_j3: -1.0
+    dir_j4: 1.0
+    dir_j5: 1.0
+    dir_j6: 1.0
+
+    # Per-joint calibrated angular scaling factors (1.0 = firmware degPerVolt[i] directly)
+    scale_j1: 1.0
+    scale_j2: 1.0
+    scale_j3: 1.0
+    scale_j4: 1.0
+    scale_j5: 1.0
+    scale_j6: 1.0
+
+    # Gazebo HOME joint positions q_home_sim (rad):
+    #   [0.0, 0.0, -1.570796, 0.0, 0.0, 0.0] -> Physical Master HOME = vertically upward (Section 6)
+    #   [0.0, 0.0,  0.0,      0.0, 0.0, 0.0] -> Physical Master HOME = L-shape forearm parallel to ground
+    zero_offsets_rad: [0.0, 0.0, -1.570796, 0.0, 0.0, 0.0]
+
+    # Exact URDF safety joint limits (rad) from surgisuture_arm_macro.xacro
+    min_positions: [-1.570796, -1.570796, -1.570796, -1.570796, -1.570796, -1.570796]
+    max_positions: [ 1.570796,  1.570796,  2.094395,  1.570796,  1.570796,  1.570796]
+
+    # --- Gazebo Controller Interface (Direct Low-Latency Forward Position by Default) ---
+    controller_type: "forward_position"  # "forward_position" | "joint_trajectory" | "both"
+    forward_position_topic: "/forward_position_controller/commands"
+    joint_trajectory_topic: "/joint_trajectory_controller/joint_trajectory"
+    master_joint_states_topic: "/master/joint_states"
+    slave_joint_states_topic: "/joint_states"
+    trajectory_lead_time_sec: 0.04   # Only used when controller_type == "joint_trajectory"
+    cmd_smoothing_alpha: 1.0         # 1.0 = bypass redundant ROS EMA (One Euro runs on ESP32!)
+    cmd_deadband_rad: 0.004          # 0.23 deg per-joint hysteresis: dead-still when stationary, zero motion lag
+
+    # --- Safe Teleoperation Modes & Operator Authorization (Section 12) ---
+    require_operator_arm: true       # Start in DISARMED; operator calls /teleop/arm to enable
+    require_calibration: true        # Refuse arming if ESP32 cal_valid == 0
+    arm_max_master_offset_deg: 90.0  # Sanity check on Master offset when arming (ramp handles blend)
+    startup_ramp_sec: 1.5            # Minimum-jerk jumpless blend on arm/resume/recal
+    max_joint_vel_rad_s: 2.2         # Safety velocity slew cap (respects URDF speeds)
+    single_joint_test_index: -1      # -1 = all 6 joints active; 0..5 = isolate single joint

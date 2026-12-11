@@ -1,0 +1,16 @@
+{
+  "summary": {
+    "num_telemetry_samples": 0,
+    "master_pub_hz": 0.0,
+    "slave_feedback_hz": 0.0,
+    "gazebo_rtf": 0.0,
+    "adc_scan_us_p50": null,
+    "adc_scan_us_p95": null,
+    "sw_comm_latency_ms_p50": null,
+    "sw_comm_latency_ms_p95": null,
+    "sw_comm_latency_ms_p99": null,
+    "serial_rx_age_ms_p50": null,
+    "serial_rx_age_ms_p95": null
+  },
+  "samples": []
+}

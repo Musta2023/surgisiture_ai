@@ -38,6 +38,12 @@ class EpisodeFrame:
     max_silicone_deformation_mm: float = 0.0
     incision_opening_mm: float = 0.0
     operator_intervention: bool = False
+    # Teleoperation synchronization fields (Section 16: distinct obs/action/error/sim_time/validity)
+    slave_target_action_rad: Optional[List[float]] = None
+    slave_measured_joint_velocities_rad_s: Optional[List[float]] = None
+    tracking_error_rad: Optional[List[float]] = None
+    gazebo_sim_time_ns: Optional[int] = None
+    data_valid: bool = True
 
 
 class EpisodeWriter:
@@ -78,24 +84,47 @@ class EpisodeWriter:
             dtype=np.float32,
         ) if self.frames else np.zeros((0, 6), dtype=np.float32)
         obs_def = np.array([[fr.max_silicone_deformation_mm] for fr in self.frames], dtype=np.float32) if self.frames else np.zeros((0, 1), dtype=np.float32)
+        obs_vel = np.array(
+            [fr.slave_measured_joint_velocities_rad_s if fr.slave_measured_joint_velocities_rad_s else [0.0] * 6 for fr in self.frames],
+            dtype=np.float32,
+        ) if self.frames else np.zeros((0, 6), dtype=np.float32)
+        act_target = np.array(
+            [fr.slave_target_action_rad if fr.slave_target_action_rad else (fr.master_joint_positions_rad if fr.master_joint_positions_rad else fr.slave_measured_joint_positions_rad) for fr in self.frames],
+            dtype=np.float32,
+        ) if self.frames else np.zeros((0, 6), dtype=np.float32)
+        track_err = np.array(
+            [fr.tracking_error_rad if fr.tracking_error_rad else [0.0] * 6 for fr in self.frames],
+            dtype=np.float32,
+        ) if self.frames else np.zeros((0, 6), dtype=np.float32)
+        gz_ts_ns = np.array(
+            [fr.gazebo_sim_time_ns if fr.gazebo_sim_time_ns is not None else -1 for fr in self.frames],
+            dtype=np.int64,
+        )
+        valid_arr = np.array([1 if fr.data_valid else 0 for fr in self.frames], dtype=np.uint8)
 
         # Standard LeRobot / ACT aligned arrays:
         # observation_state (T, 27) = [q_slave(6), ee_pose(7), needle_pose(7), reaction_wrench(6), max_def_mm(1)]
         obs_state = np.concatenate([obs_q, obs_ee, obs_ndl, obs_wrench, obs_def], axis=1) if len(self.frames) > 0 else np.zeros((0, 27), dtype=np.float32)
-        action = np.concatenate([act_master[:, :6], act_grip], axis=1) if len(self.frames) > 0 else np.zeros((0, 7), dtype=np.float32)
+        action = np.concatenate([act_target[:, :6], act_grip], axis=1) if len(self.frames) > 0 else np.zeros((0, 7), dtype=np.float32)
 
         npz_path = os.path.join(self.ep_dir, 'episode_arrays.npz')
         np.savez_compressed(
             npz_path,
             timestamp_ns=ts_ns,
+            gazebo_sim_time_ns=gz_ts_ns,
             observation_state=obs_state,
             action=action,
+            master_observation_q=act_master,
+            slave_target_action_q=act_target,
             slave_measured_q=obs_q,
+            slave_measured_vel=obs_vel,
+            tracking_error_rad=track_err,
             ee_pose_world=obs_ee,
             needle_pose_world=obs_ndl,
             reaction_wrench_n_nm=obs_wrench,
             max_silicone_deformation_mm=obs_def,
             gripper_command=act_grip,
+            data_valid=valid_arr,
         )
 
         # Compute synchronization jitter metrics

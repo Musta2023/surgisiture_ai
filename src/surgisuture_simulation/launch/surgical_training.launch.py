@@ -66,6 +66,11 @@ def generate_launch_description() -> LaunchDescription:
     use_fem_cosim_arg = DeclareLaunchArgument(
         'use_fem_cosim', default_value='true', description='Enable 3D tetrahedral FEM deformable silicone co-simulation'
     )
+    arm_controller_arg = DeclareLaunchArgument(
+        'arm_controller',
+        default_value='joint_trajectory_controller',
+        description='Active arm ros2_control controller (joint_trajectory_controller or forward_position_controller)',
+    )
 
     if shutil.which('xacro'):
         robot_description = ParameterValue(
@@ -121,6 +126,7 @@ def generate_launch_description() -> LaunchDescription:
         stop_after_arg,
         record_episodes_arg,
         use_fem_cosim_arg,
+        arm_controller_arg,
         Node(
             package='robot_state_publisher',
             executable='robot_state_publisher',
@@ -258,7 +264,7 @@ def generate_launch_description() -> LaunchDescription:
             package='controller_manager',
             executable='spawner',
             arguments=[
-                'joint_trajectory_controller',
+                LaunchConfiguration('arm_controller'),
                 '--controller-manager', '/controller_manager',
                 '--controller-manager-timeout', '30',
             ],

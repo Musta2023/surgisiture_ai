@@ -1,0 +1,49 @@
+{
+  "package": "surgisuture_interfaces",
+  "msg": {
+    "HardwareStatus": {
+      "full_type": "surgisuture_interfaces/msg/HardwareStatus",
+      "source_file": "src/surgisuture_interfaces/msg/HardwareStatus.msg",
+      "definition": "# Hardware communication and health status for ESP32 Master / Slave nodes.\n\nstd_msgs/Header header\n\nuint8 ROLE_MASTER=0\nuint8 ROLE_SLAVE=1\n\nuint8 STATE_DISCONNECTED=0\nuint8 STATE_CONNECTED=1\nuint8 STATE_CALIBRATING=2\nuint8 STATE_READY=3\nuint8 STATE_FAULT=4\nuint8 STATE_ESTOP=5\n\nstring device_id\nuint8 role\nuint8 state\n\nbool servos_armed\nbool watchdog_triggered\n\nuint32 last_sequence_id\nuint32 dropped_frames\nuint32 crc_errors\n\nfloat32 round_trip_ms\nfloat32 update_rate_hz\n\nstring status_message"
+    },
+    "JointFeedbackState": {
+      "full_type": "surgisuture_interfaces/msg/JointFeedbackState",
+      "source_file": "src/surgisuture_interfaces/msg/JointFeedbackState.msg",
+      "definition": "# Explicitly separates master sensor feedback, follower open-loop commands,\n# open-loop estimates, and verified physical follower feedback.\n# MG996R servos provide NO physical position feedback; has_follower_physical_feedback\n# MUST remain false unless physical encoders are installed on the follower arm.\n\nstd_msgs/Header header\n\nstring[] joint_names\n\n# Measured positions from ESP32 Master potentiometers (rad)\nfloat64[] master_measured_positions\n\n# Target positions commanded to ESP32 Slave (rad)\nfloat64[] follower_commanded_positions\n\n# Open-loop rate/acceleration-limited estimated positions on Slave (rad)\nfloat64[] follower_estimated_positions\n\n# Physically measured follower joint positions (rad) - empty unless encoders exist\nfloat64[] follower_measured_positions\n\nbool has_master_feedback\nbool has_follower_physical_feedback"
+    },
+    "SafetyState": {
+      "full_type": "surgisuture_interfaces/msg/SafetyState",
+      "source_file": "src/surgisuture_interfaces/msg/SafetyState.msg",
+      "definition": "# System-wide safety supervisor state.\n# Software safety NEVER replaces the independent hardware servo-power E-stop.\n\nstd_msgs/Header header\n\nuint8 MODE_DISARMED=0\nuint8 MODE_SIMULATION=1\nuint8 MODE_TELEOP_SUPERVISED=2\nuint8 MODE_AUTONOMOUS_SUPERVISED=3\nuint8 MODE_FAULT=4\nuint8 MODE_ESTOP=5\n\nuint8 mode\nbool software_estop_active\nbool hardware_estop_active\nbool motion_permitted\nbool calibration_valid\n\nstring[] active_faults"
+    },
+    "ServoCalibration": {
+      "full_type": "surgisuture_interfaces/msg/ServoCalibration",
+      "source_file": "src/surgisuture_interfaces/msg/ServoCalibration.msg",
+      "definition": "# Per-joint servo calibration and kinematic constraint parameters.\n\nstring joint_name\nuint8 pca9685_channel\n\nuint16 pwm_min_us\nuint16 pwm_max_us\nuint16 pwm_neutral_us\n\nfloat64 rad_min\nfloat64 rad_max\nfloat64 rad_offset\nbool inverted\n\nfloat64 max_velocity_rad_s\nfloat64 max_acceleration_rad_s2"
+    },
+    "SuturingPointPair": {
+      "full_type": "surgisuture_interfaces/msg/SuturingPointPair",
+      "source_file": "src/surgisuture_interfaces/msg/SuturingPointPair.msg",
+      "definition": "# Candidate suturing entry/exit point pair in the robot planning frame.\n\nstd_msgs/Header header\n\nuint32 pair_index\ngeometry_msgs/Point entry_point\ngeometry_msgs/Point exit_point\ngeometry_msgs/Vector3 surface_normal\nfloat32 confidence\nbool operator_approved"
+    }
+  },
+  "srv": {
+    "SetArmState": {
+      "full_type": "surgisuture_interfaces/srv/SetArmState",
+      "source_file": "src/surgisuture_interfaces/srv/SetArmState.srv",
+      "definition": "# Request arming or disarming of follower servos.\n# Servos NEVER arm automatically at startup; operator_confirmed must be true to arm.\nbool arm\nbool operator_confirmed\n---\nbool success\nstring message\nbool servos_armed"
+    },
+    "TriggerEStop": {
+      "full_type": "surgisuture_interfaces/srv/TriggerEStop",
+      "source_file": "src/surgisuture_interfaces/srv/TriggerEStop.srv",
+      "definition": "# Engage or request release of the software emergency stop latch.\nbool engage\nstring reason\n---\nbool success\nstring message\nuint8 current_mode"
+    }
+  },
+  "action": {
+    "ExecuteSuturingStep": {
+      "full_type": "surgisuture_interfaces/action/ExecuteSuturingStep",
+      "source_file": "src/surgisuture_interfaces/action/ExecuteSuturingStep.action",
+      "definition": "# Supervised suturing step execution action (silicone model / simulation only).\n\nuint32 step_id\nsurgisuture_interfaces/SuturingPointPair target_pair\nbool require_operator_confirmation\n---\nbool success\nstring message\n---\nstring current_phase\nfloat32 progress_ratio"
+    }
+  }
+}

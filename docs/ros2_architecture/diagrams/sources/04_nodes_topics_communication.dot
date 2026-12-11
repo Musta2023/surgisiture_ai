@@ -1,0 +1,40 @@
+digraph "04_nodes_topics_communication" {
+
+  graph [fontname="Liberation Sans", fontsize=11, bgcolor="#FFFFFF", pad="0.22", nodesep="0.38", ranksep="0.52", splines=polyline];
+  node  [fontname="Liberation Sans", fontsize=10, style="filled,rounded", shape=box, margin="0.14,0.09", penwidth=1.4];
+  edge  [fontname="Liberation Sans", fontsize=8.5, color="#12304A", fontcolor="#12304A", penwidth=1.3, arrowsize=0.75];
+
+  rankdir=TB;
+  subgraph cluster_d1 {
+    label="Domaine 1 — Téléopération Temps Réel (100 Hz)"; style="filled,rounded"; color="#0B7E8B"; fillcolor="#E6F6F7";
+    d1_n1 [label="/master_teleop_node", fillcolor="#0B7E8B", fontcolor="#FFFFFF"];
+    d1_t1 [label="/forward_position_controller/commands\n/master/joint_states\n/master_teleop/sync_telemetry", shape=note, fillcolor="#FFFFFF"];
+    d1_n1 -> d1_t1;
+  }
+  subgraph cluster_d2 {
+    label="Domaine 2 — Simulation Gazebo & ros2_control (100 Hz / 1 kHz)"; style="filled,rounded"; color="#12304A"; fillcolor="#EBF0F5";
+    d2_n1 [label="/controller_manager + gz_ros2_control\n/ros_gz_bridge", fillcolor="#12304A", fontcolor="#FFFFFF"];
+    d2_t1 [label="/joint_states (59–100 Hz)\n/clock (1000 Hz) | /tf | /tf_static", shape=note, fillcolor="#FFFFFF"];
+    d2_n1 -> d2_t1;
+  }
+  subgraph cluster_d3 {
+    label="Domaine 3 — Co-Simulation FEM 3D & Mission (20–25 Hz)"; style="filled,rounded"; color="#0B7E8B"; fillcolor="#F4F7FA";
+    d3_n1 [label="/silicone_fem_cosim_node\n/suturing_mission_controller\n/needle_attachment_manager", fillcolor="#0B7E8B", fontcolor="#FFFFFF"];
+    d3_t1 [label="/cosim/reaction_wrench | /cosim/emergence_state\n/suturing/needle_pose | /suturing/fsm/state", shape=note, fillcolor="#FFFFFF"];
+    d3_n1 -> d3_t1;
+  }
+  subgraph cluster_d4 {
+    label="Domaine 4 — Enregistrement Learning & Supervision (1–20 Hz)"; style="filled,rounded"; color="#647D91"; fillcolor="#F4F7FA";
+    d4_n1 [label="/surgisuture_episode_recorder (20 Hz)\n/system_diagnostics_node (1 Hz)\n/teleop_benchmark_node", fillcolor="#647D91", fontcolor="#FFFFFF"];
+    d4_t1 [label="/learning/recorder_status\n/diagnostics | /safety/heartbeat", shape=note, fillcolor="#FFFFFF"];
+    d4_n1 -> d4_t1;
+  }
+  d1_t1 -> d2_n1 [label="Consignes 6-DOF"];
+  d2_t1 -> d1_n1 [label="Feedback réel"];
+  d2_t1 -> d3_n1 [label="États & poses"];
+  d3_t1 -> d2_n1 [label="Trajectoires & support 1 kHz"];
+  d1_t1 -> d4_n1 [label="Obs Master & Sync"];
+  d2_t1 -> d4_n1 [label="Obs Slave réel"];
+  d3_t1 -> d4_n1 [label="FEM & FSM"];
+
+}
