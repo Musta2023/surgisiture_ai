@@ -1,0 +1,205 @@
+# =============================================================================
+# SURGISUTURE AI — Per-Joint Physical Hardware Calibration Profiles (3-DOF)
+# File: src/surgisuture_bringup/config/joint_calibration.yaml
+#
+# STRICT CALIBRATION POLICY:
+#   - Active joints for current commissioning experiment: J1, J2, J3 ONLY.
+#   - J4, J5, J6 and the gripper MUST remain inactive (active: false).
+#   - Reference MG996R calibration values (v_at_0_deg = 2.5522 V,
+#     v_at_180_deg = 0.5031 V, PWM 500..2500 us @ 50 Hz) come from the
+#     previously tested single MG996R servo ONLY.
+#   - DO NOT assume all three MG996R servos share identical voltage-to-angle
+#     or PWM-to-angle characteristics.
+#   - Every joint starts with `calibration_validated: false` until verified
+#     experimentally using small movements around the current physical pose.
+#   - NEVER overwrite permanent calibration automatically at startup.
+#   - Actual physical Slave ADC wiring (operator verified):
+#       J1 feedback -> GPIO26 (ADC2_CH9, requires Wi-Fi/BT OFF)
+#       J2 feedback -> GPIO25 (ADC2_CH8, requires Wi-Fi/BT OFF)
+#       J3 feedback -> GPIO33 (ADC1_CH5)
+# =============================================================================
+
+calibration_metadata:
+  schema_version: "1.0.0"
+  active_joints: ["joint_1", "joint_2", "joint_3"]
+  inactive_joints: ["joint_4", "joint_5", "joint_6", "gripper_left_finger_joint", "gripper_right_finger_joint"]
+  reference_mg996r_bench_data:
+    note: "Historical single-servo bench calibration only; NOT validated for installed J1/J2/J3 servos."
+    voltage_at_0_deg_v: 2.5522
+    voltage_at_180_deg_v: 0.5031
+    pwm_min_us: 500
+    pwm_max_us: 2500
+    pwm_freq_hz: 50
+    legacy_pid_kp: 0.22
+    legacy_pid_ki: 0.55
+    legacy_pid_kd: 0.090
+    legacy_active_ema: 0.18
+    legacy_holding_ema: 0.05
+
+master_potentiometers:
+  mcu: "ESP32-WROOM"
+  adc_bits: 12
+  adc_attenuation: "ADC_11db"
+  nominal_supply_v: 3.300
+  adc_valid_min_v: 0.160
+  adc_valid_max_v: 3.120
+  joints:
+    joint_1:
+      pot_id: "master_pot_j1"
+      gpio: 34
+      adc_channel: "ADC1_CH6"
+      deg_per_volt: 81.8182   # Nominal 270 deg / 3.3 V; verify experimentally
+      master_transmission_ratio: 1.0  # Direct potentiometer coupling on Master J1
+      direction: 1.0          # Validate on physical Slave in Test 6 & Test 9
+      motion_scale: 1.0       # 1:1 joint-to-joint angular correspondence (Section 6)
+      scale: 1.0              # Legacy alias for motion_scale
+      calibration_validated: false
+    joint_2:
+      pot_id: "master_pot_j2"
+      gpio: 35
+      adc_channel: "ADC1_CH7"
+      deg_per_volt: 81.8182
+      master_transmission_ratio: 1.0  # Direct potentiometer coupling on Master J2
+      direction: 1.0          # Validate on physical Slave in Test 7 & Test 9
+      motion_scale: 1.0       # 1:1 joint-to-joint angular correspondence (gearbox 4:1 applied ONCE in Slave mapping!)
+      scale: 1.0
+      calibration_validated: false
+    joint_3:
+      pot_id: "master_pot_j3"
+      gpio: 32
+      adc_channel: "ADC1_CH4"
+      deg_per_volt: 81.8182
+      master_transmission_ratio: 1.0  # Direct potentiometer coupling on Master J3
+      direction: -1.0         # Match existing Master mapping; re-verify in Test 8 & Test 9
+      motion_scale: 1.0       # 1:1 joint-to-joint angular correspondence (gearbox 7:1 applied ONCE in Slave mapping!)
+      scale: 1.0
+      calibration_validated: false
+
+slave_servos:
+  mcu: "ESP32-WROOM"
+  pwm_driver: "PCA9685"
+  i2c_sda_gpio: 21
+  i2c_scl_gpio: 22
+  i2c_expected_address: 0x40
+  pca9685_oscillator_hz: 25000000  # Tune via oscilloscope/logic analyzer if clock drifts
+  pwm_frequency_hz: 50
+  adc_bits: 12
+  adc_attenuation: "ADC_11db"
+  wifi_bluetooth_disabled: true    # Mandatory for ADC2 on GPIO26 (J1) and GPIO25 (J2)
+  # Feedback ADC electrical validity bounds (reject saturated/open/shorted measurements; NEVER clamp!)
+  feedback_valid_min_v: 0.250
+  feedback_valid_max_v: 3.050
+  joints:
+    joint_1:
+      active: true
+      servo_id: "MG996R_SLAVE_J1"
+      pca9685_channel: 0
+      feedback_adc_gpio: 26
+      feedback_adc_channel: "ADC2_CH9"
+      # Full 37-point PWM sweep + post-mech-fix -42 mV offset recenter (2026-12-14):
+      #   Linear fit R^2 = 0.99943, slope = -0.8975 mV/us (-9.97 mV/deg)
+      #   CSV: reports/commissioning_logs/servo_sweep_J1_20261214_140138.csv
+      voltage_at_0_deg_v: 2.7353
+      voltage_at_180_deg_v: 0.9403
+      measured_reference_points:
+        - {pwm_us: 500,  angle_deg: 0.0,   voltage_v: 2.7230}
+        - {pwm_us: 1000, angle_deg: 45.0,  voltage_v: 2.3235}
+        - {pwm_us: 1500, angle_deg: 90.0,  voltage_v: 1.8875}
+        - {pwm_us: 2000, angle_deg: 135.0, voltage_v: 1.4490}
+        - {pwm_us: 2500, angle_deg: 180.0, voltage_v: 0.9515}
+      # Independently validated angle-to-PWM linear calibration (500..2500 us nominal)
+      pwm_at_0_deg_us: 500
+      pwm_at_180_deg_us: 2500
+      pwm_hard_min_us: 600           # Conservative initial commissioning hard bounds
+      pwm_hard_max_us: 2400
+      # Mechanical servo shaft limits (deg) — refine experimentally; NEVER sweep full range automatically
+      servo_mech_min_deg: 15.0
+      servo_mech_max_deg: 165.0
+      # Rotation direction & servo-shaft to robot-joint kinematic transform:
+      #   q_robot_joint_deg = servo_to_joint_sign * (servo_shaft_deg - servo_zero_ref_deg) / transmission_ratio + joint_zero_offset_deg
+      rotation_direction: 1.0        # +1 or -1 (validate in Test 6)
+      servo_to_joint_sign: 1.0
+      transmission_type: "direct_drive"
+      transmission_ratio: 1.0        # CAD joint_limits.yaml: J1 direct drive 1:1 (verified)
+      servo_zero_ref_deg: 90.0       # Provisional reference ONLY; NOT assumed to be startup pose!
+      joint_zero_offset_deg: 0.0
+      urdf_min_rad: -1.570796
+      urdf_max_rad: 1.570796
+      calibration_validated: true    # Validated via 37-point sweep (R^2 = 0.99943)
+
+    joint_2:
+      active: true
+      servo_id: "MG996R_SLAVE_J2"
+      pca9685_channel: 1
+      feedback_adc_gpio: 25
+      feedback_adc_channel: "ADC2_CH8"
+      # Local 9-point assembled calibration on J2 (2026-12-14, 1846..2166 us):
+      #   Linear fit R^2 = 0.99003, slope = -1.1286 mV/us (-12.54 mV/deg)
+      #   CSV: reports/commissioning_logs/j2_local_cal.csv | Test 7: test7_j2_scurve_pm12deg.csv (RMS=1.21 deg shaft, 0 faults)
+      voltage_at_0_deg_v: 2.8920
+      voltage_at_180_deg_v: 0.6347
+      measured_reference_points:
+        - {pwm_us: 1846, angle_deg: 121.1, voltage_v: 1.3655}
+        - {pwm_us: 2006, angle_deg: 135.5, voltage_v: 1.1940}
+        - {pwm_us: 2166, angle_deg: 149.9, voltage_v: 1.0050}
+      pwm_at_0_deg_us: 500
+      pwm_at_180_deg_us: 2500
+      pwm_hard_min_us: 600
+      pwm_hard_max_us: 2400
+      servo_mech_min_deg: 15.0
+      servo_mech_max_deg: 165.0
+      rotation_direction: 1.0        # Validated in Test 7 (gravity-loaded shoulder pitch)
+      servo_to_joint_sign: 1.0
+      transmission_type: "planetary_20T_60T"
+      transmission_ratio: 4.0        # CAD verified: J2 planetary 4:1 (20T/60T)
+      servo_zero_ref_deg: 90.0
+      joint_zero_offset_deg: 0.0
+      urdf_min_rad: -1.570796
+      urdf_max_rad: 1.570796
+      gravity_loaded: true
+      calibration_validated: true    # Validated via local calibration (R^2 = 0.99003) & Test 7 (0 faults)
+
+    joint_3:
+      active: true
+      servo_id: "MG996R_SLAVE_J3"
+      pca9685_channel: 2
+      feedback_adc_gpio: 33
+      feedback_adc_channel: "ADC1_CH5"
+      # Local 9-point assembled calibration on J3 (2026-12-14, 1580..1900 us):
+      #   Linear fit R^2 = 0.98151, slope = -1.0161 mV/us (-11.29 mV/deg)
+      #   CSV: reports/commissioning_logs/j3_local_cal.csv | Test 8: test8_j3_scurve_pm12deg.csv (RMS=1.69 deg shaft, 0 faults)
+      voltage_at_0_deg_v: 2.7472
+      voltage_at_180_deg_v: 0.7150
+      measured_reference_points:
+        - {pwm_us: 1580, angle_deg: 97.2,  voltage_v: 1.6515}
+        - {pwm_us: 1740, angle_deg: 111.6, voltage_v: 1.4970}
+        - {pwm_us: 1900, angle_deg: 126.0, voltage_v: 1.3370}
+      pwm_at_0_deg_us: 500
+      pwm_at_180_deg_us: 2500
+      pwm_hard_min_us: 600
+      pwm_hard_max_us: 2400
+      servo_mech_min_deg: 15.0
+      servo_mech_max_deg: 165.0
+      rotation_direction: 1.0        # Validated in Test 8 (upper joint assembly)
+      servo_to_joint_sign: 1.0
+      transmission_type: "planetary_12T_72T"
+      transmission_ratio: 7.0        # CAD verified: J3 planetary 7:1 (12T/72T)
+      servo_zero_ref_deg: 90.0
+      joint_zero_offset_deg: 0.0
+      urdf_min_rad: -1.570796
+      urdf_max_rad: 2.094395
+      gravity_loaded: true
+      calibration_validated: true    # Validated via local calibration (R^2 = 0.98151) & Test 8 (0 faults)
+
+    joint_4:
+      active: false
+      note: "INACTIVE during 3-DOF commissioning experiment"
+    joint_5:
+      active: false
+      note: "INACTIVE during 3-DOF commissioning experiment"
+    joint_6:
+      active: false
+      note: "INACTIVE during 3-DOF commissioning experiment"
+    gripper:
+      active: false
+      note: "INACTIVE during 3-DOF commissioning experiment (do NOT attach surgical needle)"

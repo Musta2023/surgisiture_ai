@@ -101,3 +101,83 @@ class SingleAxisTeleopPipeline:
     def hold(self) -> None:
         """Zero velocity on Master timeout/fault while preserving last safe position."""
         self._velocity_rad_s = 0.0
+
+
+class SCurveTrajectoryGenerator:
+    """Real-time 3rd-order jerk-limited S-curve setpoint generator.
+
+    Produces smooth C2 position, C1 velocity (bell-shaped), and continuous
+    acceleration profiles with zero starting/stopping shock (bounded jerk).
+    Matches ESP32_Slave_PCA9685_3DOF.ino identically.
+    """
+
+    def __init__(
+        self,
+        max_vel: float = 5.0,
+        max_acc: float = 10.0,
+        max_jerk: float = 20.0,
+    ) -> None:
+        if max_vel <= 0.0 or max_acc <= 0.0 or max_jerk <= 0.0:
+            raise ValueError('max_vel, max_acc, and max_jerk must be positive')
+        self.max_vel = float(max_vel)
+        self.max_acc = float(max_acc)
+        self.max_jerk = float(max_jerk)
+        self.pos: float = 0.0
+        self.vel: float = 0.0
+        self.acc: float = 0.0
+
+    def reset(self, pos: float) -> None:
+        self.pos = float(pos)
+        self.vel = 0.0
+        self.acc = 0.0
+
+    def step(self, target: float, dt: float, lo: float = -1e9, hi: float = 1e9) -> Tuple[float, float, float]:
+        """Advance S-curve state by dt seconds and return (pos, vel, acc)."""
+        if dt <= 0.0:
+            raise ValueError('dt must be positive')
+        tgt = max(lo, min(hi, float(target)))
+        err = tgt - self.pos
+        d = abs(err)
+
+        if d < 0.01 and abs(self.vel) < 0.05 and abs(self.acc) < 0.2:
+            self.pos = tgt
+            self.vel = 0.0
+            self.acc = 0.0
+            return self.pos, self.vel, self.acc
+
+        # Conservative C1-continuous jerk-limited braking envelope (leaves flare headroom for zero overshoot)
+        a_b = 0.80 * self.max_acc
+        j_b = 0.65 * self.max_jerk
+        d_crit = (a_b ** 3) / (j_b ** 2)
+        if d <= d_crit:
+            v_brake = (j_b ** (1.0 / 3.0)) * (d ** (2.0 / 3.0))
+        else:
+            half_va = (a_b ** 2) / (2.0 * j_b)
+            v_brake = -half_va + math.sqrt(half_va * half_va + 2.0 * a_b * d)
+
+        # Terminal linear flare prevents d^(2/3) infinite-slope chatter near target
+        v_brake = min(v_brake, 3.0 * d)
+        v_des = math.copysign(min(self.max_vel, v_brake), err)
+
+        # Jerk-limited velocity tracking acceleration
+        ev = v_des - self.vel
+        a_stop = math.sqrt(2.0 * self.max_jerk * abs(ev))
+        a_mag = min(self.max_acc, a_stop, abs(ev) / dt)
+        a_des = math.copysign(a_mag, ev) if abs(ev) > 1e-6 else 0.0
+
+        # Apply strict jerk limit
+        max_da = self.max_jerk * dt
+        da = max(-max_da, min(max_da, a_des - self.acc))
+        a_next = max(-self.max_acc, min(self.max_acc, self.acc + da))
+
+        # Midpoint integration for smooth C2 trajectory
+        v_next = max(-self.max_vel, min(self.max_vel, self.vel + 0.5 * (self.acc + a_next) * dt))
+        p_next = self.pos + 0.5 * (self.vel + v_next) * dt
+
+        if p_next < lo:
+            p_next, v_next, a_next = lo, 0.0, 0.0
+        elif p_next > hi:
+            p_next, v_next, a_next = hi, 0.0, 0.0
+
+        self.pos, self.vel, self.acc = p_next, v_next, a_next
+        return self.pos, self.vel, self.acc

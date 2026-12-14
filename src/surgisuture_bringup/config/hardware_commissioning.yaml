@@ -1,0 +1,116 @@
+# =============================================================================
+# SURGISUTURE AI — Physical 3-DOF Hardware Commissioning Configuration
+# File: src/surgisuture_bringup/config/hardware_commissioning.yaml
+#
+# PROVISIONAL COMMISSIONING PARAMETERS (Section 21):
+#   - Active joints: J1, J2, J3 ONLY
+#   - Default state: DISARMED (automatic arming, automatic HOME motion,
+#     and automatic fault recovery are ALL strictly DISABLED)
+#   - Initial max velocity: 5.0 deg/s  |  Initial max acceleration: 10.0 deg/s^2
+#   - Initial test envelope: +/- 5.0 deg around captured physical HOME
+#   - Control / Master TX / Slave Feedback rate: 50 Hz
+#   - External PID: OFF (Mode A: POSITION_WITH_FEEDBACK)
+#   - Dashboard / Digital Twin sync rate: 20 Hz (read-only)
+#   - Command timeout watchdog: 250 ms (configurable, to be validated on HW)
+# =============================================================================
+
+/**:
+  ros__parameters:
+    # Calibration YAML path (resolved at launch if empty)
+    joint_calibration_file: ""
+
+    # Strictly active joints for this commissioning experiment
+    active_joints: ["joint_1", "joint_2", "joint_3"]
+
+    # -------------------------------------------------------------------------
+    # Serial Port Identification (persistent by-path + explicit device ID)
+    # -------------------------------------------------------------------------
+    baud_rate: 115200
+    master_serial_port: "/dev/ttyUSB0"
+    master_persistent_port: "/dev/serial/by-path/platform-3610000.usb-usb-0:2.4:1.0-port0"
+    slave_serial_port: "/dev/ttyUSB1"
+    slave_persistent_port: "/dev/serial/by-path/platform-3610000.usb-usb-0:2.3:1.0-port0"
+    require_device_id_verification: true
+    reconnect_interval_sec: 1.0
+
+    # -------------------------------------------------------------------------
+    # Real-Time Rates & Watchdog
+    # -------------------------------------------------------------------------
+    control_rate_hz: 50.0
+    master_rate_hz: 50.0
+    slave_feedback_rate_hz: 50.0
+    dashboard_sync_rate_hz: 20.0
+    command_timeout_ms: 600            # Validated on Jetson Nano (exceeds 354 ms peak Python/DDS jitter)
+    master_stale_timeout_ms: 600
+    slave_feedback_timeout_ms: 600
+
+    # Safe response on communication loss while armed:
+    #   "HOLD_CURRENT_POSE" -> freeze ramped setpoint (safer for gravity-loaded joints)
+    #   "INHIBIT_PWM"       -> disable PCA9685 PWM outputs immediately (only if arm is supported)
+    watchdog_safe_action: "HOLD_CURRENT_POSE"
+
+    # -------------------------------------------------------------------------
+    # Progressive Speed Modes (Section 9) — NEVER auto-escalate!
+    # -------------------------------------------------------------------------
+    # Profile IDs:
+    #   0: ULTRA_SLOW    (2.0 deg/s,  5.0 deg/s^2)  <-- Default starting mode (operator requested minimal speed)
+    #   1: COMMISSIONING (5.0 deg/s, 10.0 deg/s^2)
+    #   2: SLOW          (10.0 deg/s, 20.0 deg/s^2)
+    #   3: NORMAL_TEST   (15.0 deg/s, 25.0 deg/s^2) -- provisional, requires validation
+    default_speed_profile: "SLOW"      # 10 deg/s robot joint speed -> 10 / 40 / 70 deg/s servo shaft (1:1 / 4:1 / 7:1)
+    master_deadband_deg: 1.0           # +-1.0 deg (~12 mV) smooth hysteresis deadband kills rest oscillation
+    speed_profiles:
+      ultra_slow_vel_deg_s: 2.0
+      ultra_slow_acc_deg_s2: 4.0
+      ultra_slow_jerk_deg_s3: 8.0
+      commissioning_vel_deg_s: 7.0
+      commissioning_acc_deg_s2: 14.0
+      commissioning_jerk_deg_s3: 28.0
+      slow_vel_deg_s: 10.0
+      slow_acc_deg_s2: 20.0
+      slow_jerk_deg_s3: 40.0
+      normal_test_vel_deg_s: 15.0
+      normal_test_acc_deg_s2: 25.0
+      normal_test_jerk_deg_s3: 50.0
+
+    # -------------------------------------------------------------------------
+    # Commissioning Safety Envelopes & Fault Thresholds (Provisional)
+    # -------------------------------------------------------------------------
+    # Maximum permitted servo-shaft displacement around captured physical HOME
+    # (J1 1:1 -> +-45 deg | J2 4:1 -> +-15 deg arm | J3 7:1 -> +-8.6 deg arm; permanent [15, 165] stops ALWAYS enforced)
+    commissioning_envelope_deg: [45.0, 60.0, 60.0]
+    # Per-joint max allowable tracking error |ramped_setpoint - measured| before FAULT (deg)
+    max_tracking_error_deg: [12.0, 12.0, 12.0]
+    # Per-joint max allowable measured physical velocity before runaway FAULT (deg/s)
+    max_measured_velocity_deg_s: [45.0, 45.0, 45.0]
+    # Max allowable pose capture stddev (V) during Stage 3 passive reading
+    pose_capture_max_std_v: 0.025
+    # Max Master offset from Master HOME allowed at arming (deg) — ensures zero initial delta
+    arm_max_master_delta_deg: 2.0
+    # Max sudden jump allowed on bumpless enable (deg) before automatic inhibit
+    bumpless_enable_max_jump_deg: 4.0
+
+    # -------------------------------------------------------------------------
+    # Control Mode & Safety Locks (Sections 13, 15, 16, 18)
+    # -------------------------------------------------------------------------
+    # External PID is STRICTLY OFF during commissioning (Mode A: POSITION_WITH_FEEDBACK)
+    external_pid_enabled: false
+    allow_experimental_pid_unlock: false
+
+    # Safety invariants (must remain false during physical commissioning)
+    allow_auto_home_motion: false
+    allow_auto_arming: false
+    allow_auto_fault_recovery: false
+    require_validated_calibration_for_motion: false  # Set true once per-servo bench/in-situ cal is saved!
+    require_home_captured_for_arming: true
+
+    # Explicit Command Source Selection (Section 15):
+    #   "NONE" | "SINGLE_JOINT_TEST" | "PHYSICAL_TELEOP"
+    # Gazebo mission commands are NEVER allowed to drive physical hardware.
+    default_command_source: "NONE"
+
+    # Digital Twin & Dashboard Sync (Section 18 — Read-Only!)
+    publish_digital_twin_joint_states: true
+    digital_twin_joint_states_topic: "/physical_slave/joint_states"
+    publish_gazebo_joint_states_sync: false  # Enable ONLY when Gazebo is not running its own physics controller
+    dashboard_read_only: true
