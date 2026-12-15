@@ -1,0 +1,33 @@
+# =============================================================================
+# SURGISUTURE AI — Overhead RGB Camera Calibration Template (Logitech C920)
+#
+# IMPORTANT:
+#   These fields are a TEMPLATE ONLY with `calibration_validated: false`.
+#   Perform real OpenCV checkerboard calibration + extrinsic support-plane
+#   registration before setting `calibration_validated: true`.
+#   Do NOT fabricate depth; 3D coordinates are computed strictly by calibrated
+#   pinhole ray intersection with the known silicone support plane.
+# =============================================================================
+
+calibration_id: "calib-c920-uncalibrated-template"
+calibration_validated: false
+camera_model: "logitech_c920_rgb"
+image_width: 640
+image_height: 480
+
+# Pinhole intrinsic matrix K (row-major 3x3: [fx, 0, cx, 0, fy, cy, 0, 0, 1])
+camera_matrix:
+  - [600.0, 0.0, 320.0]
+  - [0.0, 600.0, 240.0]
+  - [0.0, 0.0, 1.0]
+
+# Plumb-bob distortion coefficients [k1, k2, p1, p2, k3]
+distortion_coefficients: [0.0, 0.0, 0.0, 0.0, 0.0]
+
+# Extrinsic transform T_support_camera (4x4 homogeneous matrix mapping camera_optical_frame -> support)
+# Must be measured via ArUco / ChArUco board placed directly on the silicone support plane!
+T_support_camera:
+  - [1.0, 0.0, 0.0, 0.0]
+  - [0.0, -1.0, 0.0, 0.0]
+  - [0.0, 0.0, -1.0, 0.44]
+  - [0.0, 0.0, 0.0, 1.0]

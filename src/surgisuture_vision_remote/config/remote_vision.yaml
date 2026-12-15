@@ -1,0 +1,80 @@
+# =============================================================================
+# SURGISUTURE AI — Remote Vision AI Client Configuration (NVIDIA Spark)
+# File: src/surgisuture_vision_remote/config/remote_vision.yaml
+#
+# All Spark endpoints, tokens, rates, and calibration paths are configurable via
+# environment variables (see remote_vision.env.example).
+# Vision model stays hosted on NVIDIA Spark (100.75.244.79) — NEVER locally on Jetson.
+# =============================================================================
+
+surgisuture_remote_vision:
+  ros__parameters:
+    # NVIDIA Spark Tailscale endpoint (set full secret base URL via SPARK_BASE_URL env var!)
+    # Audited live Spark app on spark-20d1 exposes:
+    #   POST {base}/session -> {"token": "..."}
+    #   POST {base}/frame/{token} (raw image/jpeg, <= 512 px max side) -> 204
+    #   GET  {base}/result/{token} -> JPEG overlay + X-Points JSON header
+    spark_base_url: "https://spark-20d1.taild68166.ts.net/CHANGE_ME_SPARK_PREFIX"
+    # Protocol: "spark_phone_poll" (DEFAULT: phone camera -> Spark -> Jetson polls /result/{token})
+    #           | "spark_live_session" (Jetson USB RGB -> Spark) | "fastapi_predict"
+    spark_protocol: "spark_phone_poll"
+    spark_session_token: ""           # Active phone session token from Spark QR/link (override via SPARK_SESSION_TOKEN)
+    spark_predict_path: "/predict"
+    spark_health_path: "/health"
+    spark_model_info_path: "/model/info"
+    spark_api_token: ""
+    spark_timeout_s: 3.0
+    spark_health_poll_s: 5.0
+
+    # Camera acquisition architecture:
+    #   "spark_stream" -> DEFAULT: Phone camera sends frames directly to Spark; Jetson polls GET /result/{token}
+    #   "jetson_rgb"   -> Optional USB RGB camera on Jetson (/camera/image_raw -> Spark POST /frame/{token})
+    camera_acquisition_mode: "spark_stream"
+    spark_observation_stream_url: ""
+
+    # Rate & latest-frame control (completely isolated from 50 Hz robot control)
+    # Measured warm live Spark E2E RTT = ~293 ms (~3.4 Hz max serial throughput)
+    inference_rate_hz: 3.0
+    max_frame_age_s: 1.0
+    max_observation_age_s: 1.5
+    invalidate_on_spark_offline: true
+    require_confidence: false         # Live Spark X-Points does not emit confidence (never fabricated!)
+
+    # Image preprocessing (matches Spark's native 512 px max-side JPEG q=72..80 input)
+    resize_width: 0
+    resize_height: 0
+    max_side_px: 512
+    jpeg_quality: 75
+
+    # Audited ROS 2 topics (reuses existing Dashboard Bridge & surgisuture_interfaces!)
+    camera_rgb_topic: "/camera/image_raw"
+    camera_info_topic: "/camera/camera_info"
+    vision_observation_topic: "/vision/ai_observation"
+    vision_mask_topic: "/vision/mask_image"
+    vision_edges_topic: "/vision/edges_image"
+    vision_target_points_topic: "/vision/target_points"
+
+    # RGB Camera Calibration & Silicone Support Plane Geometry (NO fabricated depth!)
+    # Targets are REJECTED until calibration_validated is explicitly verified true.
+    camera_calibration_file: ""       # Path to validated camera intrinsics YAML
+    calibration_validated: false      # MUST remain false until chessboard + support-plane calibration is validated!
+    camera_frame_id: "camera_optical_frame"
+    support_frame_id: "support"
+    robot_base_frame_id: "base_link"
+    require_tf_to_base_link: true
+
+    # Known silicone support plane in support frame (z = support_plane_z_m, normal = [0, 0, 1])
+    # Matches workstation_zones.yaml silicone pad dimensions (165.56 x 116.75 mm)
+    support_plane_z_m: 0.0
+    support_pad_half_x_m: 0.083
+    support_pad_half_y_m: 0.059
+
+    # Observation validation thresholds
+    min_confidence: 0.5
+    min_pair_spacing_mm: 2.0
+    max_pair_spacing_mm: 30.0
+    target_pair_spacing_mm: 10.0
+    min_margin_to_edge_mm: 1.5
+
+    # Strict safety invariant: Vision AI observations NEVER trigger autonomous physical motion
+    allow_autonomous_motion: false

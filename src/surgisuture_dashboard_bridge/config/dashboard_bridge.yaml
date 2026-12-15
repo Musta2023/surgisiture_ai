@@ -1,0 +1,116 @@
+# =============================================================================
+# SURGISUTURE AI — Dashboard & Digital Twin Communication Bridge Configuration
+# File: src/surgisuture_dashboard_bridge/config/dashboard_bridge.yaml
+#
+# Network-independent Tailscale communication defaults.
+# Every network endpoint, port, rate, and auth secret can be overridden by
+# environment variables (see dashboard_bridge.env.example).
+# Never hardcode local Wi-Fi/LAN IP addresses here.
+# =============================================================================
+
+surgisuture_dashboard_bridge:
+  ros__parameters:
+    # Remote Dashboard endpoints (Tailscale IP or MagicDNS — override via env vars)
+    dashboard_base_url: "http://100.74.181.15:8000"
+    dashboard_ws_url: "ws://100.74.181.15:8000/ws/twin"
+    dashboard_robot_ws_url: "ws://100.74.181.15:8000/ws/robot"
+    # Single active WebSocket transport ('robot' = latest /ws/robot, 'twin' = legacy /ws/twin, 'auto')
+    ws_transport: "robot"
+    ws_robot_joints_unit: "rad"      # Documented /ws/robot joints unit ('rad' or 'deg')
+    ws_app_heartbeat_s: 15.0         # Application-level ping/pong heartbeat interval (s)
+    ws_camera_max_bytes: 262144      # Protect 20 Hz joints & stop latency from oversized frames
+
+    # Local Jetson FastAPI command server binding
+    # Bind to Tailscale interface IP or 0.0.0.0 with Tailscale source filtering
+    jetson_api_host: "0.0.0.0"
+    jetson_api_port: 8000
+    enable_command_server: true
+
+    # Security (override JETSON_API_TOKEN / DASHBOARD_API_TOKEN via env vars!)
+    require_api_auth: true
+    require_tailscale_source: false  # Set true in production to allow only 100.64.0.0/10 + loopback
+    honor_snapshot_stop: false       # Observe snapshot stop.requested_at; require authenticated POST /stop for actuation
+
+    # Operating mode:
+    #   "physical_3dof" -> Physical J1, J2, J3 feedback ONLY; physical stitch execution STRICTLY DISABLED
+    #   "simulation"    -> Gazebo 6-DOF + gripper simulation testing ONLY (never drives physical hardware)
+    robot_mode: "physical_3dof"
+    execution_mode: "disabled"       # "disabled" | "simulation" (NEVER physical during 3-DOF commissioning)
+
+    # Software stop strategy on POST /stop:
+    #   "hold_pose"     -> Pause active teleoperation (FREEZE ramped setpoint, safe for gravity-loaded J2/J3)
+    #   "estop_inhibit" -> Latch software E-stop via /commissioning/trigger_estop (inhibits PCA9685 PWM)
+    stop_strategy: "hold_pose"
+    stop_confirm_timeout_s: 2.0
+    stop_stationary_vel_deg_s: 1.5
+
+    # Telemetry transport & freshness
+    telemetry_rate_hz: 20.0          # Initial validated target; evaluate 50 Hz only after profiling
+    telemetry_stale_timeout_s: 1.0   # Mark physical feedback stale if older than 1.0 s
+    ws_connect_timeout_s: 5.0
+    ws_ping_interval_s: 10.0
+    ws_ping_timeout_s: 10.0
+    ws_backoff_min_s: 0.5
+    ws_backoff_max_s: 15.0
+
+    # REST /api/ingest/joints coordination (avoid duplicating WS /ws/twin updates):
+    #   "disabled"          -> Never POST /api/ingest/joints
+    #   "fallback"          -> Only POST when WS is disconnected (rate-limited)
+    #   "state_change_only" -> POST only when arm_state_label changes (no redundant pose stream)
+    rest_joints_mode: "state_change_only"
+    rest_joints_unit: "deg"          # "deg" or "rad"
+    rest_joints_fallback_hz: 2.0
+    rest_timeout_s: 3.0
+    rest_queue_maxsize: 32
+
+    # Joint coordinate conversion (reuses surgisuture_bringup/config/joint_calibration.yaml)
+    joint_calibration_file: ""       # Auto-resolved to surgisuture_bringup/config/joint_calibration.yaml
+    # How theta_servo_home is chosen for servo_meas_deg -> q_robot conversion:
+    #   "calibration_ref" -> Uses servo_zero_ref_deg from joint_calibration.yaml (consistent with URDF /physical_slave/joint_states)
+    #   "session_home"    -> Uses captured volatile slave_home_deg relative to q_robot_home_deg
+    home_reference_mode: "calibration_ref"
+    # Ordered 6-DOF articulation names expected by Dashboard Digital Twin (confirm with Dashboard dev)
+    dashboard_joint_order: ["joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6"]
+    # Static visualization references for inactive joints J4, J5, J6 during 3-DOF commissioning (deg)
+    # Explicitly tracked as INACTIVE visualization values, NEVER physical measurements!
+    inactive_joints_deg: [0.0, 0.0, 0.0]
+    # Dashboard URDF alignment multipliers & offsets (deg) applied AFTER mechanical gearbox reduction
+    # Verified live against Imad's 3D Digital Twin: J3 axis is inverted relative to ROS URDF (+J3 RViz = -J3 Dashboard)
+    dashboard_joint_directions: [1.0, 1.0, -1.0, 1.0, 1.0, 1.0]
+    dashboard_joint_offsets_deg: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    # Neutral values for unavailable measurements during 3-DOF commissioning (confirm with Dashboard dev)
+    neutral_gripper_value: 0.0
+    neutral_suture_progress: 0.0
+
+    # ROS 2 Topics (exact audited workspace topics — zero invented hardware topics)
+    slave_telemetry_topic: "/physical_slave/telemetry"
+    slave_joint_states_topic: "/physical_slave/joint_states"
+    sim_joint_states_topic: "/joint_states"
+    safety_state_topic: "/hardware/safety_state"
+    safety_detail_topic: "/hardware/safety_state_detail"
+    slave_status_topic: "/hardware/esp32_slave/status"
+    master_status_topic: "/hardware/esp32_master/status"
+    slave_fault_events_topic: "/hardware/esp32_slave/fault_events"
+    mapping_diagnostics_topic: "/commissioning/mapping_diagnostics"
+    mission_status_topic: "/suturing/mission_status"
+    collision_alarm_topic: "/suturing/collision_alarm"
+
+    # Optional Vision AI & Camera ingestion (idle unless publishers exist; never fabricated)
+    enable_vision_ingest: true
+    vision_observation_topic: "/vision/ai_observation"
+    enable_camera_ingest: true
+    # Phone-camera-via-Spark default: forward Spark's live phone prediction overlay to Dashboard!
+    # (Switch back to "/camera/image_raw" if a USB camera is attached directly to Jetson.)
+    camera_rgb_topic: "/vision/prediction_overlay"
+    camera_edges_topic: "/vision/edges_image"
+    camera_mask_topic: "/vision/mask_image"
+    camera_source: "rgb"             # Honest default for phone RGB camera (confirm enum w/ Imad)
+    camera_calibration_id: "uncalibrated"
+    camera_calibration_state: "Non calibrée"
+    camera_rate_hz: 2.0              # Independent of 20 Hz joint telemetry
+    camera_jpeg_quality: 75
+
+    # Incident reporting deduplication
+    enable_incident_ingest: true
+    incident_cooldown_s: 15.0        # Prevent control-loop spam for identical active faults
+    report_saturation_incidents: false  # Optional: avoid spamming normal commissioning limit hits

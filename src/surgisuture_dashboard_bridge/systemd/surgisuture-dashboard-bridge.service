@@ -1,0 +1,31 @@
+[Unit]
+Description=SURGISUTURE AI — ROS 2 Remote Dashboard & Digital Twin Bridge
+Documentation=file:///home/team/surgisuture_ws/docs/dashboard_integration/INSTALL_AND_LAUNCH.md
+After=network-online.target tailscaled.service
+Wants=network-online.target tailscaled.service
+
+[Service]
+Type=simple
+User=team
+Group=team
+WorkingDirectory=/home/team/surgisuture_ws
+Environment=PYTHONUNBUFFERED=1
+Environment=ROS_DOMAIN_ID=0
+Environment=ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+EnvironmentFile=-/etc/surgisuture/dashboard_bridge.env
+
+ExecStart=/bin/bash -lc 'source /opt/ros/jazzy/setup.bash && source /home/team/surgisuture_ws/install/setup.bash && exec ros2 launch surgisuture_dashboard_bridge dashboard_bridge.launch.py'
+
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=10
+KillSignal=SIGINT
+
+# Security hardening (keeps bridge isolated from hardware serial ports)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/home/team/.ros /home/team/surgisuture_ws/log
+
+[Install]
+WantedBy=multi-user.target

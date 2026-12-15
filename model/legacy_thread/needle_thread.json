@@ -1,0 +1,26 @@
+{
+  "classes": [
+    "background",
+    "needle",
+    "thread"
+  ],
+  "height": 768,
+  "width": 1280,
+  "normalization": {
+    "mean": [
+      0.48500001430511475,
+      0.4560000002384186,
+      0.4059999883174896
+    ],
+    "std": [
+      0.2290000021457672,
+      0.2240000069141388,
+      0.22499999403953552
+    ]
+  },
+  "resize": "aspect-preserving letterbox; nearest labels",
+  "epoch": 20,
+  "source_checkpoint_sha256": "03eeca151a208c7870c1d47056a260a0102bdbef08567f57fb140d68c983e572",
+  "scope": "Epoch-20 foreground branch with supervised decoder and appearance head",
+  "cleanup": false
+}
