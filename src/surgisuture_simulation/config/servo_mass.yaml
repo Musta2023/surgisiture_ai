@@ -1,10 +1,12 @@
 # SURGISUTURE AI — MG996R Servomotor Mass & Inertia Budget
 #
-# CRITICAL ANTI-DOUBLE-COUNTING NOTE:
-# SURGISUTURE_Assemblage_V2.step already embeds solid CAD bodies for all six arm
-# MG996R servos (J1_90_MG996R..J6_90_MG996R) PLUS the gripper actuator (P_90_MG996R).
-# Their masses (0.055 kg each) and exact CAD centers of mass are already integrated
-# once into their parent link's composite inertial tensor — do NOT add them a second time.
+# CRITICAL ANTI-DOUBLE-COUNTING NOTE (4-DOF Architecture):
+# SURGISUTURE_Assemblage_V2.step already embeds solid CAD bodies for the retained
+# four arm MG996R servos (J1, J2, J3, J6) PLUS the gripper actuator (P_90_MG996R).
+# Removing link_4 (with J5 servo) and link_5 (with J6 servo body, while link_3's
+# identical distal flange hosts J6 in the provisional 4-DOF mount) removes 2 x 0.055 = 0.110 kg
+# of arm servo mass. Remaining servo masses are already integrated once into their parent
+# link's composite inertial tensor — do NOT add them a second time.
 
 servo_model:
   name: "TowerPro MG996R (modified with analog potentiometer feedback)"
@@ -21,8 +23,12 @@ servo_model:
   no_load_speed_6v_rad_s: 6.16
 
 arm_servos_summary:
-  count: 6
-  total_nominal_mass_kg: 0.330
+  architecture: "surgisuture_4dof"
+  active_arm_joints: ["joint_1", "joint_2", "joint_3", "joint_6"]
+  removed_arm_joints: ["joint_4", "joint_5"]
+  count: 4
+  total_nominal_mass_kg: 0.220
+  removed_servos_mass_kg: 0.110
   already_included_in_cad_inertial: true
 
 gripper_servo_summary:
@@ -30,7 +36,7 @@ gripper_servo_summary:
   total_nominal_mass_kg: 0.055
   already_included_in_cad_inertial: true
 
-total_servos_mass_kg: 0.385
+total_servos_mass_kg: 0.275
 
 # Exact link assignment and link-local CoM extracted from SURGISUTURE_Assemblage_V2.step
 servos:
@@ -58,28 +64,15 @@ servos:
     gear_ratio: 7.0  # 12T sun / 72T ring
     com_in_link_m: [0.00938, 0.02492, 0.14603]
     included_in_link_inertial: true
-  servo_j4:
-    cad_part: "J4_90_MG996R"
-    actuated_joint: "joint_4"
+  # servo_j4 (formerly link_3->link_4) and servo_j5 (formerly link_4->link_5) permanently removed.
+  # In the provisional coaxial 4-DOF mount, link_3's distal X-axis flange directly hosts J6.
+  servo_j6:
+    cad_part: "J6_90_MG996R (provisional coaxial mount on link_3 distal flange)"
+    actuated_joint: "joint_6"
     mounted_on_link: "link_3"
     mass_kg: 0.055
-    gear_ratio: 1.0
-    com_in_link_m: [0.07508, 0.01019, 0.00000]
-    included_in_link_inertial: true
-  servo_j5:
-    cad_part: "J5_90_MG996R"
-    actuated_joint: "joint_5"
-    mounted_on_link: "link_4"
-    mass_kg: 0.055
-    gear_ratio: 4.0  # 20T sun / 60T ring
-    com_in_link_m: [0.06361, -0.02492, 0.00000]
-    included_in_link_inertial: true
-  servo_j6:
-    cad_part: "J6_90_MG996R"
-    actuated_joint: "joint_6"
-    mounted_on_link: "link_5"
-    mass_kg: 0.055
-    gear_ratio: 1.0
+    gear_ratio: null  # Physical J6 reduction unconfirmed; simulation nominal = 1.0
+    simulation_nominal_gear_ratio: 1.0
     com_in_link_m: [0.07508, 0.01019, 0.00000]
     included_in_link_inertial: true
   servo_gripper:

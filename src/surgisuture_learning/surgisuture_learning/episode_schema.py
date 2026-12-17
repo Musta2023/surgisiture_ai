@@ -1,11 +1,19 @@
+"""Data schema & synchronized 4-DOF episode writer compatible with LeRobot / BC / ACT / Diffusion Policy.
 
-"""Data schema & synchronized episode writer compatible with LeRobot / BC / ACT / Diffusion Policy."""
+Versioned as `surgisuture_lerobot_v3_4dof` so 4-DOF (`[joint_1, joint_2, joint_3, joint_6]`) training
+datasets are strictly separated from historical 6-DOF (`surgisuture_lerobot_v2_fem`) datasets.
+"""
 
-from dataclasses import asdict, dataclass
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
 import json
 import os
 from typing import Dict, List, Optional
 import numpy as np
+
+DEFAULT_4DOF_JOINT_NAMES: List[str] = ['joint_1', 'joint_2', 'joint_3', 'joint_6']
+SCHEMA_VERSION_4DOF: str = 'surgisuture_lerobot_v3_4dof'
 
 
 @dataclass
@@ -15,7 +23,7 @@ class EpisodeFrame:
     episode_id: str
     fsm_state_id: int
     fsm_state_name: str
-    # Observations (strictly measured / estimated — NO fabricated gripper position!)
+    # Observations (strictly measured / derived — NO fabricated gripper position!)
     master_joint_positions_rad: Optional[List[float]]
     slave_measured_joint_positions_rad: List[float]
     gripper_has_position_sensor: bool
@@ -38,21 +46,44 @@ class EpisodeFrame:
     max_silicone_deformation_mm: float = 0.0
     incision_opening_mm: float = 0.0
     operator_intervention: bool = False
-    # Teleoperation synchronization fields (Section 16: distinct obs/action/error/sim_time/validity)
+    # Teleoperation synchronization fields (distinct obs/action/error/sim_time/validity)
     slave_target_action_rad: Optional[List[float]] = None
     slave_measured_joint_velocities_rad_s: Optional[List[float]] = None
     tracking_error_rad: Optional[List[float]] = None
     gazebo_sim_time_ns: Optional[int] = None
     data_valid: bool = True
+    # Phase 12 4-DOF Physical AI dataset provenance & hardware telemetry fields
+    joint_names: List[str] = field(default_factory=lambda: list(DEFAULT_4DOF_JOINT_NAMES))
+    servo_shaft_commands_deg: Optional[List[float]] = None
+    servo_shaft_feedback_deg: Optional[List[float]] = None
+    gripper_source: str = 'commanded_open_loop'  # 'commanded_open_loop' | 'simulation' | 'unavailable'
+    safety_state_name: str = 'UNKNOWN'
+    saturation_flags: Optional[List[bool]] = None
+    comm_latency_ms: Optional[float] = None
+    calibration_version: str = 'joint_calibration_4dof_v1'
+    robot_architecture_version: str = 'surgisuture_4dof_v1'
 
 
 class EpisodeWriter:
     """Buffers synchronized frames and exports JSONL + aligned NumPy (.npz) + metadata.json."""
 
-    def __init__(self, base_dir: str, mission_id: str, episode_id: str, sample_rate_hz: float) -> None:
+    def __init__(
+        self,
+        base_dir: str,
+        mission_id: str,
+        episode_id: str,
+        sample_rate_hz: float,
+        joint_names: Optional[List[str]] = None,
+        robot_architecture_version: str = 'surgisuture_4dof_v1',
+        calibration_version: str = 'joint_calibration_4dof_v1',
+    ) -> None:
         self.mission_id = mission_id
         self.episode_id = episode_id
         self.sample_rate_hz = float(sample_rate_hz)
+        self.joint_names: List[str] = list(joint_names or DEFAULT_4DOF_JOINT_NAMES)
+        self.arm_dof: int = len(self.joint_names)
+        self.robot_architecture_version = str(robot_architecture_version)
+        self.calibration_version = str(calibration_version)
         self.ep_dir = os.path.join(base_dir, mission_id, episode_id)
         os.makedirs(self.ep_dir, exist_ok=True)
         self.frames: List[EpisodeFrame] = []
@@ -61,64 +92,143 @@ class EpisodeWriter:
         # Enforce strict hardware honesty: if no gripper sensor exists, measured position MUST be None
         if not frame.gripper_has_position_sensor:
             frame.gripper_measured_position = None
+        if len(frame.slave_measured_joint_positions_rad) != self.arm_dof:
+            raise ValueError(
+                f'EpisodeFrame joint length {len(frame.slave_measured_joint_positions_rad)} != '
+                f'configured arm_dof {self.arm_dof} ({self.joint_names}). Never mix 6-DOF and 4-DOF datasets!'
+            )
         self.frames.append(frame)
 
+    def _pad_or_trim(self, vec: Optional[List[float]], fallback: List[float]) -> List[float]:
+        src = vec if (vec is not None and len(vec) == self.arm_dof) else fallback
+        return [float(x) if x is not None else float('nan') for x in src[: self.arm_dof]]
+
     def finalize(self, status: str = 'SUCCESS') -> Dict[str, object]:
+        d = self.arm_dof
         jsonl_path = os.path.join(self.ep_dir, 'trajectory.jsonl')
         with open(jsonl_path, 'w', encoding='utf-8') as f:
             for fr in self.frames:
                 f.write(json.dumps(asdict(fr)) + '\n')
 
+        zeros_d = [0.0] * d
+        nans_d = [float('nan')] * d
         ts_ns = np.array([fr.timestamp_ns for fr in self.frames], dtype=np.int64)
-        obs_q = np.array([fr.slave_measured_joint_positions_rad for fr in self.frames], dtype=np.float32) if self.frames else np.zeros((0, 6), dtype=np.float32)
-        obs_ee = np.array([fr.ee_pose_world for fr in self.frames], dtype=np.float32) if self.frames else np.zeros((0, 7), dtype=np.float32)
-        obs_ndl = np.array([fr.estimated_needle_pose_world for fr in self.frames], dtype=np.float32) if self.frames else np.zeros((0, 7), dtype=np.float32)
-        act_grip = np.array([[fr.gripper_command] for fr in self.frames], dtype=np.float32) if self.frames else np.zeros((0, 1), dtype=np.float32)
-        act_master = np.array(
-            [fr.master_joint_positions_rad if fr.master_joint_positions_rad else fr.slave_measured_joint_positions_rad for fr in self.frames],
+        obs_q = (
+            np.array([fr.slave_measured_joint_positions_rad for fr in self.frames], dtype=np.float32)
+            if self.frames else np.zeros((0, d), dtype=np.float32)
+        )
+        obs_ee = (
+            np.array([fr.ee_pose_world for fr in self.frames], dtype=np.float32)
+            if self.frames else np.zeros((0, 7), dtype=np.float32)
+        )
+        obs_ndl = (
+            np.array([fr.estimated_needle_pose_world for fr in self.frames], dtype=np.float32)
+            if self.frames else np.zeros((0, 7), dtype=np.float32)
+        )
+        act_grip = (
+            np.array([[fr.gripper_command] for fr in self.frames], dtype=np.float32)
+            if self.frames else np.zeros((0, 1), dtype=np.float32)
+        )
+        act_master = (
+            np.array(
+                [self._pad_or_trim(fr.master_joint_positions_rad, fr.slave_measured_joint_positions_rad) for fr in self.frames],
+                dtype=np.float32,
+            )
+            if self.frames else np.zeros((0, d), dtype=np.float32)
+        )
+        obs_wrench = (
+            np.array(
+                [fr.reaction_wrench_n_nm if fr.reaction_wrench_n_nm else [0.0] * 6 for fr in self.frames],
+                dtype=np.float32,
+            )
+            if self.frames else np.zeros((0, 6), dtype=np.float32)
+        )
+        obs_def = (
+            np.array([[fr.max_silicone_deformation_mm] for fr in self.frames], dtype=np.float32)
+            if self.frames else np.zeros((0, 1), dtype=np.float32)
+        )
+        obs_vel = (
+            np.array(
+                [self._pad_or_trim(fr.slave_measured_joint_velocities_rad_s, zeros_d) for fr in self.frames],
+                dtype=np.float32,
+            )
+            if self.frames else np.zeros((0, d), dtype=np.float32)
+        )
+        act_target = (
+            np.array(
+                [
+                    self._pad_or_trim(
+                        fr.slave_target_action_rad,
+                        fr.master_joint_positions_rad if (fr.master_joint_positions_rad and len(fr.master_joint_positions_rad) == d) else fr.slave_measured_joint_positions_rad,
+                    )
+                    for fr in self.frames
+                ],
+                dtype=np.float32,
+            )
+            if self.frames else np.zeros((0, d), dtype=np.float32)
+        )
+        track_err = (
+            np.array([self._pad_or_trim(fr.tracking_error_rad, zeros_d) for fr in self.frames], dtype=np.float32)
+            if self.frames else np.zeros((0, d), dtype=np.float32)
+        )
+        servo_cmd_deg = (
+            np.array([self._pad_or_trim(fr.servo_shaft_commands_deg, nans_d) for fr in self.frames], dtype=np.float32)
+            if self.frames else np.zeros((0, d), dtype=np.float32)
+        )
+        servo_fb_deg = (
+            np.array([self._pad_or_trim(fr.servo_shaft_feedback_deg, nans_d) for fr in self.frames], dtype=np.float32)
+            if self.frames else np.zeros((0, d), dtype=np.float32)
+        )
+        sat_flags = (
+            np.array(
+                [
+                    [1 if b else 0 for b in fr.saturation_flags[:d]]
+                    if (fr.saturation_flags is not None and len(fr.saturation_flags) == d)
+                    else [0] * d
+                    for fr in self.frames
+                ],
+                dtype=np.uint8,
+            )
+            if self.frames else np.zeros((0, d), dtype=np.uint8)
+        )
+        comm_lat_ms = np.array(
+            [float(fr.comm_latency_ms) if fr.comm_latency_ms is not None else float('nan') for fr in self.frames],
             dtype=np.float32,
-        ) if self.frames else np.zeros((0, 6), dtype=np.float32)
-
-        obs_wrench = np.array(
-            [fr.reaction_wrench_n_nm if fr.reaction_wrench_n_nm else [0.0] * 6 for fr in self.frames],
-            dtype=np.float32,
-        ) if self.frames else np.zeros((0, 6), dtype=np.float32)
-        obs_def = np.array([[fr.max_silicone_deformation_mm] for fr in self.frames], dtype=np.float32) if self.frames else np.zeros((0, 1), dtype=np.float32)
-        obs_vel = np.array(
-            [fr.slave_measured_joint_velocities_rad_s if fr.slave_measured_joint_velocities_rad_s else [0.0] * 6 for fr in self.frames],
-            dtype=np.float32,
-        ) if self.frames else np.zeros((0, 6), dtype=np.float32)
-        act_target = np.array(
-            [fr.slave_target_action_rad if fr.slave_target_action_rad else (fr.master_joint_positions_rad if fr.master_joint_positions_rad else fr.slave_measured_joint_positions_rad) for fr in self.frames],
-            dtype=np.float32,
-        ) if self.frames else np.zeros((0, 6), dtype=np.float32)
-        track_err = np.array(
-            [fr.tracking_error_rad if fr.tracking_error_rad else [0.0] * 6 for fr in self.frames],
-            dtype=np.float32,
-        ) if self.frames else np.zeros((0, 6), dtype=np.float32)
+        )
         gz_ts_ns = np.array(
             [fr.gazebo_sim_time_ns if fr.gazebo_sim_time_ns is not None else -1 for fr in self.frames],
             dtype=np.int64,
         )
         valid_arr = np.array([1 if fr.data_valid else 0 for fr in self.frames], dtype=np.uint8)
 
-        # Standard LeRobot / ACT aligned arrays:
-        # observation_state (T, 27) = [q_slave(6), ee_pose(7), needle_pose(7), reaction_wrench(6), max_def_mm(1)]
-        obs_state = np.concatenate([obs_q, obs_ee, obs_ndl, obs_wrench, obs_def], axis=1) if len(self.frames) > 0 else np.zeros((0, 27), dtype=np.float32)
-        action = np.concatenate([act_target[:, :6], act_grip], axis=1) if len(self.frames) > 0 else np.zeros((0, 7), dtype=np.float32)
+        # LeRobot / ACT aligned arrays (4-DOF: obs_dim = 4 + 7 + 7 + 6 + 1 = 25; action_dim = 4 + 1 = 5)
+        obs_dim = d + 7 + 7 + 6 + 1
+        obs_state = (
+            np.concatenate([obs_q, obs_ee, obs_ndl, obs_wrench, obs_def], axis=1)
+            if len(self.frames) > 0 else np.zeros((0, obs_dim), dtype=np.float32)
+        )
+        action = (
+            np.concatenate([act_target[:, :d], act_grip], axis=1)
+            if len(self.frames) > 0 else np.zeros((0, d + 1), dtype=np.float32)
+        )
 
         npz_path = os.path.join(self.ep_dir, 'episode_arrays.npz')
         np.savez_compressed(
             npz_path,
             timestamp_ns=ts_ns,
             gazebo_sim_time_ns=gz_ts_ns,
+            joint_names=np.array(self.joint_names),
             observation_state=obs_state,
             action=action,
             master_observation_q=act_master,
             slave_target_action_q=act_target,
             slave_measured_q=obs_q,
             slave_measured_vel=obs_vel,
+            servo_shaft_commands_deg=servo_cmd_deg,
+            servo_shaft_feedback_deg=servo_fb_deg,
             tracking_error_rad=track_err,
+            saturation_flags=sat_flags,
+            comm_latency_ms=comm_lat_ms,
             ee_pose_world=obs_ee,
             needle_pose_world=obs_ndl,
             reaction_wrench_n_nm=obs_wrench,
@@ -127,7 +237,6 @@ class EpisodeWriter:
             data_valid=valid_arr,
         )
 
-        # Compute synchronization jitter metrics
         if len(ts_ns) >= 2:
             dts_ms = np.diff(ts_ns) / 1e6
             expected_ms = 1000.0 / self.sample_rate_hz
@@ -137,10 +246,15 @@ class EpisodeWriter:
             mean_dt_ms, max_jitter_ms = 0.0, 0.0
 
         meta = {
-            'schema_version': 'surgisuture_lerobot_v2_fem',
+            'schema_version': SCHEMA_VERSION_4DOF,
+            'robot_architecture_version': self.robot_architecture_version,
+            'calibration_version': self.calibration_version,
+            'arm_dof': d,
+            'joint_names': list(self.joint_names),
             'mission_id': self.mission_id,
             'episode_id': self.episode_id,
             'status': status,
+            'episode_success': status.upper() == 'SUCCESS',
             'num_frames': len(self.frames),
             'target_rate_hz': self.sample_rate_hz,
             'mean_dt_ms': round(mean_dt_ms, 3),

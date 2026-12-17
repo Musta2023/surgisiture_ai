@@ -51,6 +51,7 @@ from surgisuture_teleop.serial_protocol import (
 from surgisuture_teleop.slave_serial_bridge import servo_deg_to_robot_rad
 
 ACTIVE_JOINTS: List[str] = ['joint_1', 'joint_2', 'joint_3']
+CANONICAL_4DOF_JOINTS: List[str] = ['joint_1', 'joint_2', 'joint_3', 'joint_6']
 VALID_COMMAND_SOURCES = ('NONE', 'SINGLE_JOINT_TEST', 'PHYSICAL_TELEOP')
 
 
@@ -171,12 +172,14 @@ def compute_joint_space_mapping(
       servo_target_raw[i]   = servo_home[i] + transmission_direction[i] * gear_ratio[i]
                               * (slave_joint_target[i] - slave_joint_home[i])
     """
-    if not (len(master_rel_pot_deg) == len(servo_home_deg) == 3):
-        raise ValueError('Expected 3-element joint vectors')
+    n = len(master_rel_pot_deg)
+    if n not in (3, 4) or len(servo_home_deg) != n:
+        raise ValueError(f'Expected 3- or 4-element joint vectors, got {n} and {len(servo_home_deg)}')
 
-    z_ref = servo_zero_ref_deg if servo_zero_ref_deg is not None else [90.0, 90.0, 90.0]
-    j_off = joint_zero_offset_deg if joint_zero_offset_deg is not None else [0.0, 0.0, 0.0]
-    m_rat = master_gear_ratios if master_gear_ratios is not None else [1.0, 1.0, 1.0]
+    joint_names = ACTIVE_JOINTS if n == 3 else CANONICAL_4DOF_JOINTS
+    z_ref = servo_zero_ref_deg if servo_zero_ref_deg is not None else [90.0] * n
+    j_off = joint_zero_offset_deg if joint_zero_offset_deg is not None else [0.0] * n
+    m_rat = master_gear_ratios if master_gear_ratios is not None else [1.0] * n
 
     master_deltas: List[float] = []
     slave_j_homes: List[float] = []
@@ -188,13 +191,18 @@ def compute_joint_space_mapping(
     sat_reasons: List[str] = []
     workspaces: List[JointWorkspace] = []
 
-    for i in range(3):
-        r_slave = abs(float(gear_ratios[i])) if abs(float(gear_ratios[i])) > 1e-6 else 1.0
+    for i in range(n):
+        if gear_ratios[i] is None or not math.isfinite(float(gear_ratios[i])) or float(gear_ratios[i]) <= 1e-6:
+            raise ValueError(
+                f'Unconfirmed or invalid transmission ratio for {joint_names[i]} ({gear_ratios[i]!r}): '
+                f'physical mapping blocked until gear ratio is confirmed!'
+            )
+        r_slave = abs(float(gear_ratios[i]))
         r_master = abs(float(m_rat[i])) if abs(float(m_rat[i])) > 1e-6 else 1.0
         tdir = 1.0 if float(transmission_directions[i]) >= 0.0 else -1.0
 
         ws = compute_joint_workspace(
-            joint_name=ACTIVE_JOINTS[i],
+            joint_name=joint_names[i],
             servo_home_deg=servo_home_deg[i],
             servo_mech_min_deg=servo_mech_min_deg[i],
             servo_mech_max_deg=servo_mech_max_deg[i],
@@ -231,7 +239,8 @@ def compute_joint_space_mapping(
             servo_clamped.append(held_s)
             slave_j_clamped.append(held_j)
             clamped_flags.append(True)
-            sat_reasons.append(f'MASTER_ADC_SATURATED_J{i + 1}')
+            j_label = joint_names[i].replace('joint_', 'J')
+            sat_reasons.append(f'MASTER_ADC_SATURATED_{j_label}')
             continue
 
         # Enforce BOTH permanent mechanical stops and temporary commissioning envelope,

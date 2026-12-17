@@ -36,6 +36,7 @@ setup(
             'plot_commissioning_telemetry = surgisuture_teleop.plot_telemetry:main',
             'feedback_noise_analysis = surgisuture_teleop.feedback_noise_analysis:main',
             'teleop_mapping_analysis = surgisuture_teleop.teleop_mapping_analysis:main',
+            'rviz_slave_slider_gui = surgisuture_teleop.rviz_slave_slider_gui:main',
         ],
     },
 )

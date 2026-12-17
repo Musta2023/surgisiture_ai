@@ -30,7 +30,7 @@ def generate_launch_description() -> LaunchDescription:
     sim_share = get_package_share_directory('surgisuture_simulation')
 
     xacro_path = os.path.join(desc_share, 'urdf', 'surgisuture_arm.urdf.xacro')
-    sim_urdf_path = os.path.join(desc_share, 'urdf', 'surgisuture_arm_sim.urdf')
+    sim_urdf_path = os.path.join(desc_share, 'urdf', 'surgisuture_arm_4dof_sim.urdf')
     controllers_yaml = os.path.join(sim_share, 'config', 'surgisuture_controllers.yaml')
     bridge_yaml = os.path.join(sim_share, 'config', 'ros_gz_bridge.yaml')
     world_path = os.path.join(sim_share, 'worlds', 'surgisuture_training.world.sdf')
@@ -71,6 +71,16 @@ def generate_launch_description() -> LaunchDescription:
         default_value='joint_trajectory_controller',
         description='Active arm ros2_control controller (joint_trajectory_controller or forward_position_controller)',
     )
+    adapter_len_arg = DeclareLaunchArgument(
+        'j6_adapter_length_m',
+        default_value='0.0',
+        description='Provisional fixed mechanical adapter length between link_3 and joint_6 (m)',
+    )
+    adapter_mass_arg = DeclareLaunchArgument(
+        'j6_adapter_mass_kg',
+        default_value='0.0',
+        description='Provisional fixed mechanical adapter mass (kg)',
+    )
 
     if shutil.which('xacro'):
         robot_description = ParameterValue(
@@ -79,6 +89,8 @@ def generate_launch_description() -> LaunchDescription:
                 ' use_gazebo:=', LaunchConfiguration('use_gazebo'),
                 ' use_ros2_control:=true',
                 ' controllers_file:=', controllers_yaml,
+                ' j6_adapter_length_m:=', LaunchConfiguration('j6_adapter_length_m'),
+                ' j6_adapter_mass_kg:=', LaunchConfiguration('j6_adapter_mass_kg'),
             ]),
             value_type=str,
         )
@@ -127,6 +139,8 @@ def generate_launch_description() -> LaunchDescription:
         record_episodes_arg,
         use_fem_cosim_arg,
         arm_controller_arg,
+        adapter_len_arg,
+        adapter_mass_arg,
         Node(
             package='robot_state_publisher',
             executable='robot_state_publisher',

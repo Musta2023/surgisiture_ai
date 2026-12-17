@@ -40,23 +40,32 @@ class EpisodeRecorderNode(Node):
 
         self._output_dir = str(self.get_parameter('output_dir').value) or cfg['output_dir']
         self._mission_id = str(self.get_parameter('mission_id').value) or cfg['mission_id']
+        self._arch_version = str(cfg.get('robot_architecture_version', 'surgisuture_4dof_v1'))
+        self._cal_version = str(cfg.get('calibration_version', 'joint_calibration_4dof_v1'))
         self._rate_hz = float(cfg.get('sample_rate_hz', 20.0))
         self._arm_joints: List[str] = list(cfg['arm_joint_names'])
+        self._arm_dof: int = len(self._arm_joints)
         self._gripper_has_sensor = bool(cfg.get('gripper_has_position_sensor', False))
 
-        # Latest cached synchronized state
+        # Latest cached synchronized state (dynamic length = self._arm_dof, zero hardcoded 6!)
         self._fsm_state_id = 0
         self._fsm_state_name = 'INITIALIZATION'
+        self._safety_state_name = 'UNKNOWN'
         self._operator_intervention = False
         self._master_q: Optional[List[float]] = None
-        self._slave_q: List[float] = [0.0] * 6
-        self._slave_vel: List[float] = [0.0] * 6
+        self._slave_q: List[float] = [0.0] * self._arm_dof
+        self._slave_vel: List[float] = [0.0] * self._arm_dof
         self._slave_target_q: Optional[List[float]] = None
+        self._servo_cmd_deg: Optional[List[float]] = None
+        self._servo_fb_deg: Optional[List[float]] = None
+        self._saturation_flags: Optional[List[bool]] = None
+        self._comm_latency_ms: Optional[float] = None
         self._tracking_err: Optional[List[float]] = None
         self._gz_sim_time_ns: Optional[int] = None
         self._data_valid: bool = True
         self._pwm_us: Optional[List[int]] = None
         self._gripper_cmd: float = 0.0
+        self._gripper_source: str = 'commanded_open_loop'
         self._needle_pose: List[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
         self._entry_xyz: List[float] = [0.350, -0.040, 0.080]
         self._exit_xyz: List[float] = [0.350, -0.020, 0.080]
@@ -79,6 +88,9 @@ class EpisodeRecorderNode(Node):
         self.create_subscription(JointState, '/joint_states', self._on_joint_states, 20)
         self.create_subscription(JointState, '/master/joint_states', self._on_master_joint_states, 10)
         self.create_subscription(String, '/master_teleop/sync_telemetry', self._on_sync_telemetry, 10)
+        self.create_subscription(String, '/physical_slave/telemetry', self._on_physical_slave_telemetry, 10)
+        self.create_subscription(String, '/hardware/safety_state_detail', self._on_safety_detail, 10)
+        self.create_subscription(String, '/commissioning/mapping_diagnostics', self._on_mapping_diag, 10)
         self.create_subscription(JointFeedbackState, '/teleop/joint_feedback', self._on_teleop_fb, 10)
         self.create_subscription(Int32MultiArray, '/hardware/pca9685/pwm_commands', self._on_pwm, 10)
         self.create_subscription(JointTrajectory, '/gripper_controller/joint_trajectory', self._on_gripper_cmd, 10)
@@ -110,7 +122,15 @@ class EpisodeRecorderNode(Node):
             self.get_logger().info(f"Closed episode {meta['episode_id']} ({meta['num_frames']} frames)")
         self._ep_seq += 1
         ep_id = f'ep_{self._ep_seq:03d}_{tag}'
-        self._writer = EpisodeWriter(self._output_dir, self._mission_id, ep_id, self._rate_hz)
+        self._writer = EpisodeWriter(
+            self._output_dir,
+            self._mission_id,
+            ep_id,
+            self._rate_hz,
+            joint_names=self._arm_joints,
+            robot_architecture_version=self._arch_version,
+            calibration_version=self._cal_version,
+        )
         return ep_id
 
     def _on_fsm_state(self, msg: String) -> None:
@@ -147,8 +167,44 @@ class EpisodeRecorderNode(Node):
         self._slave_vel = [float(vel_map.get(j, self._slave_vel[i])) for i, j in enumerate(self._arm_joints)]
 
     def _on_master_joint_states(self, msg: JointState) -> None:
-        if len(msg.position) >= 6:
-            self._master_q = [float(x) for x in msg.position[:6]]
+        if msg.name:
+            nmap = dict(zip(msg.name, msg.position))
+            if all(j in nmap for j in self._arm_joints):
+                self._master_q = [float(nmap[j]) for j in self._arm_joints]
+                return
+        if len(msg.position) >= self._arm_dof:
+            self._master_q = [float(x) for x in msg.position[: self._arm_dof]]
+
+    def _on_physical_slave_telemetry(self, msg: String) -> None:
+        try:
+            d = json.loads(msg.data)
+            self._safety_state_name = str(d.get('state_name', self._safety_state_name))
+            fb = d.get('servo_meas_deg')
+            if isinstance(fb, list):
+                self._servo_fb_deg = [float(v) if v is not None else float('nan') for v in fb]
+            req = d.get('servo_requested_deg')
+            if isinstance(req, list):
+                self._servo_cmd_deg = [float(v) if v is not None else float('nan') for v in req]
+            self._data_valid = bool(d.get('has_valid_feedback', self._data_valid))
+        except Exception:
+            pass
+
+    def _on_safety_detail(self, msg: String) -> None:
+        try:
+            d = json.loads(msg.data)
+            if d.get('state_name'):
+                self._safety_state_name = str(d['state_name'])
+        except Exception:
+            pass
+
+    def _on_mapping_diag(self, msg: String) -> None:
+        try:
+            d = json.loads(msg.data)
+            cl = d.get('clamped')
+            if isinstance(cl, list):
+                self._saturation_flags = [bool(x) for x in cl]
+        except Exception:
+            pass
 
     def _on_sync_telemetry(self, msg: String) -> None:
         try:
@@ -160,6 +216,8 @@ class EpisodeRecorderNode(Node):
             clocks = d.get('clocks') or {}
             if clocks.get('gazebo_sim_time_ns') is not None:
                 self._gz_sim_time_ns = int(clocks['gazebo_sim_time_ns'])
+            if d.get('sw_comm_latency_ms') is not None:
+                self._comm_latency_ms = float(d['sw_comm_latency_ms'])
             self._data_valid = bool(d.get('data_valid', True))
         except Exception:
             pass
@@ -253,6 +311,15 @@ class EpisodeRecorderNode(Node):
             tracking_error_rad=list(self._tracking_err) if self._tracking_err else None,
             gazebo_sim_time_ns=self._gz_sim_time_ns,
             data_valid=self._data_valid,
+            joint_names=list(self._arm_joints),
+            servo_shaft_commands_deg=list(self._servo_cmd_deg) if self._servo_cmd_deg else None,
+            servo_shaft_feedback_deg=list(self._servo_fb_deg) if self._servo_fb_deg else None,
+            gripper_source=self._gripper_source,
+            safety_state_name=self._safety_state_name,
+            saturation_flags=list(self._saturation_flags) if self._saturation_flags else None,
+            comm_latency_ms=self._comm_latency_ms,
+            calibration_version=self._cal_version,
+            robot_architecture_version=self._arch_version,
         )
         self._writer.append(fr)
         self._status_pub.publish(String(data=json.dumps({

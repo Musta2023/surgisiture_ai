@@ -13,7 +13,7 @@ import os
 from typing import Any, Dict, List, Mapping, Optional
 from urllib.parse import urlparse
 
-VALID_ROBOT_MODES = ('physical_3dof', 'simulation')
+VALID_ROBOT_MODES = ('physical_3dof', 'physical_4dof', 'simulation')
 VALID_EXECUTION_MODES = ('disabled', 'simulation')
 VALID_STOP_STRATEGIES = ('hold_pose', 'estop_inhibit')
 VALID_REST_JOINTS_MODES = ('disabled', 'fallback', 'state_change_only')
@@ -97,6 +97,7 @@ class BridgeConfig:
     ws_robot_joints_unit: str = 'rad'  # 'rad' (documented /ws/robot default) | 'deg'
     ws_app_heartbeat_s: float = 15.0
     ws_camera_max_bytes: int = 262144
+    enable_twin_pose_v2: bool = False  # Strictly disabled until remote Dashboard confirms v2 contract!
     dashboard_api_token: str = ''
 
     # Jetson FastAPI command server
@@ -219,9 +220,9 @@ class BridgeConfig:
                 f'Invalid execution_mode={self.execution_mode!r}; allowed: {VALID_EXECUTION_MODES}. '
                 'Physical suture execution is strictly prohibited on the 3-DOF robot.'
             )
-        if self.robot_mode == 'physical_3dof' and self.execution_mode != 'disabled':
+        if self.robot_mode in ('physical_3dof', 'physical_4dof') and self.execution_mode != 'disabled':
             raise ValueError(
-                'Safety violation: execution_mode MUST remain "disabled" when robot_mode == "physical_3dof".'
+                f'Safety violation: execution_mode MUST remain "disabled" when robot_mode == "{self.robot_mode}".'
             )
         if self.stop_strategy not in VALID_STOP_STRATEGIES:
             raise ValueError(f'Invalid stop_strategy={self.stop_strategy!r}; allowed: {VALID_STOP_STRATEGIES}')
@@ -286,6 +287,9 @@ class BridgeConfig:
             ),
             ws_camera_max_bytes=_parse_int(
                 e.get('WS_CAMERA_MAX_BYTES', p.get('ws_camera_max_bytes')), cls.ws_camera_max_bytes
+            ),
+            enable_twin_pose_v2=_parse_bool(
+                e.get('ENABLE_TWIN_POSE_V2', p.get('enable_twin_pose_v2')), cls.enable_twin_pose_v2
             ),
             dashboard_api_token=e.get('DASHBOARD_API_TOKEN', str(p.get('dashboard_api_token', ''))).strip(),
             jetson_api_host=e.get('JETSON_API_HOST', str(p.get('jetson_api_host', cls.jetson_api_host))).strip(),

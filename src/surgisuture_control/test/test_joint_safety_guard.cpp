@@ -68,3 +68,36 @@ TEST(JointSafetyGuardTest, RejectsNaNAndLatchesEStop)
   EXPECT_FALSE(guard.is_estop_active());
   EXPECT_TRUE(guard.arm(true));
 }
+
+TEST(JointSafetyGuardTest, EnforcesFourDofCanonicalOrderingAndRejectsSixDofVectors)
+{
+  // Canonical SURGISUTURE AI 4-DOF arm ordering: [joint_1, joint_2, joint_3, joint_6]
+  // (joint_4 and joint_5 permanently removed; gripper controlled independently).
+  const std::vector<JointLimitConfig> four_dof_limits = {
+    {"joint_1", -2.96706, 2.96706, 1.0},
+    {"joint_2", -1.91986, 1.91986, 0.8},
+    {"joint_3", -2.35619, 2.35619, 0.8},
+    {"joint_6", -3.14159, 3.14159, 1.0},
+  };
+  JointSafetyGuard guard(four_dof_limits);
+  ASSERT_TRUE(guard.arm(true));
+
+  // Reject legacy 6-DOF command vector explicitly
+  auto legacy_six = guard.filter_command(
+    {0.1, 0.2, 0.3, 0.0, 0.0, 0.4},
+    {0.0, 0.0, 0.0, 0.0, 0.0, 0.0},
+    0.02);
+  EXPECT_FALSE(legacy_six.accepted);
+
+  // Accept canonical 4-DOF vector and clamp per-step velocity
+  auto res = guard.filter_command(
+    {1.0, -1.0, 0.5, -2.0},
+    {0.0, 0.0, 0.0, 0.0},
+    0.1);
+  ASSERT_TRUE(res.accepted);
+  ASSERT_EQ(res.safe_positions.size(), 4U);
+  EXPECT_NEAR(res.safe_positions[0], 0.10, 1e-9);
+  EXPECT_NEAR(res.safe_positions[1], -0.08, 1e-9);
+  EXPECT_NEAR(res.safe_positions[2], 0.08, 1e-9);
+  EXPECT_NEAR(res.safe_positions[3], -0.10, 1e-9);
+}

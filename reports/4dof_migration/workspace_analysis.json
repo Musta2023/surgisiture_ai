@@ -1,0 +1,519 @@
+{
+  "architecture": "surgisuture_4dof",
+  "active_arm_joints": [
+    "joint_1",
+    "joint_2",
+    "joint_3",
+    "joint_6"
+  ],
+  "jacobian_shape": [
+    6,
+    4
+  ],
+  "link_geometry_m": {
+    "J1_Z": 0.135,
+    "L2_UPPER": 0.15,
+    "J3_Y_OFF": -0.06,
+    "L3_TO_J6": 0.122575,
+    "J6_ADAPTER_LENGTH_M": 0.0,
+    "J6_TO_TCP": 0.12222,
+    "L_FOREARM_TCP": 0.24479499999999998
+  },
+  "reach_envelope_mm": {
+    "max_3d_from_shoulder_mm": 394.8,
+    "max_xy_from_base_z_mm": 399.33,
+    "legacy_6dof_max_3d_mm": 570.8,
+    "reach_reduction_mm": 176.0,
+    "min_x_at_z80_y_neg30_mm": 95.0,
+    "max_x_at_z80_y_neg30_mm": 390.0
+  },
+  "home_pose": {
+    "q_rad": [
+      0.0,
+      -0.25,
+      0.6,
+      0.0
+    ],
+    "tool0_xyz_m": [
+      0.19284,
+      -0.06,
+      0.1964
+    ],
+    "link6_z_m": 0.23831,
+    "pitch_deg": 20.05,
+    "sigma_min_pos": 0.09478,
+    "sigma_min_spatial": 0.10566
+  },
+  "legacy_workstation_eval": {
+    "zone_b_holder_grasp": {
+      "reachable": true,
+      "safe_clearance": true,
+      "safety_note": "OK",
+      "xyz_m": [
+        0.31,
+        0.1609,
+        0.0905
+      ],
+      "q_rad": [
+        0.6513,
+        1.0505,
+        -0.5427,
+        0.0
+      ],
+      "coupled_pitch_deg": 29.09,
+      "link6_z_mm": 149.97,
+      "sigma_min_pos": 0.07415,
+      "branch": "elbow_up"
+    },
+    "zone_c_pair0_entry": {
+      "reachable": true,
+      "safe_clearance": true,
+      "safety_note": "OK",
+      "xyz_m": [
+        0.335,
+        -0.04,
+        0.08
+      ],
+      "q_rad": [
+        0.06,
+        1.0138,
+        -0.4332,
+        0.0
+      ],
+      "coupled_pitch_deg": 33.27,
+      "link6_z_mm": 147.05,
+      "sigma_min_pos": 0.08042,
+      "branch": "elbow_up"
+    },
+    "zone_c_pair0_exit": {
+      "reachable": true,
+      "safe_clearance": true,
+      "safety_note": "OK",
+      "xyz_m": [
+        0.335,
+        -0.02,
+        0.08
+      ],
+      "q_rad": [
+        0.1201,
+        1.0028,
+        -0.4152,
+        0.0
+      ],
+      "coupled_pitch_deg": 33.66,
+      "link6_z_mm": 147.75,
+      "sigma_min_pos": 0.08139,
+      "branch": "elbow_up"
+    },
+    "zone_c_pair1_entry": {
+      "reachable": true,
+      "safe_clearance": true,
+      "safety_note": "OK",
+      "xyz_m": [
+        0.355,
+        -0.04,
+        0.08
+      ],
+      "q_rad": [
+        0.0565,
+        1.1488,
+        -0.6531,
+        0.0
+      ],
+      "coupled_pitch_deg": 28.4,
+      "link6_z_mm": 138.13,
+      "sigma_min_pos": 0.06736,
+      "branch": "elbow_up"
+    },
+    "zone_c_pair1_exit": {
+      "reachable": true,
+      "safe_clearance": true,
+      "safety_note": "OK",
+      "xyz_m": [
+        0.355,
+        -0.02,
+        0.08
+      ],
+      "q_rad": [
+        0.1133,
+        1.1363,
+        -0.6327,
+        0.0
+      ],
+      "coupled_pitch_deg": 28.86,
+      "link6_z_mm": 138.98,
+      "sigma_min_pos": 0.06865,
+      "branch": "elbow_up"
+    },
+    "zone_c_pair2_entry": {
+      "reachable": true,
+      "safe_clearance": true,
+      "safety_note": "OK",
+      "xyz_m": [
+        0.375,
+        -0.04,
+        0.08
+      ],
+      "q_rad": [
+        0.0535,
+        1.3227,
+        -0.9381,
+        0.0
+      ],
+      "coupled_pitch_deg": 22.03,
+      "link6_z_mm": 125.85,
+      "sigma_min_pos": 0.04804,
+      "branch": "elbow_up"
+    },
+    "zone_c_pair2_exit": {
+      "reachable": true,
+      "safe_clearance": true,
+      "safety_note": "OK",
+      "xyz_m": [
+        0.375,
+        -0.02,
+        0.08
+      ],
+      "q_rad": [
+        0.1072,
+        1.3062,
+        -0.911,
+        0.0
+      ],
+      "coupled_pitch_deg": 22.64,
+      "link6_z_mm": 127.05,
+      "sigma_min_pos": 0.04997,
+      "branch": "elbow_up"
+    },
+    "zone_d_reposition": {
+      "reachable": true,
+      "safe_clearance": true,
+      "safety_note": "OK",
+      "xyz_m": [
+        0.28,
+        -0.1991,
+        0.0905
+      ],
+      "q_rad": [
+        -0.4427,
+        1.0123,
+        -0.4815,
+        0.0
+      ],
+      "coupled_pitch_deg": 30.42,
+      "link6_z_mm": 152.42,
+      "sigma_min_pos": 0.07771,
+      "branch": "elbow_up"
+    }
+  },
+  "proposed_4dof_workstation_eval": {
+    "zone_b_holder_grasp": {
+      "reachable": true,
+      "safe_clearance": true,
+      "safety_note": "OK",
+      "xyz_m": [
+        0.215,
+        0.1109,
+        0.0905
+      ],
+      "q_rad": [
+        0.7267,
+        0.463,
+        0.3551,
+        0.0
+      ],
+      "coupled_pitch_deg": 46.87,
+      "link6_z_mm": 179.75,
+      "sigma_min_pos": 0.10282,
+      "branch": "elbow_up"
+    },
+    "zone_c_pair0_entry": {
+      "reachable": true,
+      "safe_clearance": true,
+      "safety_note": "OK",
+      "xyz_m": [
+        0.215,
+        -0.04,
+        0.08
+      ],
+      "q_rad": [
+        0.094,
+        0.4071,
+        0.4995,
+        0.0
+      ],
+      "coupled_pitch_deg": 51.94,
+      "link6_z_mm": 176.23,
+      "sigma_min_pos": 0.10039,
+      "branch": "elbow_up"
+    },
+    "zone_c_pair0_exit": {
+      "reachable": true,
+      "safe_clearance": true,
+      "safety_note": "OK",
+      "xyz_m": [
+        0.215,
+        -0.02,
+        0.08
+      ],
+      "q_rad": [
+        0.1888,
+        0.3936,
+        0.5182,
+        0.0
+      ],
+      "coupled_pitch_deg": 52.24,
+      "link6_z_mm": 176.63,
+      "sigma_min_pos": 0.09985,
+      "branch": "elbow_up"
+    },
+    "zone_c_pair1_entry": {
+      "reachable": true,
+      "safe_clearance": true,
+      "safety_note": "OK",
+      "xyz_m": [
+        0.235,
+        -0.04,
+        0.08
+      ],
+      "q_rad": [
+        0.0858,
+        0.5018,
+        0.3644,
+        0.0
+      ],
+      "coupled_pitch_deg": 49.63,
+      "link6_z_mm": 173.12,
+      "sigma_min_pos": 0.10283,
+      "branch": "elbow_up"
+    },
+    "zone_c_pair1_exit": {
+      "reachable": true,
+      "safe_clearance": true,
+      "safety_note": "OK",
+      "xyz_m": [
+        0.235,
+        -0.02,
+        0.08
+      ],
+      "q_rad": [
+        0.1723,
+        0.4897,
+        0.382,
+        0.0
+      ],
+      "coupled_pitch_deg": 49.94,
+      "link6_z_mm": 173.55,
+      "sigma_min_pos": 0.10264,
+      "branch": "elbow_up"
+    },
+    "zone_c_pair2_entry": {
+      "reachable": true,
+      "safe_clearance": true,
+      "safety_note": "OK",
+      "xyz_m": [
+        0.255,
+        -0.04,
+        0.08
+      ],
+      "q_rad": [
+        0.079,
+        0.5961,
+        0.2249,
+        0.0
+      ],
+      "coupled_pitch_deg": 47.03,
+      "link6_z_mm": 169.44,
+      "sigma_min_pos": 0.10295,
+      "branch": "elbow_up"
+    },
+    "zone_c_pair2_exit": {
+      "reachable": true,
+      "safe_clearance": true,
+      "safety_note": "OK",
+      "xyz_m": [
+        0.255,
+        -0.02,
+        0.08
+      ],
+      "q_rad": [
+        0.1585,
+        0.5849,
+        0.2417,
+        0.0
+      ],
+      "coupled_pitch_deg": 47.36,
+      "link6_z_mm": 169.9,
+      "sigma_min_pos": 0.10305,
+      "branch": "elbow_up"
+    },
+    "zone_d_reposition": {
+      "reachable": true,
+      "safe_clearance": true,
+      "safety_note": "OK",
+      "xyz_m": [
+        0.2,
+        -0.1591,
+        0.0905
+      ],
+      "q_rad": [
+        -0.4352,
+        0.5315,
+        0.2578,
+        0.0
+      ],
+      "coupled_pitch_deg": 45.22,
+      "link6_z_mm": 177.3,
+      "sigma_min_pos": 0.10306,
+      "branch": "elbow_up"
+    }
+  },
+  "suturing_mission_13_stage_feasibility": {
+    "legacy_workstation": {
+      "passed_stages": 8,
+      "total_stages": 13,
+      "stages": [
+        {
+          "stage": "HOME",
+          "feasible": true,
+          "note": "OK (sigma_min=0.0948)"
+        },
+        {
+          "stage": "APPROACH_NEEDLE_HOLDER",
+          "feasible": true,
+          "note": "OK pitch=21.07deg"
+        },
+        {
+          "stage": "GRASP_NEEDLE",
+          "feasible": true,
+          "note": "OK pitch=29.09deg l6z=150.0mm"
+        },
+        {
+          "stage": "APPROACH_ENTRY",
+          "feasible": true,
+          "note": "OK pitch=29.63deg"
+        },
+        {
+          "stage": "ALIGN_NEEDLE",
+          "feasible": false,
+          "note": "elbow_up: coupled 4-DOF pitch=+31.6deg differs by 18.4deg from desired +50.0deg (max 15.0deg)"
+        },
+        {
+          "stage": "EXECUTE_FIRST_PENETRATION",
+          "feasible": false,
+          "note": "max_tip_err=0.07mm, min_l6_z=139.3mm, min_tool0_z=61.9mm | FAIL: tool0 too low (z=61.9mm < 75.0mm); tool0 too low (z=71.0mm < 75.0mm)"
+        },
+        {
+          "stage": "DETECT_NEEDLE_EMERGENCE",
+          "feasible": false,
+          "note": "Blocked by penetration shortfall"
+        },
+        {
+          "stage": "RELEASE_NEEDLE",
+          "feasible": false,
+          "note": "Independent gripper actuator opens jaws"
+        },
+        {
+          "stage": "REPOSITION_GRIPPER",
+          "feasible": true,
+          "note": "retract_err=0.00mm (OK)"
+        },
+        {
+          "stage": "REGRASP_NEEDLE",
+          "feasible": true,
+          "note": "err=0.0mm align_dot=0.0 pitch=31.99deg"
+        },
+        {
+          "stage": "COMPLETE_PAIR",
+          "feasible": false,
+          "note": "Extraction step +72deg: pos_err=5.80mm > 5.0mm"
+        },
+        {
+          "stage": "APPROACH_NEXT_PAIR",
+          "feasible": true,
+          "note": "OK pitch=25.12deg"
+        },
+        {
+          "stage": "RETURN_HOME",
+          "feasible": true,
+          "note": "OK"
+        }
+      ]
+    },
+    "proposed_4dof_workstation": {
+      "passed_stages": 9,
+      "total_stages": 13,
+      "stages": [
+        {
+          "stage": "HOME",
+          "feasible": true,
+          "note": "OK (sigma_min=0.0948)"
+        },
+        {
+          "stage": "APPROACH_NEEDLE_HOLDER",
+          "feasible": true,
+          "note": "OK pitch=34.55deg"
+        },
+        {
+          "stage": "GRASP_NEEDLE",
+          "feasible": true,
+          "note": "OK pitch=46.87deg l6z=179.8mm"
+        },
+        {
+          "stage": "APPROACH_ENTRY",
+          "feasible": true,
+          "note": "OK pitch=45.58deg"
+        },
+        {
+          "stage": "ALIGN_NEEDLE",
+          "feasible": true,
+          "note": "OK pitch=48.94deg"
+        },
+        {
+          "stage": "EXECUTE_FIRST_PENETRATION",
+          "feasible": false,
+          "note": "max_tip_err=0.04mm, min_l6_z=170.2mm, min_tool0_z=66.9mm | FAIL: tool0 too low (z=66.9mm < 75.0mm)"
+        },
+        {
+          "stage": "DETECT_NEEDLE_EMERGENCE",
+          "feasible": false,
+          "note": "Blocked by penetration shortfall"
+        },
+        {
+          "stage": "RELEASE_NEEDLE",
+          "feasible": false,
+          "note": "Independent gripper actuator opens jaws"
+        },
+        {
+          "stage": "REPOSITION_GRIPPER",
+          "feasible": true,
+          "note": "retract_err=0.00mm (OK)"
+        },
+        {
+          "stage": "REGRASP_NEEDLE",
+          "feasible": true,
+          "note": "err=0.0mm align_dot=0.0 pitch=49.22deg"
+        },
+        {
+          "stage": "COMPLETE_PAIR",
+          "feasible": false,
+          "note": "Extraction step +45deg: pos_err=6.01mm > 5.0mm"
+        },
+        {
+          "stage": "APPROACH_NEXT_PAIR",
+          "feasible": true,
+          "note": "OK pitch=43.92deg"
+        },
+        {
+          "stage": "RETURN_HOME",
+          "feasible": true,
+          "note": "OK"
+        }
+      ]
+    }
+  },
+  "figures": {
+    "workspace_xz_xy": "/home/team/surgisuture_ws/reports/4dof_migration/fig_4dof_workspace_xz_xy.png",
+    "pitch_manipulability": "/home/team/surgisuture_ws/reports/4dof_migration/fig_4dof_pitch_manipulability.png"
+  }
+}

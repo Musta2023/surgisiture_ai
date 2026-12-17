@@ -993,7 +993,7 @@ class SuturingMissionController(Node):
                 q_d_seat, _ = solve_ik_seat_needle_pose(self._repo_needle_center, T_cur)
                 p_seat_tool = forward_kinematics(q_d_seat)['tool0'][:3, 3]
                 q_d_hover = self._ik_tool(
-                    p_seat_tool + np.array([0.0, 0.0, 0.052]), pitch=0.80, roll=float(q_d_seat[5]), seed=q_d_seat
+                    p_seat_tool + np.array([0.0, 0.0, 0.052]), pitch=0.80, roll=float(q_d_seat[-1]), seed=q_d_seat
                 )
             else:
                 q_d_hover = self._ik_tool(self._repo_hover_xyz, pitch=GRASP_PITCH_ZONE_BD, roll=GRASP_ROLL_ZONE_B)
@@ -1031,7 +1031,7 @@ class SuturingMissionController(Node):
                 q_b_seat, _ = solve_ik_seat_needle_pose(self._holder_needle_center, T_cur)
                 p_seat_tool = forward_kinematics(q_b_seat)['tool0'][:3, 3]
                 q_b_hover = self._ik_tool(
-                    p_seat_tool + np.array([0.0, 0.0, 0.055]), pitch=0.80, roll=float(q_b_seat[5]), seed=q_b_seat
+                    p_seat_tool + np.array([0.0, 0.0, 0.055]), pitch=0.80, roll=float(q_b_seat[-1]), seed=q_b_seat
                 )
             else:
                 q_b_hover = self._ik_tool(self._holder_hover_xyz, pitch=GRASP_PITCH_ZONE_BD, roll=GRASP_ROLL_ZONE_B)

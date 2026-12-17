@@ -1,12 +1,21 @@
 <?xml version="1.0"?>
 <!--
-  SURGISUTURE AI — 6-DOF + Parallel Gripper Robotic Arm (CAD: SURGISUTURE_Assemblage_V2.step)
-  Actuators: 7x MG996R servos (planetary reducers: J2 4:1, J3 7:1, J5 4:1; direct 1:1 on J1, J4, J6, Gripper).
-  Canonical zero pose (q = 0): L-shaped non-singular home (column +Z, upper arm +Z, forearm/wrist +X, jaws closed).
-  CAD reference pose (rad): J1=0, J2=-0.40056, J3=+0.85079, J4=0, J5=-0.13290, J6=0, gripper=0.00253 m.
+  SURGISUTURE AI — 4-DOF + Parallel Gripper Robotic Arm (Migrated from SURGISUTURE_Assemblage_V2.step)
+  Active Arm Chain: base_link -> J1 -> link_1 -> J2 -> link_2 -> J3 -> link_3 -> [adapter] -> J6 -> link_6 -> Gripper -> tool0
+  Removed Actuated DOFs: J4 (link_4) and J5 (link_5) permanently removed (-0.6129 kg total, incl. -0.110 kg for 2 removed servos).
+  Retained Identifiers: joint_1, joint_2, joint_3, joint_6 (J6 is NOT renamed to J4).
+  Actuators: 4x arm MG996R (4 * 0.055 = 0.220 kg) + 1x gripper MG996R (0.055 kg) = 0.275 kg total,
+             ALREADY included in CAD-derived link inertias (base_link, link_1, link_2, link_3, link_6) — ZERO double-counting!
+  PROVISIONAL GEOMETRY NOTICE (cad_geometry_validated = false):
+    In SURGISUTURE_Assemblage_V2.step, link_3 and link_5 share the exact same distal X-axis MG996R mounting flange
+    (x = 0.122575 m vs 0.122576 m, identical servo CoM [0.07508, 0.01019, 0] m, axis [1, 0, 0]).
+    Default j6_adapter_length_m=0.0 mounts link_6 coaxially onto link_3's distal flange as a provisional 4-DOF model.
+    If the final physical build inserts a spacer/bracket, pass j6_adapter_length_m > 0 and j6_adapter_mass_kg > 0.
+  Canonical zero pose (q = 0): L-shaped non-singular home (column +Z, upper arm +Z, forearm/gripper +X, jaws closed).
+  Provisional 4-DOF CAD posture (rad): J1=0, J2=-0.40056, J3=+0.85079, J6=0, gripper=0.00253 m.
 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <xacro:macro name="surgisuture_arm" params="prefix:='' parent:='world' use_mimic:=true *origin">
+  <xacro:macro name="surgisuture_arm" params="prefix:='' parent:='world' use_mimic:=true j6_adapter_length_m:=0.0 j6_adapter_mass_kg:=0.0 j6_adapter_radius_m:=0.018 *origin">
 
     <joint name="${prefix}base_fixed_joint" type="fixed">
       <parent link="${parent}"/>
@@ -133,61 +142,42 @@
       </collision>
     </link>
 
-    <link name="${prefix}link_4">
-      <inertial>
-        <origin xyz="0.046528 -0.000828 -0.000032" rpy="0 0 0"/>
-        <mass value="0.305474"/>
-        <inertia ixx="0.00036066" ixy="0.00001700" ixz="0.00000007" iyy="0.00037974" iyz="-0.00000013" izz="0.00048251"/>
-      </inertial>
-      <visual name="link_4_visual">
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://surgisuture_description/meshes/visual/link_4.stl"/>
-        </geometry>
-        <material name="surgisuture_slate"/>
-      </visual>
-      <visual name="link_4_visual_1">
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://surgisuture_description/meshes/visual/link_4_ring.stl"/>
-        </geometry>
-        <material name="surgisuture_blue"/>
-      </visual>
-      <collision name="link_4_collision">
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://surgisuture_description/meshes/collision/link_4.stl"/>
-        </geometry>
-      </collision>
-    </link>
-
-    <link name="${prefix}link_5">
-      <inertial>
-        <origin xyz="0.058158 0.008858 0.000026" rpy="0 0 0"/>
-        <mass value="0.307424"/>
-        <inertia ixx="0.00029358" ixy="0.00011278" ixz="-0.00000018" iyy="0.00075325" iyz="0.00000008" izz="0.00080918"/>
-      </inertial>
-      <visual name="link_5_visual">
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://surgisuture_description/meshes/visual/link_5.stl"/>
-        </geometry>
-        <material name="surgisuture_slate"/>
-      </visual>
-      <visual name="link_5_visual_1">
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://surgisuture_description/meshes/visual/link_5_ring.stl"/>
-        </geometry>
-        <material name="surgisuture_blue"/>
-      </visual>
-      <collision name="link_5_collision">
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://surgisuture_description/meshes/collision/link_5.stl"/>
-        </geometry>
-      </collision>
-    </link>
+    <!--
+      REMOVED IN 4-DOF MIGRATION: link_4 (0.305474 kg, J5 servo) and link_5 (0.307424 kg, J6 servo).
+      link_3's embedded distal X-axis MG996R servo (55 g) now directly actuates joint_6 (J6).
+    -->
+    <xacro:if value="${float(j6_adapter_length_m) > 0.0}">
+      <xacro:property name="_adap_L" value="${float(j6_adapter_length_m)}"/>
+      <xacro:property name="_adap_R" value="${float(j6_adapter_radius_m)}"/>
+      <xacro:property name="_adap_m" value="${float(j6_adapter_mass_kg) if float(j6_adapter_mass_kg) > 0.001 else 0.025}"/>
+      <xacro:property name="_adap_ixx" value="${0.5 * _adap_m * _adap_R * _adap_R}"/>
+      <xacro:property name="_adap_iyz" value="${(1.0 / 12.0) * _adap_m * (3.0 * _adap_R * _adap_R + _adap_L * _adap_L)}"/>
+      <link name="${prefix}j6_adapter_link">
+        <inertial>
+          <origin xyz="${_adap_L * 0.5} 0 0" rpy="0 0 0"/>
+          <mass value="${_adap_m}"/>
+          <inertia ixx="${_adap_ixx}" ixy="0" ixz="0" iyy="${_adap_iyz}" iyz="0" izz="${_adap_iyz}"/>
+        </inertial>
+        <visual name="j6_adapter_visual">
+          <origin xyz="${_adap_L * 0.5} 0 0" rpy="0 ${pi / 2.0} 0"/>
+          <geometry>
+            <cylinder radius="${_adap_R}" length="${_adap_L}"/>
+          </geometry>
+          <material name="surgisuture_dark"/>
+        </visual>
+        <collision name="j6_adapter_collision">
+          <origin xyz="${_adap_L * 0.5} 0 0" rpy="0 ${pi / 2.0} 0"/>
+          <geometry>
+            <cylinder radius="${_adap_R}" length="${_adap_L}"/>
+          </geometry>
+        </collision>
+      </link>
+      <joint name="${prefix}j6_adapter_fixed_joint" type="fixed">
+        <parent link="${prefix}link_3"/>
+        <child link="${prefix}j6_adapter_link"/>
+        <origin xyz="0.122575 0.000000 0.000000" rpy="0 0 0"/>
+      </joint>
+    </xacro:if>
 
     <link name="${prefix}link_6">
       <inertial>
@@ -279,32 +269,31 @@
       <dynamics damping="0.300" friction="0.080"/>
     </joint>
 
-    <joint name="${prefix}joint_4" type="revolute">
-      <parent link="${prefix}link_3"/>
-      <child link="${prefix}link_4"/>
-      <origin xyz="0.122575 0.000000 0.000000" rpy="0 0 0"/>
-      <axis xyz="1 0 0"/>
-      <limit lower="-1.570796" upper="1.570796" effort="1.00" velocity="2.500"/>
-      <dynamics damping="0.100" friction="0.040"/>
-    </joint>
-
-    <joint name="${prefix}joint_5" type="revolute">
-      <parent link="${prefix}link_4"/>
-      <child link="${prefix}link_5"/>
-      <origin xyz="0.053424 0.030000 0.000000" rpy="0 0 0"/>
-      <axis xyz="0 1 0"/>
-      <limit lower="-1.570796" upper="1.570796" effort="3.40" velocity="1.200"/>
-      <dynamics damping="0.200" friction="0.050"/>
-    </joint>
-
-    <joint name="${prefix}joint_6" type="revolute">
-      <parent link="${prefix}link_5"/>
-      <child link="${prefix}link_6"/>
-      <origin xyz="0.122576 0.000000 0.000000" rpy="0 0 0"/>
-      <axis xyz="1 0 0"/>
-      <limit lower="-1.570796" upper="1.570796" effort="1.00" velocity="2.500"/>
-      <dynamics damping="0.080" friction="0.030"/>
-    </joint>
+    <!--
+      joint_4 and joint_5 permanently removed in 4-DOF migration.
+      joint_6 retains original identifier J6 and connects directly to link_3's distal X-axis flange
+      (or to j6_adapter_link when j6_adapter_length_m > 0).
+    -->
+    <xacro:if value="${float(j6_adapter_length_m) > 0.0}">
+      <joint name="${prefix}joint_6" type="revolute">
+        <parent link="${prefix}j6_adapter_link"/>
+        <child link="${prefix}link_6"/>
+        <origin xyz="${float(j6_adapter_length_m)} 0.000000 0.000000" rpy="0 0 0"/>
+        <axis xyz="1 0 0"/>
+        <limit lower="-1.570796" upper="1.570796" effort="1.00" velocity="2.500"/>
+        <dynamics damping="0.080" friction="0.030"/>
+      </joint>
+    </xacro:if>
+    <xacro:unless value="${float(j6_adapter_length_m) > 0.0}">
+      <joint name="${prefix}joint_6" type="revolute">
+        <parent link="${prefix}link_3"/>
+        <child link="${prefix}link_6"/>
+        <origin xyz="0.122575 0.000000 0.000000" rpy="0 0 0"/>
+        <axis xyz="1 0 0"/>
+        <limit lower="-1.570796" upper="1.570796" effort="1.00" velocity="2.500"/>
+        <dynamics damping="0.080" friction="0.030"/>
+      </joint>
+    </xacro:unless>
 
     <joint name="${prefix}gripper_left_finger_joint" type="prismatic">
       <parent link="${prefix}link_6"/>

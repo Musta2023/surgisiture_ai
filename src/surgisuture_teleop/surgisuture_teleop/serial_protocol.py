@@ -57,6 +57,7 @@ class FaultBits(IntEnum):
     POSE_UNSTABLE = 0x0200
     LIMIT_VIOLATION = 0x0400
     SERIAL_CRC = 0x0800
+    ADC_J6 = 0x1000
 
 
 def decode_fault_bits(mask: int) -> List[str]:
@@ -181,19 +182,21 @@ class PoseReportFrame:
 
 
 def parse_master_state(payload: str, rx_mono_ns: int = 0, rx_wall_ns: int = 0) -> Optional[MasterStateFrame]:
+    """Parse both 3-DOF (15-field: J1,J2,J3) and 4-DOF (18-field: J1,J2,J3,J6) $MASTER_STATE frames."""
     parts = payload.split(',')
-    if len(parts) != 15 or parts[0] != 'MASTER_STATE':
+    if parts[0] != 'MASTER_STATE' or len(parts) not in (15, 18):
         return None
+    n = 3 if len(parts) == 15 else 4
     try:
         return MasterStateFrame(
             seq=int(parts[1]),
             esp_us=int(parts[2]),
-            rel_deg=[float(parts[3]), float(parts[4]), float(parts[5])],
-            mv=[int(parts[6]), int(parts[7]), int(parts[8])],
-            raw_adc=[int(parts[9]), int(parts[10]), int(parts[11])],
-            cal_valid=(int(parts[12]) != 0),
-            sat_mask=int(parts[13], 16),
-            flags=int(parts[14], 16),
+            rel_deg=[float(parts[3 + i]) for i in range(n)],
+            mv=[int(parts[3 + n + i]) for i in range(n)],
+            raw_adc=[int(parts[3 + 2 * n + i]) for i in range(n)],
+            cal_valid=(int(parts[3 + 3 * n]) != 0),
+            sat_mask=int(parts[3 + 3 * n + 1], 16),
+            flags=int(parts[3 + 3 * n + 2], 16),
             rx_mono_ns=rx_mono_ns,
             rx_wall_ns=rx_wall_ns,
         )
@@ -202,24 +205,32 @@ def parse_master_state(payload: str, rx_mono_ns: int = 0, rx_wall_ns: int = 0) -
 
 
 def parse_slave_feedback(payload: str, rx_mono_ns: int = 0, rx_wall_ns: int = 0) -> Optional[SlaveFeedbackFrame]:
+    """Parse both 3-DOF (22-field: J1,J2,J3) and 4-DOF (27-field: J1,J2,J3,J6) $SLAVE_FEEDBACK frames."""
     parts = payload.split(',')
-    if len(parts) != 22 or parts[0] != 'SLAVE_FEEDBACK':
+    if parts[0] != 'SLAVE_FEEDBACK' or len(parts) not in (22, 27):
         return None
+    n = 3 if len(parts) == 22 else 4
     try:
         state_val = int(parts[3])
         state_enum = SafetyStateId(state_val) if state_val in SafetyStateId._value2member_map_ else SafetyStateId.FAULT
+        o_mv = 6
+        o_meas = o_mv + n
+        o_set = o_meas + n
+        o_pwm = o_set + n
+        o_vel = o_pwm + n
+        o_cal = o_vel + n
         return SlaveFeedbackFrame(
             seq=int(parts[1]),
             esp_us=int(parts[2]),
             state_id=state_enum,
             armed_mask=int(parts[4]),
             fault_mask=int(parts[5], 16),
-            mv=[int(parts[6]), int(parts[7]), int(parts[8])],
-            meas_deg=[_parse_float_or_nan(parts[9]), _parse_float_or_nan(parts[10]), _parse_float_or_nan(parts[11])],
-            setpoint_deg=[_parse_float_or_nan(parts[12]), _parse_float_or_nan(parts[13]), _parse_float_or_nan(parts[14])],
-            pwm_us=[int(parts[15]), int(parts[16]), int(parts[17])],
-            vel_deg_s=[float(parts[18]), float(parts[19]), float(parts[20])],
-            cal_mask=int(parts[21]),
+            mv=[int(parts[o_mv + i]) for i in range(n)],
+            meas_deg=[_parse_float_or_nan(parts[o_meas + i]) for i in range(n)],
+            setpoint_deg=[_parse_float_or_nan(parts[o_set + i]) for i in range(n)],
+            pwm_us=[int(parts[o_pwm + i]) for i in range(n)],
+            vel_deg_s=[float(parts[o_vel + i]) for i in range(n)],
+            cal_mask=int(parts[o_cal]),
             rx_mono_ns=rx_mono_ns,
             rx_wall_ns=rx_wall_ns,
         )
@@ -266,21 +277,19 @@ def parse_hardware_status(payload: str) -> Optional[HardwareStatusFrame]:
 
 
 def parse_pose_report(payload: str) -> Optional[PoseReportFrame]:
+    """Parse both 3-DOF (15-field) and 4-DOF (19-field) $POSE_REPORT frames."""
     parts = payload.split(',')
-    if len(parts) != 15 or parts[0] != 'POSE_REPORT':
+    if parts[0] != 'POSE_REPORT' or len(parts) not in (15, 19):
         return None
+    n = 3 if len(parts) == 15 else 4
     try:
         return PoseReportFrame(
             seq=int(parts[1]),
             valid=(int(parts[2]) != 0),
-            mean_v=[float(parts[3]), float(parts[7]), float(parts[11])],
-            median_v=[float(parts[4]), float(parts[8]), float(parts[12])],
-            std_v=[float(parts[5]), float(parts[9]), float(parts[13])],
-            est_angle_deg=[
-                _parse_float_or_nan(parts[6]),
-                _parse_float_or_nan(parts[10]),
-                _parse_float_or_nan(parts[14]),
-            ],
+            mean_v=[float(parts[3 + 4 * i]) for i in range(n)],
+            median_v=[float(parts[4 + 4 * i]) for i in range(n)],
+            std_v=[float(parts[5 + 4 * i]) for i in range(n)],
+            est_angle_deg=[_parse_float_or_nan(parts[6 + 4 * i]) for i in range(n)],
         )
     except ValueError:
         return None
@@ -302,11 +311,14 @@ def build_slave_command_frame(
     profile_id: int = int(SpeedProfileId.COMMISSIONING),
     control_mode: int = 0,
 ) -> str:
-    if len(targets_deg) != 3:
-        raise ValueError(f'Expected 3 target angles, got {len(targets_deg)}')
+    """Build CRC16-framed $SLAVE_COMMAND for either 3-DOF [J1,J2,J3] or 4-DOF [J1,J2,J3,J6]."""
+    n = len(targets_deg)
+    if n not in (3, 4):
+        raise ValueError(f'Expected 3 or 4 target angles, got {n}')
+    mask_bits = 0x07 if n == 3 else 0x0F
+    targets_str = ','.join(f'{float(t):.2f}' for t in targets_deg)
     payload = (
-        f'SLAVE_COMMAND,{int(seq)},{int(active_mask) & 0x07},'
-        f'{targets_deg[0]:.2f},{targets_deg[1]:.2f},{targets_deg[2]:.2f},'
-        f'{int(profile_id)},{int(control_mode)}'
+        f'SLAVE_COMMAND,{int(seq)},{int(active_mask) & mask_bits},'
+        f'{targets_str},{int(profile_id)},{int(control_mode)}'
     )
     return encode_frame(payload)

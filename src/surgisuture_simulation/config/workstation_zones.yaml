@@ -3,9 +3,11 @@ frame_id: "base_link"
 
 zones:
   zone_a_home:
-    description: "Safe elevated HOME posture clear of all fixtures"
-    tcp_xyz_m: [0.340, -0.030, 0.160]
-    joints_rad: [0.0, -0.457, 0.658, 0.0, 0.042, 0.0]
+    description: "Safe elevated 4-DOF HOME posture clear of all fixtures [J1, J2, J3, J6]"
+    tcp_xyz_m: [0.193, -0.060, 0.196]
+    joints_rad: [0.0, -0.250, 0.600, 0.0]
+    joint_names: ["joint_1", "joint_2", "joint_3", "joint_6"]
+    legacy_6dof_joints_rad: [0.0, -0.457, 0.658, 0.0, 0.042, 0.0]
 
   zone_b_needle_holder:
     description: "Concept 2 passive two-point V-cradle storage holder with tip shield"

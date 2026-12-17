@@ -11,9 +11,9 @@ setup(
     data_files=[
         ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
-        (os.path.join('share', package_name, 'config'), glob.glob('config/*')),
+        (os.path.join('share', package_name, 'config'), [p for p in glob.glob('config/*') if os.path.isfile(p)]),
         (os.path.join('share', package_name, 'launch'), glob.glob('launch/*.launch.py')),
-        (os.path.join('share', package_name, 'spark_adapter'), glob.glob('spark_adapter/*')),
+        (os.path.join('share', package_name, 'spark_adapter'), [p for p in glob.glob('spark_adapter/*') if os.path.isfile(p)]),
     ],
     install_requires=['setuptools', 'pyyaml'],
     zip_safe=True,

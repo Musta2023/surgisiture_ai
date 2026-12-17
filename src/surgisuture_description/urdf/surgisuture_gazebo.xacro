@@ -57,8 +57,7 @@
     <xacro:surgisuture_plastic_link_gz link_name="link_1"/>
     <xacro:surgisuture_plastic_link_gz link_name="link_2"/>
     <xacro:surgisuture_plastic_link_gz link_name="link_3"/>
-    <xacro:surgisuture_plastic_link_gz link_name="link_4"/>
-    <xacro:surgisuture_plastic_link_gz link_name="link_5"/>
+    <!-- link_4 and link_5 removed in 4-DOF migration -->
     <xacro:surgisuture_plastic_link_gz link_name="link_6"/>
 
     <!-- High-friction gripper jaws with sibling collide_bitmask isolation (avoids spurious jaw-jaw forces at q=0

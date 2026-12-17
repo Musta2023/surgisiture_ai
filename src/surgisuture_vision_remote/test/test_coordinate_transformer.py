@@ -112,3 +112,52 @@ def test_camera_pointing_away_from_plane_is_rejected() -> None:
     pt, err = tr.project_pixel_to_support_plane(320.0, 240.0)
     assert pt is None
     assert err == 'intersection_behind_camera'
+
+
+def test_4dof_reachability_rejects_former_6dof_outer_zone_and_infeasible_pitch() -> None:
+    # Former 6-DOF reachable point at X = 0.45 m exceeds 4-DOF max reach (~0.399 m) -> MUST reject!
+    T_base_sup_far = quaternion_translation_to_matrix(0.45, -0.03, 0.08, 0.0, 0.0, 0.0, 1.0)
+    tr_far = RGBPlaneCoordinateTransformer(
+        calibration=_overhead_calibrated_model(validated=True),
+        plane=SupportPlaneGeometry(plane_z_m=0.0, target_pair_spacing_mm=10.0),
+        require_tf_to_base_link=True,
+        tf_lookup_fn=lambda target, src: T_base_sup_far if (target == 'base_link' and src == 'support') else None,
+    )
+    pair = PixelSuturePair(
+        stitch_id=1,
+        entry_px=PixelCoord(x=320.0, y=245.0),
+        exit_px=PixelCoord(x=320.0, y=235.0),
+    )
+    res_far, reasons_far = tr_far.transform_pair(pair)
+    assert res_far is not None
+    assert res_far.accessible is False
+    assert res_far.admissible is False
+    assert 'target_outside_4dof_workspace' in reasons_far
+
+    # Legacy Zone C at X = 0.35 m achieves only ~25.6 deg coupled pitch: if task requires >= 42 deg, reject!
+    T_base_sup_leg = quaternion_translation_to_matrix(0.35, -0.03, 0.08, 0.0, 0.0, 0.0, 1.0)
+    tr_steep = RGBPlaneCoordinateTransformer(
+        calibration=_overhead_calibrated_model(validated=True),
+        plane=SupportPlaneGeometry(plane_z_m=0.0, target_pair_spacing_mm=10.0, min_coupled_pitch_deg=42.0),
+        require_tf_to_base_link=True,
+        tf_lookup_fn=lambda target, src: T_base_sup_leg if (target == 'base_link' and src == 'support') else None,
+    )
+    res_steep, reasons_steep = tr_steep.transform_pair(pair)
+    assert res_steep is not None
+    assert res_steep.accessible is False
+    assert '4dof_coupled_pitch_infeasible' in reasons_steep
+
+    # Proposed compact 4-DOF Zone C at X = 0.235 m achieves ~46 deg coupled pitch -> ADMISSIBLE!
+    T_base_sup_4dof = quaternion_translation_to_matrix(0.235, -0.03, 0.08, 0.0, 0.0, 0.0, 1.0)
+    tr_ok = RGBPlaneCoordinateTransformer(
+        calibration=_overhead_calibrated_model(validated=True),
+        plane=SupportPlaneGeometry(plane_z_m=0.0, target_pair_spacing_mm=10.0, min_coupled_pitch_deg=42.0),
+        require_tf_to_base_link=True,
+        tf_lookup_fn=lambda target, src: T_base_sup_4dof if (target == 'base_link' and src == 'support') else None,
+    )
+    res_ok, reasons_ok = tr_ok.transform_pair(pair)
+    assert res_ok is not None
+    assert reasons_ok == []
+    assert res_ok.accessible is True
+    assert res_ok.admissible is True
+
