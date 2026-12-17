@@ -228,3 +228,47 @@ def test_bridge_config_safety_invariants_and_env_overrides() -> None:
         BridgeConfig.from_params_and_env(
             env={'ROBOT_MODE': 'physical_3dof', 'EXECUTION_MODE': 'physical'}
         )
+    # Physical 4-DOF mode also MUST forbid execution until validated & keep twin_pose_v2 disabled by default
+    cfg4 = BridgeConfig.from_params_and_env(env={'ROBOT_MODE': 'physical_4dof'})
+    assert cfg4.execution_mode == 'disabled'
+    assert cfg4.enable_twin_pose_v2 is False
+    with pytest.raises(ValueError):
+        BridgeConfig.from_params_and_env(
+            env={'ROBOT_MODE': 'physical_4dof', 'EXECUTION_MODE': 'simulation'}
+        )
+
+
+def test_twin_pose_v2_native_4dof_schema() -> None:
+    from surgisuture_dashboard_bridge.schemas import TwinPoseV2Message, TwinPoseV2Payload
+
+    msg = TwinPoseV2Message(
+        payload=TwinPoseV2Payload(
+            joints_deg=[10.0, 5.0, -8.0, 25.0],
+            gripper=0.0,
+            gripper_source='unavailable',
+            suture_progress=0.0,
+        )
+    )
+    dumped = msg.model_dump()
+    assert dumped['type'] == 'twin_pose_v2'
+    assert dumped['payload']['robot_model'] == 'surgisuture_4dof'
+    assert dumped['payload']['arm_dof'] == 4
+    assert dumped['payload']['joint_names'] == ['J1', 'J2', 'J3', 'J6']
+    assert dumped['payload']['joints_deg'] == [10.0, 5.0, -8.0, 25.0]
+
+    # Reject wrong joint naming (e.g. renaming J6 to J4!)
+    with pytest.raises(ValidationError):
+        TwinPoseV2Payload(
+            joint_names=['J1', 'J2', 'J3', 'J4'],
+            joints_deg=[0.0, 0.0, 0.0, 0.0],
+            gripper=0.0,
+            suture_progress=0.0,
+        )
+    # Reject 6-element vector in v2
+    with pytest.raises(ValidationError):
+        TwinPoseV2Payload(
+            joints_deg=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+            gripper=0.0,
+            suture_progress=0.0,
+        )
+

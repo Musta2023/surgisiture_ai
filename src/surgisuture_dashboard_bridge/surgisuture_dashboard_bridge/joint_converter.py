@@ -30,6 +30,8 @@ from typing import Any, Dict, List, Optional, Sequence
 import yaml
 
 ACTIVE_PHYSICAL_JOINTS: List[str] = ['joint_1', 'joint_2', 'joint_3']
+CANONICAL_4DOF_JOINTS: List[str] = ['joint_1', 'joint_2', 'joint_3', 'joint_6']
+REMOVED_LEGACY_JOINTS: List[str] = ['joint_4', 'joint_5']
 ALL_ROBOT_JOINTS: List[str] = ['joint_1', 'joint_2', 'joint_3', 'joint_4', 'joint_5', 'joint_6']
 DEFAULT_GEAR_RATIOS: Dict[str, float] = {
     'joint_1': 1.0,  # Direct drive
@@ -68,6 +70,12 @@ class ConvertedTwinState:
     source_kind: str                     # 'physical_servo_feedback' | 'physical_urdf_joint_state' | 'simulation_joint_state'
     crosscheck_max_diff_deg: Optional[float] = None
     warnings: List[str] = field(default_factory=list)
+    # Native 4-DOF projection [J1, J2, J3, J6] & explicit provenance (J4, J5 permanently removed)
+    joints_4dof_names: List[str] = field(default_factory=lambda: ['J1', 'J2', 'J3', 'J6'])
+    joints_4dof_deg: List[float] = field(default_factory=lambda: [0.0, 0.0, 0.0, 0.0])
+    joints_4dof_is_physical: List[bool] = field(default_factory=lambda: [False, False, False, False])
+    gripper_source: str = 'unavailable'
+    static_placeholder_joints: List[str] = field(default_factory=lambda: ['joint_4', 'joint_5'])
 
 
 def load_joint_calibration_entries(yaml_path: str = '') -> Dict[str, JointCalibrationEntry]:
@@ -104,6 +112,23 @@ def load_joint_calibration_entries(yaml_path: str = '') -> Dict[str, JointCalibr
             active=bool(jcfg.get('active', True)),
             gravity_loaded=bool(jcfg.get('gravity_loaded', jname in ('joint_2', 'joint_3'))),
         )
+    # Load J6 ONLY when its physical transmission_ratio is explicitly confirmed (non-null, > 0)
+    j6_cfg = s_joints.get('joint_6', {}) if isinstance(s_joints, dict) else {}
+    j6_ratio_raw = j6_cfg.get('transmission_ratio') if isinstance(j6_cfg, dict) else None
+    if j6_ratio_raw is not None:
+        j6_ratio = float(j6_ratio_raw)
+        if math.isfinite(j6_ratio) and abs(j6_ratio) > 1e-6:
+            entries['joint_6'] = JointCalibrationEntry(
+                joint_name='joint_6',
+                gear_ratio=j6_ratio,
+                direction=float(j6_cfg.get('servo_to_joint_sign', 1.0)),
+                servo_zero_ref_deg=float(j6_cfg.get('servo_zero_ref_deg', 90.0)),
+                joint_zero_offset_deg=float(j6_cfg.get('joint_zero_offset_deg', 0.0)),
+                urdf_min_deg=math.degrees(float(j6_cfg.get('urdf_min_rad', -math.pi / 2.0))),
+                urdf_max_deg=math.degrees(float(j6_cfg.get('urdf_max_rad', math.pi / 2.0))),
+                active=bool(j6_cfg.get('active', False)),
+                gravity_loaded=False,
+            )
     return entries
 
 
@@ -154,27 +179,28 @@ def derive_arm_state_label(
             return f'Simulation Gazebo — {mission_stage_name}'
         return 'Simulation Gazebo — Prêt'
 
-    # Physical 3-DOF Master-Slave commissioning labels (never claim active suturing!)
+    # Physical commissioning labels (never claim active suturing during commissioning!)
+    dof_tag = '4-DOF' if robot_mode == 'physical_4dof' else '3-DOF'
     state_map = {
-        'BOOT': 'Commissioning 3-DOF — Initialisation',
-        'HARDWARE_CHECK': 'Commissioning 3-DOF — Vérification matérielle',
-        'DISARMED': 'Commissioning 3-DOF — Désarmé',
-        'READ_CURRENT_POSE': 'Commissioning 3-DOF — Lecture pose passive',
-        'CALIBRATION': 'Commissioning 3-DOF — Calibration',
-        'HOME_CAPTURED': 'Commissioning 3-DOF — HOME capturé',
-        'WAIT_FOR_ARMING': "Commissioning 3-DOF — En attente d'armement",
-        'ARMING': 'Commissioning 3-DOF — Armement en cours',
-        'READY': 'Commissioning 3-DOF — Armé (prêt)',
+        'BOOT': f'Commissioning {dof_tag} — Initialisation',
+        'HARDWARE_CHECK': f'Commissioning {dof_tag} — Vérification matérielle',
+        'DISARMED': f'Commissioning {dof_tag} — Désarmé',
+        'READ_CURRENT_POSE': f'Commissioning {dof_tag} — Lecture pose passive',
+        'CALIBRATION': f'Commissioning {dof_tag} — Calibration',
+        'HOME_CAPTURED': f'Commissioning {dof_tag} — HOME capturé',
+        'WAIT_FOR_ARMING': f"Commissioning {dof_tag} — En attente d'armement",
+        'ARMING': f'Commissioning {dof_tag} — Armement en cours',
+        'READY': f'Commissioning {dof_tag} — Armé (prêt)',
         'TELEOPERATION': (
-            'Commissioning 3-DOF — Test axe individuel'
+            f'Commissioning {dof_tag} — Test axe individuel'
             if command_source == 'SINGLE_JOINT_TEST'
-            else 'Commissioning 3-DOF — Téléopération Maître-Esclave'
+            else f'Commissioning {dof_tag} — Téléopération Maître-Esclave'
         ),
-        'PAUSED': 'Commissioning 3-DOF — En pause (maintien pose)',
+        'PAUSED': f'Commissioning {dof_tag} — En pause (maintien pose)',
     }
     if safety_state_name and safety_state_name in state_map:
         return state_map[safety_state_name]
-    return 'Commissioning 3-DOF — Surveillance passive'
+    return f'Commissioning {dof_tag} — Surveillance passive'
 
 
 class JointCoordinateConverter:
@@ -224,6 +250,7 @@ class JointCoordinateConverter:
         joints_rad: List[float] = []
         is_phys: List[bool] = []
 
+        aligned_by_name: Dict[str, float] = {}
         for out_idx, jname in enumerate(self.joint_order):
             base_deg = urdf_deg_by_name[jname]
             aligned_deg = (
@@ -232,9 +259,18 @@ class JointCoordinateConverter:
             )
             if not math.isfinite(aligned_deg):
                 raise ValueError(f'Non-finite aligned joint angle for {jname}: {aligned_deg}')
-            joints_deg.append(round(aligned_deg, 4))
+            r_deg = round(aligned_deg, 4)
+            aligned_by_name[jname] = r_deg
+            joints_deg.append(r_deg)
             joints_rad.append(round(math.radians(aligned_deg), 6))
             is_phys.append(bool(measured_by_name[jname]))
+
+        joints_4dof_deg = [aligned_by_name[jn] for jn in CANONICAL_4DOF_JOINTS]
+        joints_4dof_is_phys = [bool(measured_by_name[jn]) for jn in CANONICAL_4DOF_JOINTS]
+        static_placeholders = [jn for jn in self.joint_order if not measured_by_name[jn]]
+        grip_src = 'simulation' if (gripper_measured and source_kind == 'simulation_joint_state') else (
+            'estimated' if gripper_measured else 'unavailable'
+        )
 
         return ConvertedTwinState(
             joints_deg=joints_deg,
@@ -248,6 +284,11 @@ class JointCoordinateConverter:
             source_kind=source_kind,
             crosscheck_max_diff_deg=crosscheck_max_diff_deg,
             warnings=list(warnings or []),
+            joints_4dof_names=['J1', 'J2', 'J3', 'J6'],
+            joints_4dof_deg=joints_4dof_deg,
+            joints_4dof_is_physical=joints_4dof_is_phys,
+            gripper_source=grip_src,
+            static_placeholder_joints=static_placeholders,
         )
 
     def convert_from_physical_telemetry(
@@ -264,16 +305,18 @@ class JointCoordinateConverter:
             return None
 
         servo_meas = telemetry.get('servo_meas_deg')
-        if not isinstance(servo_meas, list) or len(servo_meas) != 3:
+        if not isinstance(servo_meas, list) or len(servo_meas) not in (3, 4):
             return None
-        if any(v is None or not math.isfinite(float(v)) for v in servo_meas):
+        # Require at least J1, J2, J3 to be finite; J6 (index 3, if present) may be None/NaN when uncommissioned
+        if any(servo_meas[i] is None or not math.isfinite(float(servo_meas[i])) for i in range(3)):
             return None
 
+        n_phys = len(servo_meas)
         slave_home = telemetry.get('slave_home_deg')
         has_session_home = (
             isinstance(slave_home, list)
-            and len(slave_home) == 3
-            and all(v is not None and math.isfinite(float(v)) for v in slave_home)
+            and len(slave_home) >= 3
+            and all(slave_home[i] is not None and math.isfinite(float(slave_home[i])) for i in range(3))
         )
 
         urdf_deg_by_name: Dict[str, float] = {}
@@ -300,6 +343,33 @@ class JointCoordinateConverter:
             urdf_deg_by_name[jname] = q_deg
             measured_by_name[jname] = True
 
+        # Optional 4-DOF J6 physical feedback ONLY when confirmed in calibration & finite
+        j6_measured = False
+        if (
+            n_phys == 4
+            and 'joint_6' in self.calibration
+            and self.calibration['joint_6'].active
+            and servo_meas[3] is not None
+            and math.isfinite(float(servo_meas[3]))
+        ):
+            cal6 = self.calibration['joint_6']
+            has_h6 = (
+                isinstance(slave_home, list)
+                and len(slave_home) == 4
+                and slave_home[3] is not None
+                and math.isfinite(float(slave_home[3]))
+            )
+            theta_h6 = float(slave_home[3]) if (self.home_reference_mode == 'session_home' and has_h6) else cal6.servo_zero_ref_deg
+            urdf_deg_by_name['joint_6'] = servo_shaft_to_robot_deg(
+                theta_servo_measured_deg=float(servo_meas[3]),
+                theta_servo_home_deg=theta_h6,
+                gear_ratio=cal6.gear_ratio,
+                direction=cal6.direction,
+                q_robot_home_deg=cal6.joint_zero_offset_deg,
+            )
+            measured_by_name['joint_6'] = True
+            j6_measured = True
+
         # Cross-check against bridge's pre-converted robot_meas_rad when in calibration_ref mode
         # to catch calibration drift or accidental double-gearbox-reduction immediately!
         crosscheck_diff: Optional[float] = None
@@ -307,8 +377,8 @@ class JointCoordinateConverter:
         if (
             self.home_reference_mode == 'calibration_ref'
             and isinstance(robot_meas_rad, list)
-            and len(robot_meas_rad) == 3
-            and all(v is not None and math.isfinite(float(v)) for v in robot_meas_rad)
+            and len(robot_meas_rad) >= 3
+            and all(robot_meas_rad[i] is not None and math.isfinite(float(robot_meas_rad[i])) for i in range(3))
         ):
             diffs = [
                 abs(urdf_deg_by_name[ACTIVE_PHYSICAL_JOINTS[i]] - math.degrees(float(robot_meas_rad[i])))
@@ -320,8 +390,11 @@ class JointCoordinateConverter:
                     f'Conversion cross-check divergence={crosscheck_diff:.3f} deg vs slave_serial_bridge robot_meas_rad'
                 )
 
-        # Populate J4, J5, J6 with explicitly tagged static visualization references (NOT physical measurements!)
+        # J4 and J5 are PERMANENTLY REMOVED static compatibility placeholders (never physical measurements!).
+        # J6 also uses static placeholder when uncommissioned / gear ratio unconfirmed.
         for inactive_name, ref_deg in self.inactive_ref_map.items():
+            if inactive_name == 'joint_6' and j6_measured:
+                continue
             urdf_deg_by_name[inactive_name] = ref_deg
             measured_by_name[inactive_name] = False
 
@@ -367,10 +440,16 @@ class JointCoordinateConverter:
                 # Pure rad -> deg conversion ONLY (no gearbox division!)
                 urdf_deg_by_name[jname] = math.degrees(pos_map[jname])
                 measured_by_name[jname] = True
+            elif jname == 'joint_6' and jname in pos_map and math.isfinite(pos_map[jname]):
+                # 4-DOF J6 present in either simulation or commissioned physical 4-DOF JointState
+                urdf_deg_by_name[jname] = math.degrees(pos_map[jname])
+                measured_by_name[jname] = True
             elif is_simulation and jname in pos_map and math.isfinite(pos_map[jname]):
+                # Legacy 6-DOF simulation fallback if J4/J5 are still present in a legacy bag/test
                 urdf_deg_by_name[jname] = math.degrees(pos_map[jname])
                 measured_by_name[jname] = True
             else:
+                # Static compatibility placeholder (J4, J5 permanently removed in 4-DOF)
                 urdf_deg_by_name[jname] = self.inactive_ref_map[jname]
                 measured_by_name[jname] = False
 

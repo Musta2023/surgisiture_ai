@@ -3,6 +3,8 @@
   <xacro:arg name="prefix" default=""/>
   <xacro:arg name="use_gazebo" default="true"/>
   <xacro:arg name="use_ros2_control" default="true"/>
+  <xacro:arg name="j6_adapter_length_m" default="0.0"/>
+  <xacro:arg name="j6_adapter_mass_kg" default="0.0"/>
   <xacro:arg name="controllers_file" default="$(find surgisuture_simulation)/config/surgisuture_controllers.yaml"/>
 
   <xacro:include filename="$(find surgisuture_description)/urdf/surgisuture_materials.xacro"/>
@@ -12,7 +14,12 @@
 
   <link name="world"/>
 
-  <xacro:surgisuture_arm prefix="$(arg prefix)" parent="world" use_mimic="${'$(arg use_gazebo)' != 'true'}">
+  <xacro:surgisuture_arm
+    prefix="$(arg prefix)"
+    parent="world"
+    use_mimic="${'$(arg use_gazebo)' != 'true'}"
+    j6_adapter_length_m="$(arg j6_adapter_length_m)"
+    j6_adapter_mass_kg="$(arg j6_adapter_mass_kg)">
     <origin xyz="0 0 0" rpy="0 0 0"/>
   </xacro:surgisuture_arm>
 

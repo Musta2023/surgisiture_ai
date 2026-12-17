@@ -144,3 +144,51 @@ def test_arm_state_label_honesty_during_commissioning() -> None:
     assert 'Désarmé' in label_disarmed
     assert 'Téléopération' in label_teleop
     assert 'obsolète' in label_stale
+
+
+def test_4dof_simulation_and_physical_compatibility_keeps_j4_j5_static() -> None:
+    """Verify 4-DOF [J1, J2, J3, J6] maps cleanly into [J1, J2, J3, 0.0, 0.0, J6] with J4/J5 strictly static."""
+    cal = {
+        'joint_1': JointCalibrationEntry('joint_1', 1.0, 1.0, 90.0, 0.0, -90.0, 90.0, active=True),
+        'joint_2': JointCalibrationEntry('joint_2', 4.0, 1.0, 90.0, 0.0, -90.0, 90.0, active=True),
+        'joint_3': JointCalibrationEntry('joint_3', 7.0, 1.0, 90.0, 0.0, -90.0, 120.0, active=True),
+        'joint_6': JointCalibrationEntry('joint_6', 1.0, 1.0, 90.0, 0.0, -90.0, 90.0, active=True),
+    }
+    conv = JointCoordinateConverter(calibration=cal, inactive_joints_deg=[0.0, 0.0, 0.0])
+
+    # 1. 4-DOF Gazebo JointState (no joint_4, no joint_5!)
+    sim_state = conv.convert_from_urdf_joint_state(
+        joint_names=['joint_1', 'joint_2', 'joint_3', 'joint_6', 'gripper_left_finger_joint'],
+        positions_rad=[math.radians(10.0), math.radians(-15.0), math.radians(20.0), math.radians(30.0), 0.003],
+        is_simulation=True,
+    )
+    assert sim_state is not None
+    assert sim_state.joints_deg == pytest.approx([10.0, -15.0, 20.0, 0.0, 0.0, 30.0], abs=1e-3)
+    assert sim_state.is_physical_measurement == [True, True, True, False, False, True]
+    assert sim_state.joints_4dof_names == ['J1', 'J2', 'J3', 'J6']
+    assert sim_state.joints_4dof_deg == pytest.approx([10.0, -15.0, 20.0, 30.0], abs=1e-3)
+    assert sim_state.static_placeholder_joints == ['joint_4', 'joint_5']
+    assert sim_state.gripper == pytest.approx(0.5, abs=1e-3)
+    assert sim_state.gripper_source == 'simulation'
+
+    # 2. 4-DOF physical telemetry with J6 active & confirmed
+    phys4 = conv.convert_from_physical_telemetry({
+        'has_valid_feedback': True,
+        'servo_meas_deg': [100.0, 110.0, 125.0, 115.0],
+    })
+    assert phys4 is not None
+    # J1=+10/1=+10, J2=+20/4=+5, J3=+35/7=+5, J4=0(static), J5=0(static), J6=+25/1=+25
+    assert phys4.joints_deg == pytest.approx([10.0, 5.0, 5.0, 0.0, 0.0, 25.0], abs=1e-3)
+    assert phys4.is_physical_measurement == [True, True, True, False, False, True]
+    assert phys4.joints_4dof_deg == pytest.approx([10.0, 5.0, 5.0, 25.0], abs=1e-3)
+    assert phys4.gripper_is_measured is False
+    assert phys4.gripper_source == 'unavailable'
+
+    # 3. Real workspace joint_calibration.yaml keeps joint_6 ratio=null -> NOT physically active yet!
+    real_cal = load_joint_calibration_entries(
+        '/home/team/surgisuture_ws/src/surgisuture_bringup/config/joint_calibration.yaml'
+    )
+    assert 'joint_6' not in real_cal
+    label4 = derive_arm_state_label('physical_4dof', safety_state_name='DISARMED')
+    assert '4-DOF' in label4 and 'Point 1' not in label4
+

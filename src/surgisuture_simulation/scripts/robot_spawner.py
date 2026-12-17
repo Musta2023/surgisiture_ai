@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ROS 2 Node 1: Spawns the SURGISUTURE AI 6-DOF robot into Gazebo Harmonic."""
+"""ROS 2 Node 1: Spawns the SURGISUTURE AI 4-DOF (J1, J2, J3, J6) + Gripper robot into Gazebo Harmonic."""
 
 import shutil
 import subprocess

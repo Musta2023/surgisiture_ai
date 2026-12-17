@@ -220,7 +220,7 @@ class DashboardBridgeNode(Node):
         )
 
         # Subscriptions to existing audited ROS 2 workspace topics
-        if self._cfg.robot_mode == 'physical_3dof':
+        if self._cfg.robot_mode in ('physical_3dof', 'physical_4dof'):
             self.create_subscription(
                 String, self._cfg.slave_telemetry_topic, self._on_slave_telemetry, rt_qos,
                 callback_group=self._cb_group,
@@ -318,6 +318,7 @@ class DashboardBridgeNode(Node):
         self.declare_parameter('ws_robot_joints_unit', 'rad')
         self.declare_parameter('ws_app_heartbeat_s', 15.0)
         self.declare_parameter('ws_camera_max_bytes', 262144)
+        self.declare_parameter('enable_twin_pose_v2', False)
         self.declare_parameter('dashboard_api_token', '')
         self.declare_parameter('jetson_api_host', '0.0.0.0')
         self.declare_parameter('jetson_api_port', 8000)

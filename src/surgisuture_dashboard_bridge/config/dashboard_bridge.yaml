@@ -19,6 +19,8 @@ surgisuture_dashboard_bridge:
     ws_robot_joints_unit: "rad"      # Documented /ws/robot joints unit ('rad' or 'deg')
     ws_app_heartbeat_s: 15.0         # Application-level ping/pong heartbeat interval (s)
     ws_camera_max_bytes: 262144      # Protect 20 Hz joints & stop latency from oversized frames
+    # Native 4-DOF API (twin_pose_v2): STRICTLY disabled until Dashboard backend confirms support!
+    enable_twin_pose_v2: false
 
     # Local Jetson FastAPI command server binding
     # Bind to Tailscale interface IP or 0.0.0.0 with Tailscale source filtering
@@ -32,10 +34,11 @@ surgisuture_dashboard_bridge:
     honor_snapshot_stop: false       # Observe snapshot stop.requested_at; require authenticated POST /stop for actuation
 
     # Operating mode:
-    #   "physical_3dof" -> Physical J1, J2, J3 feedback ONLY; physical stitch execution STRICTLY DISABLED
-    #   "simulation"    -> Gazebo 6-DOF + gripper simulation testing ONLY (never drives physical hardware)
+    #   "physical_3dof" -> Physical J1, J2, J3 feedback (J4/J5 removed, J6 uncommissioned); execution DISABLED
+    #   "physical_4dof" -> Physical 4-DOF J1, J2, J3, J6 feedback (J4/J5 static 0.0 compatibility); execution DISABLED
+    #   "simulation"    -> Gazebo 4-DOF + gripper simulation testing ONLY (never drives physical hardware)
     robot_mode: "physical_3dof"
-    execution_mode: "disabled"       # "disabled" | "simulation" (NEVER physical during 3-DOF commissioning)
+    execution_mode: "disabled"       # "disabled" | "simulation" (NEVER physical during commissioning)
 
     # Software stop strategy on POST /stop:
     #   "hold_pose"     -> Pause active teleoperation (FREEZE ramped setpoint, safe for gravity-loaded J2/J3)

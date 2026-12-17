@@ -79,6 +79,62 @@ class TwinPoseMessage(BaseModel):
     payload: TwinPosePayload
 
 
+CANONICAL_4DOF_V2_NAMES: List[str] = ['J1', 'J2', 'J3', 'J6']
+
+
+class TwinPoseV2Payload(BaseModel):
+    """Proposed versioned native 4-DOF Digital Twin payload (gated behind enable_twin_pose_v2=False).
+
+    Retains original identifiers ['J1', 'J2', 'J3', 'J6'] (J4 & J5 permanently removed).
+    Do NOT transmit on live wire until the remote Dashboard backend confirms twin_pose_v2 support.
+    """
+
+    model_config = ConfigDict(extra='forbid')
+
+    robot_model: Literal['surgisuture_4dof'] = 'surgisuture_4dof'
+    arm_dof: Literal[4] = 4
+    joint_names: List[str] = Field(
+        default_factory=lambda: list(CANONICAL_4DOF_V2_NAMES), min_length=4, max_length=4
+    )
+    joints_deg: List[float] = Field(..., min_length=4, max_length=4)
+    feedback_source: Literal[
+        'servo_shaft_derived',
+        'physical_urdf_joint_state',
+        'simulation_joint_state',
+    ] = 'servo_shaft_derived'
+    gripper: float = Field(..., ge=0.0, le=1.0)
+    gripper_source: Literal['unavailable', 'commanded', 'estimated', 'simulation'] = 'unavailable'
+    suture_progress: float = Field(..., ge=0.0, le=9.0)
+
+    @field_validator('joint_names')
+    @classmethod
+    def _validate_joint_names(cls, v: List[str]) -> List[str]:
+        if list(v) != CANONICAL_4DOF_V2_NAMES:
+            raise ValueError(
+                f'joint_names must match canonical 4-DOF ordering {CANONICAL_4DOF_V2_NAMES}, got {v!r}'
+            )
+        return list(v)
+
+    @field_validator('joints_deg')
+    @classmethod
+    def _validate_joints_4dof(cls, v: List[float]) -> List[float]:
+        return _ensure_finite_float_list(v, 4, 'joints_deg')
+
+    @field_validator('gripper', 'suture_progress')
+    @classmethod
+    def _validate_scalars_v2(cls, v: float, info) -> float:
+        return round(_ensure_finite(v, info.field_name), 4)
+
+
+class TwinPoseV2Message(BaseModel):
+    """Proposed versioned native 4-DOF WebSocket message (disabled by default until Dashboard confirms)."""
+
+    model_config = ConfigDict(extra='forbid')
+
+    type: Literal['twin_pose_v2'] = 'twin_pose_v2'
+    payload: TwinPoseV2Payload
+
+
 class SurgiSnapshotSummary(BaseModel):
     """Extracted supported fields from inbound Dashboard SurgiSnapshot messages.
 

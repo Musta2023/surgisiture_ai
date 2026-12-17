@@ -1,4 +1,7 @@
-"""Launch SURGISUTURE AI 6-DOF + Gripper in Gazebo Harmonic with gz_ros2_control."""
+"""Launch SURGISUTURE AI 4-DOF (J1, J2, J3, J6) + Gripper in Gazebo Harmonic with gz_ros2_control.
+
+Strictly isolated from physical hardware: launching Gazebo never touches ESP32 serial ports or servos.
+"""
 
 import os
 import shutil
@@ -25,7 +28,7 @@ def generate_launch_description() -> LaunchDescription:
     ros_gz_sim_share = get_package_share_directory('ros_gz_sim')
 
     xacro_path = os.path.join(desc_share, 'urdf', 'surgisuture_arm.urdf.xacro')
-    urdf_path = os.path.join(desc_share, 'urdf', 'surgisuture_arm.urdf')
+    urdf_path = os.path.join(desc_share, 'urdf', 'surgisuture_arm_4dof.urdf')
     controllers_yaml = os.path.join(sim_share, 'config', 'surgisuture_controllers.yaml')
     bridge_yaml = os.path.join(sim_share, 'config', 'ros_gz_bridge.yaml')
     default_world = os.path.join(sim_share, 'worlds', 'surgisuture_empty.sdf')
@@ -48,6 +51,16 @@ def generate_launch_description() -> LaunchDescription:
         default_value='joint_trajectory_controller',
         description='Active arm ros2_control controller (joint_trajectory_controller or forward_position_controller)',
     )
+    adapter_len_arg = DeclareLaunchArgument(
+        'j6_adapter_length_m',
+        default_value='0.0',
+        description='Provisional fixed mechanical adapter length between link_3 and joint_6 (m)',
+    )
+    adapter_mass_arg = DeclareLaunchArgument(
+        'j6_adapter_mass_kg',
+        default_value='0.0',
+        description='Provisional fixed mechanical adapter mass (kg)',
+    )
 
     if shutil.which('xacro'):
         robot_description = ParameterValue(
@@ -55,6 +68,8 @@ def generate_launch_description() -> LaunchDescription:
                 'xacro ', xacro_path,
                 ' use_gazebo:=true use_ros2_control:=true',
                 ' controllers_file:=', controllers_yaml,
+                ' j6_adapter_length_m:=', LaunchConfiguration('j6_adapter_length_m'),
+                ' j6_adapter_mass_kg:=', LaunchConfiguration('j6_adapter_mass_kg'),
             ]),
             value_type=str,
         )
@@ -154,6 +169,8 @@ def generate_launch_description() -> LaunchDescription:
         world_arg,
         headless_arg,
         arm_controller_arg,
+        adapter_len_arg,
+        adapter_mass_arg,
         gz_sim,
         robot_state_publisher,
         clock_bridge,

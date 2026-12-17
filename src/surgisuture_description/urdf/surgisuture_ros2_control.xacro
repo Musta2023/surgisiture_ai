@@ -42,26 +42,7 @@
         </state_interface>
         <state_interface name="velocity"/>
       </joint>
-      <joint name="${prefix}joint_4">
-        <command_interface name="position">
-          <param name="min">-1.570796</param>
-          <param name="max">1.570796</param>
-        </command_interface>
-        <state_interface name="position">
-          <param name="initial_value">0.0</param>
-        </state_interface>
-        <state_interface name="velocity"/>
-      </joint>
-      <joint name="${prefix}joint_5">
-        <command_interface name="position">
-          <param name="min">-1.570796</param>
-          <param name="max">1.570796</param>
-        </command_interface>
-        <state_interface name="position">
-          <param name="initial_value">0.0</param>
-        </state_interface>
-        <state_interface name="velocity"/>
-      </joint>
+      <!-- joint_4 and joint_5 permanently removed in 4-DOF migration; joint_6 retained -->
       <joint name="${prefix}joint_6">
         <command_interface name="position">
           <param name="min">-1.570796</param>

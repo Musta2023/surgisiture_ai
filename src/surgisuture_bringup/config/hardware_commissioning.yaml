@@ -19,8 +19,29 @@
     # Calibration YAML path (resolved at launch if empty)
     joint_calibration_file: ""
 
-    # Strictly active joints for this commissioning experiment
+    # Canonical 4-DOF arm architecture: [joint_1, joint_2, joint_3, joint_6] + independent gripper
+    robot_architecture: "surgisuture_4dof"
+    canonical_4dof_arm_joints: ["joint_1", "joint_2", "joint_3", "joint_6"]
+    removed_joints: ["joint_4", "joint_5"]
+    # Strictly active physical joints until J6 transmission ratio & calibration pass commissioning
     active_joints: ["joint_1", "joint_2", "joint_3"]
+
+    # Conservative proposed initial commissioning limits for J6 (LOCKED until gear ratio confirmed!)
+    j6_commissioning:
+      enabled: false
+      transmission_ratio_confirmed: false
+      pca9685_channel: 3
+      feedback_adc_gpio: 32
+      max_shaft_velocity_deg_s: 2.0
+      max_shaft_acceleration_deg_s2: 5.0
+      max_shaft_jerk_deg_s3: 10.0
+      initial_test_amplitude_deg: 2.0
+
+    # Independent open-loop Gripper on PCA9685 CH4 (NO analog feedback sensor!)
+    gripper_commissioning:
+      enabled: false
+      pca9685_channel: 4
+      has_position_feedback: false
 
     # -------------------------------------------------------------------------
     # Serial Port Identification (persistent by-path + explicit device ID)

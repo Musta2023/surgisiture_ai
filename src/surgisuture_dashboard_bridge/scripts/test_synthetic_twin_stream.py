@@ -85,6 +85,56 @@ def _build_6dof_demo_sequence(rate_hz: float) -> list[tuple[str, list[float], fl
     return frames
 
 
+def _build_4dof_demo_sequence(rate_hz: float) -> list[tuple[str, list[float], float]]:
+    """Build an explicitly labeled synthetic 4-DOF [J1, J2, J3, J6] + Gripper showcase.
+
+    Permanently removed joints J4 and J5 remain STRICTLY STATIC at 0.0 deg in the 6-element
+    compatibility array `[J1, J2, J3, 0.0, 0.0, J6]` — NEVER generating artificial J4/J5 motion!
+    """
+    frames: list[tuple[str, list[float], float]] = []
+    hz = max(1.0, float(rate_hz))
+
+    single_joint_specs = [
+        ('J1 (base_yaw ±45°)', 0, 45.0, 3.0),
+        ('J2 (shoulder_pitch ±35°)', 1, 35.0, 3.0),
+        ('J3 (elbow_pitch ±40°)', 2, 40.0, 3.0),
+        ('J6 (end_effector_roll ±60°; J4=J5=0 static)', 5, 60.0, 3.0),
+    ]
+    for label, idx, amp_deg, dur_s in single_joint_specs:
+        n = max(1, int(round(dur_s * hz)))
+        for i in range(n):
+            u = i / float(n)
+            deg = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+            deg[idx] = round(amp_deg * math.sin(2.0 * math.pi * u), 2)
+            frames.append((label, deg, 0.0))
+
+    n_grip = max(1, int(round(3.5 * hz)))
+    for i in range(n_grip):
+        u = i / float(n_grip)
+        grip = round(0.5 * (1.0 - math.cos(4.0 * math.pi * u)), 4)
+        frames.append(('Gripper (0.0 -> 1.0 -> 0.0; J4=J5=0 static)', [0.0] * 6, grip))
+
+    n_comb = max(1, int(round(4.5 * hz)))
+    for i in range(n_comb):
+        u = i / float(n_comb)
+        env = math.sin(math.pi * u)
+        deg = [
+            round(env * 35.0 * math.sin(2.0 * math.pi * u), 2),
+            round(env * 25.0 * math.sin(2.0 * math.pi * u + 0.5), 2),
+            round(env * 30.0 * math.sin(2.0 * math.pi * u + 1.0), 2),
+            0.0,  # J4 permanently removed — static compatibility placeholder
+            0.0,  # J5 permanently removed — static compatibility placeholder
+            round(env * 50.0 * math.sin(4.0 * math.pi * u), 2),
+        ]
+        grip = round(env * 0.5 * (1.0 - math.cos(4.0 * math.pi * u)), 4)
+        frames.append(('Combined 4-DOF [J1,J2,J3,J6] + Gripper', deg, grip))
+
+    for _ in range(max(1, int(round(0.5 * hz)))):
+        frames.append(('Return to neutral [0..0]', [0.0] * 6, 0.0))
+
+    return frames
+
+
 async def run_synthetic_test(args: argparse.Namespace) -> int:
     headers = {'Authorization': f'Bearer {args.token}'} if args.token else None
     period = 1.0 / max(1.0, args.rate_hz)
@@ -92,6 +142,9 @@ async def run_synthetic_test(args: argparse.Namespace) -> int:
 
     if args.mode == '6dof_demo':
         sequence = _build_6dof_demo_sequence(args.rate_hz)
+        total_frames = len(sequence)
+    elif args.mode == '4dof_demo':
+        sequence = _build_4dof_demo_sequence(args.rate_hz)
         total_frames = len(sequence)
     else:
         total_frames = max(1, int(args.duration_s * args.rate_hz))
@@ -203,7 +256,7 @@ async def run_synthetic_test(args: argparse.Namespace) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description='Synthetic Digital Twin /ws/robot or /ws/twin test.')
-    parser.add_argument('--mode', choices=('3dof', '6dof_demo'), default='3dof')
+    parser.add_argument('--mode', choices=('3dof', '4dof_demo', '6dof_demo'), default='4dof_demo')
     parser.add_argument('--protocol', choices=('robot', 'twin'), default='robot')
     parser.add_argument('--unit', choices=('rad', 'deg'), default='rad')
     parser.add_argument(

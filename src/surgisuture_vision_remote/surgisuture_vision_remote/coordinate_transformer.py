@@ -52,7 +52,8 @@ class CameraCalibrationModel:
 
 @dataclass
 class SupportPlaneGeometry:
-    """Known planar geometry of the silicone suturing pad in `support` frame."""
+    """Known planar geometry of the silicone suturing pad in `support` frame
+    plus exact 4-DOF kinematic reachability and coupled-pitch constraints."""
 
     plane_z_m: float = 0.0
     pad_half_x_m: float = 0.083   # 165.56 mm / 2
@@ -61,9 +62,86 @@ class SupportPlaneGeometry:
     min_pair_spacing_mm: float = 2.0
     max_pair_spacing_mm: float = 30.0
     min_margin_to_edge_mm: float = 1.5
-    # Conservative 6-DOF surgical workspace bounds in base_link (meters) from workstation_zones.yaml
-    base_reachable_min_xyz_m: Tuple[float, float, float] = (0.15, -0.25, 0.02)
-    base_reachable_max_xyz_m: Tuple[float, float, float] = (0.48, 0.25, 0.25)
+    # 4-DOF surgical workspace bounds in base_link (meters) — max reach = 399.3 mm (vs 570.8 mm in 6-DOF)
+    base_reachable_min_xyz_m: Tuple[float, float, float] = (0.095, -0.35, 0.02)
+    base_reachable_max_xyz_m: Tuple[float, float, float] = (0.395, 0.35, 0.35)
+    # Exact 4-DOF analytical kinematic reachability & coupled-pitch verification
+    use_4dof_kinematic_check: bool = True
+    j6_adapter_length_m: float = 0.0
+    min_coupled_pitch_deg: float = 15.0   # Minimum downward tool0 pitch to avoid horizontal wrist sweep
+    max_coupled_pitch_deg: float = 85.0
+    min_link6_z_m: float = 0.110          # Minimum wrist housing center Z above table (m)
+
+
+def evaluate_4dof_target_reachability(
+    p_base: np.ndarray,
+    adapter_length_m: float = 0.0,
+    min_coupled_pitch_deg: float = 15.0,
+    max_coupled_pitch_deg: float = 85.0,
+    min_link6_z_m: float = 0.110,
+) -> Tuple[bool, Optional[float], List[str]]:
+    """Verify exact 4-DOF (J1, J2, J3, J6) reachability, joint limits, and achievable coupled pitch.
+
+    Uses the exact SURGISUTURE AI 4-DOF link lengths from SURGISUTURE_Assemblage_V2.step:
+      J1_Z = 0.135 m, L2 = 0.150 m, J3_Y_OFF = -0.060 m, L3_TO_J6 = 0.122575 m, J6_TO_TCP = 0.122220 m.
+    Returns `(accessible, best_coupled_pitch_deg, reject_reasons)`.
+    """
+    x, y, z = float(p_base[0]), float(p_base[1]), float(p_base[2])
+    j1_z, l2, y_off = 0.135, 0.150, -0.060
+    l3_j6, j6_tcp = 0.122575 + float(adapter_length_m), 0.122220
+    l_eff = l3_j6 + j6_tcp
+
+    r_xy = math.hypot(x, y)
+    if r_xy < abs(y_off) + 1e-6:
+        return False, None, ['target_inside_4dof_dead_cylinder']
+
+    phi = math.atan2(y, x)
+    asin_val = math.asin(max(-1.0, min(1.0, y_off / r_xy)))
+    q1_cands = [
+        math.atan2(math.sin(phi - asin_val), math.cos(phi - asin_val)),
+        math.atan2(math.sin(phi - (math.pi - asin_val)), math.cos(phi - (math.pi - asin_val))),
+    ]
+    z_p = z - j1_z
+    valid_pitches: List[float] = []
+    clearance_failed = False
+
+    for q1 in q1_cands:
+        if q1 < -1.5708 or q1 > 1.5708:
+            continue
+        x_p = math.cos(q1) * x + math.sin(q1) * y
+        d2 = x_p * x_p + z_p * z_p
+        sin_q3 = (l2 * l2 + l_eff * l_eff - d2) / (2.0 * l2 * l_eff)
+        if abs(sin_q3) > 1.0 + 1e-6:
+            continue
+        sin_q3 = max(-1.0, min(1.0, sin_q3))
+        q3_base = math.asin(sin_q3)
+        for q3 in (q3_base, math.pi - q3_base if q3_base >= 0.0 else -math.pi - q3_base):
+            q3 = math.atan2(math.sin(q3), math.cos(q3))
+            if q3 < -1.5708 or q3 > 2.0944:
+                continue
+            A = l2 - l_eff * math.sin(q3)
+            B = l_eff * math.cos(q3)
+            if d2 < 1e-9:
+                continue
+            q2 = math.atan2((A * x_p - B * z_p) / d2, (B * x_p + A * z_p) / d2)
+            if q2 < -1.5708 or q2 > 1.5708:
+                continue
+            pitch_rad = q2 + q3
+            link6_z = j1_z + l2 * math.cos(q2) - l3_j6 * math.sin(pitch_rad)
+            if link6_z < min_link6_z_m:
+                clearance_failed = True
+                continue
+            valid_pitches.append(math.degrees(pitch_rad))
+
+    if not valid_pitches:
+        if clearance_failed:
+            return False, None, ['4dof_wrist_clearance_violation']
+        return False, None, ['target_outside_4dof_workspace']
+
+    best_pitch = max(valid_pitches)
+    if best_pitch < min_coupled_pitch_deg or best_pitch > max_coupled_pitch_deg:
+        return False, round(best_pitch, 2), ['4dof_coupled_pitch_infeasible']
+    return True, round(best_pitch, 2), []
 
 
 def load_camera_calibration_yaml(path: str) -> CameraCalibrationModel:
@@ -198,14 +276,26 @@ class RGBPlaneCoordinateTransformer:
             return None, 'non_finite_plane_intersection'
         return p_sup, None
 
-    def _check_base_reachability(self, p_base: np.ndarray) -> bool:
+    def _check_base_reachability(self, p_base: np.ndarray) -> Tuple[bool, List[str]]:
         lo = self._plane.base_reachable_min_xyz_m
         hi = self._plane.base_reachable_max_xyz_m
-        return (
+        in_box = (
             lo[0] <= float(p_base[0]) <= hi[0]
             and lo[1] <= float(p_base[1]) <= hi[1]
             and lo[2] <= float(p_base[2]) <= hi[2]
         )
+        if not in_box:
+            return False, ['target_outside_4dof_workspace']
+        if self._plane.use_4dof_kinematic_check:
+            ok, _pitch_deg, k_reasons = evaluate_4dof_target_reachability(
+                p_base,
+                adapter_length_m=self._plane.j6_adapter_length_m,
+                min_coupled_pitch_deg=self._plane.min_coupled_pitch_deg,
+                max_coupled_pitch_deg=self._plane.max_coupled_pitch_deg,
+                min_link6_z_m=self._plane.min_link6_z_m,
+            )
+            return ok, k_reasons
+        return True, []
 
     def transform_pair(self, pair: PixelSuturePair) -> Tuple[Optional[TransformedSuturePair3D], List[str]]:
         """Transform a single pixel entry/exit pair into separate 3D support & base_link targets."""
@@ -260,9 +350,11 @@ class RGBPlaneCoordinateTransformer:
             x_b = (T_base_sup @ np.array([x_sup[0], x_sup[1], x_sup[2], 1.0]))[:3]
             e_base_list = [round(float(v), 5) for v in e_b]
             x_base_list = [round(float(v), 5) for v in x_b]
-            accessible = self._check_base_reachability(e_b) and self._check_base_reachability(x_b)
+            ok_e, r_e = self._check_base_reachability(e_b)
+            ok_x, r_x = self._check_base_reachability(x_b)
+            accessible = ok_e and ok_x
             if not accessible:
-                reasons.append('target_outside_robot_workspace')
+                reasons.extend(r_e + r_x)
         else:
             if self._require_tf:
                 reasons.append('tf_base_link_unavailable')

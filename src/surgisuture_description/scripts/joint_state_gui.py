@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Built-in ROS 2 JointState publisher + interactive Tkinter slider GUI for SURGISUTURE AI.
+"""Built-in ROS 2 JointState publisher + interactive Tkinter slider GUI for SURGISUTURE AI (4-DOF + Gripper).
 
-Works out-of-the-box on Jetson Orin Nano without requiring ros-jazzy-joint-state-publisher-gui.
-Publishes /joint_states at 30 Hz for J1..J6 and both symmetric gripper jaws.
+Works out-of-the-box on Jetson Nano without requiring ros-jazzy-joint-state-publisher-gui.
+Publishes /joint_states at 30 Hz strictly for canonical 4-DOF arm joints (J1, J2, J3, J6)
+and both symmetric gripper jaws (J4 and J5 permanently removed).
 """
 
 import math
@@ -15,13 +16,12 @@ from rclpy.node import Node
 from sensor_msgs.msg import JointState
 
 # (name, label, min_val, max_val, cad_val, unit, scale_display)
+# Canonical 4-DOF arm ordering: [joint_1, joint_2, joint_3, joint_6] + Gripper (J4 & J5 removed)
 JOINT_SPECS: List[Tuple[str, str, float, float, float, str, float]] = [
-    ('joint_1', 'J1 — Base Yaw', -1.570796, 1.570796, 0.0, 'deg', 180.0 / math.pi),
+    ('joint_1', 'J1 — Base Yaw (1:1)', -1.570796, 1.570796, 0.0, 'deg', 180.0 / math.pi),
     ('joint_2', 'J2 — Shoulder Pitch (4:1)', -1.570796, 1.570796, -0.400560, 'deg', 180.0 / math.pi),
     ('joint_3', 'J3 — Elbow Pitch (7:1)', -1.570796, 2.094395, 0.850786, 'deg', 180.0 / math.pi),
-    ('joint_4', 'J4 — Forearm Roll', -1.570796, 1.570796, 0.0, 'deg', 180.0 / math.pi),
-    ('joint_5', 'J5 — Wrist Pitch (4:1)', -1.570796, 1.570796, -0.132903, 'deg', 180.0 / math.pi),
-    ('joint_6', 'J6 — Wrist Roll', -1.570796, 1.570796, 0.0, 'deg', 180.0 / math.pi),
+    ('joint_6', 'J6 — End-Effector Roll', -1.570796, 1.570796, 0.0, 'deg', 180.0 / math.pi),
     ('gripper_left_finger_joint', 'Gripper (ouverture totale)', 0.0, 0.006, 0.002527, 'mm', 2000.0),
 ]
 
@@ -79,13 +79,13 @@ def run_gui(node: SurgisutureJointStatePublisher) -> None:
     import tkinter as tk
 
     root = tk.Tk()
-    root.title('SURGISUTURE AI — Joint Sliders (6-DOF + Gripper)')
+    root.title('SURGISUTURE AI — Joint Sliders (4-DOF: J1, J2, J3, J6 + Gripper)')
     root.configure(bg='#1e222a')
     root.resizable(False, False)
 
     header = tk.Label(
         root,
-        text='SURGISUTURE AI — Contrôle des articulations',
+        text='SURGISUTURE AI 4-DOF — Contrôle J1, J2, J3, J6 + Gripper',
         bg='#1e222a',
         fg='#e5e9f0',
         font=('Sans', 11, 'bold'),

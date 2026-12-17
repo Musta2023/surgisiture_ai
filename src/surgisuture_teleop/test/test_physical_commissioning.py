@@ -82,6 +82,15 @@ def test_parse_master_state_and_hardware_status() -> None:
     assert hw_m.role == 'MASTER'
     assert hw_m.cal_valid is True
 
+    # 4-DOF $MASTER_STATE (18 fields: J1, J2, J3, J6) backward-compatible parser check
+    raw_4dof = 'MASTER_STATE,102,570000,1.25,-2.50,0.00,12.50,1650,1700,1600,1520,2048,2100,2000,1880,1,00,01'
+    frame4 = parse_master_state(raw_4dof)
+    assert frame4 is not None
+    assert frame4.rel_deg == [1.25, -2.50, 0.00, 12.50]
+    assert frame4.mv == [1650, 1700, 1600, 1520]
+    assert frame4.raw_adc == [2048, 2100, 2000, 1880]
+    assert frame4.cal_valid is True
+
     hw_s = parse_hardware_status('HARDWARE_STATUS,SLAVE,S3DOF_2.0.0,202,2,40,1,0,0000,0,0,250,1')
     assert hw_s is not None
     assert hw_s.role == 'SLAVE'
@@ -506,3 +515,66 @@ def test_master_hysteresis_deadband_kills_jitter_without_step_jumps() -> None:
     for jitter in (1.2, 0.9, 1.15, 0.5, 1.1):
         lat = apply_hysteresis_deadband([jitter, 0.0, -1.5], lat, deadband_deg=1.0)
         assert lat[0] == pytest.approx(0.2)
+
+
+def test_4dof_slave_protocol_and_j6_gear_ratio_lock() -> None:
+    """Verify 4-DOF [J1, J2, J3, J6] Slave wire codecs and refusal when J6 gear ratio is unconfirmed."""
+    # 4-DOF SLAVE_FEEDBACK (27 fields) with ADC_J6 fault (0x1000)
+    raw4 = (
+        'SLAVE_FEEDBACK,88,1200000,2,0,1000,1520,1480,1500,0,'
+        '90.00,92.50,88.00,NAN,90.00,92.50,88.00,NAN,0,0,0,0,0.00,0.00,0.00,0.00,1'
+    )
+    fb4 = parse_slave_feedback(raw4)
+    assert fb4 is not None
+    assert len(fb4.meas_deg) == 4
+    assert fb4.meas_deg[0] == pytest.approx(90.0)
+    assert math.isnan(fb4.meas_deg[3])
+    assert decode_fault_bits(fb4.fault_mask) == ['ADC_J6']
+
+    # 4-DOF POSE_REPORT (19 fields)
+    pr4 = parse_pose_report(
+        'POSE_REPORT,9,1,1.50,1.50,0.003,90.0,1.49,1.49,0.003,91.0,'
+        '1.51,1.51,0.004,89.0,1.55,1.55,0.002,85.0'
+    )
+    assert pr4 is not None
+    assert len(pr4.est_angle_deg) == 4
+    assert pr4.est_angle_deg[3] == pytest.approx(85.0)
+
+    # 4-DOF SLAVE_COMMAND (4 targets, 4-bit mask)
+    wire4 = build_slave_command_frame(
+        seq=99, active_mask=0x0F, targets_deg=[90.0, 91.0, 92.0, 88.5],
+        profile_id=int(SpeedProfileId.ULTRA_SLOW), control_mode=0,
+    )
+    payload4, err4 = decode_frame(wire4)
+    assert err4 is None
+    assert payload4 == 'SLAVE_COMMAND,99,15,90.00,91.00,92.00,88.50,0,0'
+
+    # Physical 4-DOF mapping MUST refuse when J6 transmission ratio is None (unconfirmed)
+    with pytest.raises(ValueError):
+        compute_joint_space_mapping(
+            master_rel_pot_deg=[1.0, 1.0, 1.0, 1.0],
+            servo_home_deg=[90.0, 90.0, 90.0, 90.0],
+            directions=[1.0, 1.0, -1.0, 1.0],
+            motion_scales=[1.0, 1.0, 1.0, 1.0],
+            gear_ratios=[1.0, 4.0, 7.0, None],  # type: ignore[list-item]
+            transmission_directions=[1.0, 1.0, 1.0, 1.0],
+            servo_mech_min_deg=[15.0, 15.0, 15.0, 15.0],
+            servo_mech_max_deg=[165.0, 165.0, 165.0, 165.0],
+            envelope_half_servo_deg=[5.0, 5.0, 5.0, 2.0],
+        )
+
+    # Once J6 ratio is confirmed (e.g. 1.0 in future commissioning), 4-DOF mapping succeeds cleanly
+    res4 = compute_joint_space_mapping(
+        master_rel_pot_deg=[2.0, 1.0, -1.0, 1.5],
+        servo_home_deg=[90.0, 90.0, 90.0, 90.0],
+        directions=[1.0, 1.0, -1.0, 1.0],
+        motion_scales=[1.0, 1.0, 1.0, 1.0],
+        gear_ratios=[1.0, 4.0, 7.0, 1.0],
+        transmission_directions=[1.0, 1.0, 1.0, 1.0],
+        servo_mech_min_deg=[15.0, 15.0, 15.0, 15.0],
+        servo_mech_max_deg=[165.0, 165.0, 165.0, 165.0],
+        envelope_half_servo_deg=[15.0, 15.0, 15.0, 2.0],
+    )
+    assert [w.joint_name for w in res4.workspaces] == ['joint_1', 'joint_2', 'joint_3', 'joint_6']
+    assert res4.servo_target_clamped_deg == pytest.approx([92.0, 94.0, 97.0, 91.5])
+

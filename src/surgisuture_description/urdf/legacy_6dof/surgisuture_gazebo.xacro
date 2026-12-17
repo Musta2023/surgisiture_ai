@@ -1,0 +1,113 @@
+<?xml version="1.0"?>
+<!--
+  SURGISUTURE AI — Gazebo Harmonic (SDF 1.9 / DART) Physics, Contact, Self-Collision & Plugins
+  Uses native Gazebo Harmonic SDF <surface> tags (NO legacy Gazebo Classic <mu1>/<kp> shorthand).
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="surgisuture_gazebo" params="prefix:='' controllers_file:='' enable_needle_attach:=true">
+
+    <!-- Gazebo Harmonic ros2_control system plugin -->
+    <gazebo>
+      <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+        <parameters>${controllers_file}</parameters>
+      </plugin>
+    </gazebo>
+
+    <!-- DetachableJoint plugin: allows gripper to grasp, hold, release, and reattach surgical_needle -->
+    <xacro:if value="${enable_needle_attach}">
+      <gazebo>
+        <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+          <parent_link>${prefix}link_6</parent_link>
+          <child_model>surgical_needle</child_model>
+          <child_link>needle_link</child_link>
+          <attach_topic>/suturing/gz/needle/attach</attach_topic>
+          <detach_topic>/suturing/gz/needle/detach</detach_topic>
+          <output_topic>/suturing/gz/needle/attach_state</output_topic>
+          <suppress_child_warning>true</suppress_child_warning>
+        </plugin>
+      </gazebo>
+    </xacro:if>
+
+    <!-- Reusable Gazebo Harmonic structural plastic surface + non-adjacent self-collision -->
+    <xacro:macro name="surgisuture_plastic_link_gz" params="link_name">
+      <gazebo reference="${prefix}${link_name}">
+        <self_collide>true</self_collide>
+        <collision name="${link_name}_collision">
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.50</mu>
+                <mu2>0.50</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>180000.0</kp>
+                <kd>50.0</kd>
+                <min_depth>0.0005</min_depth>
+                <max_vel>0.10</max_vel>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+      </gazebo>
+    </xacro:macro>
+
+    <xacro:surgisuture_plastic_link_gz link_name="base_link"/>
+    <xacro:surgisuture_plastic_link_gz link_name="link_1"/>
+    <xacro:surgisuture_plastic_link_gz link_name="link_2"/>
+    <xacro:surgisuture_plastic_link_gz link_name="link_3"/>
+    <xacro:surgisuture_plastic_link_gz link_name="link_4"/>
+    <xacro:surgisuture_plastic_link_gz link_name="link_5"/>
+    <xacro:surgisuture_plastic_link_gz link_name="link_6"/>
+
+    <!-- High-friction gripper jaws with sibling collide_bitmask isolation (avoids spurious jaw-jaw forces at q=0
+         while preserving collision with the silicone pad, needle, and non-adjacent robot links) -->
+    <gazebo reference="${prefix}gripper_left_finger_link">
+      <self_collide>true</self_collide>
+      <collision name="gripper_left_finger_link_collision">
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.40</mu>
+              <mu2>1.40</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <collide_bitmask>0x02</collide_bitmask>
+            <ode>
+              <kp>120000.0</kp>
+              <kd>30.0</kd>
+              <min_depth>0.0003</min_depth>
+              <max_vel>0.05</max_vel>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+    </gazebo>
+
+    <gazebo reference="${prefix}gripper_right_finger_link">
+      <self_collide>true</self_collide>
+      <collision name="gripper_right_finger_link_collision">
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.40</mu>
+              <mu2>1.40</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <collide_bitmask>0x04</collide_bitmask>
+            <ode>
+              <kp>120000.0</kp>
+              <kd>30.0</kd>
+              <min_depth>0.0003</min_depth>
+              <max_vel>0.05</max_vel>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+    </gazebo>
+
+  </xacro:macro>
+</robot>

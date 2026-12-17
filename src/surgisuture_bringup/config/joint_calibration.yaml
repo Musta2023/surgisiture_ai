@@ -74,6 +74,16 @@ master_potentiometers:
       motion_scale: 1.0       # 1:1 joint-to-joint angular correspondence (gearbox 7:1 applied ONCE in Slave mapping!)
       scale: 1.0
       calibration_validated: false
+    joint_6:
+      pot_id: "master_pot_j6"
+      gpio: 25                # Operator-verified 4-DOF wiring (2026-12-16: moved J6 to GPIO25)
+      adc_channel: "ADC2_CH8" # Requires Wi-Fi/Bluetooth OFF on ESP32 Master
+      deg_per_volt: 81.8182   # Nominal 270 deg / 3.3 V; verify experimentally
+      master_transmission_ratio: 1.0
+      direction: 1.0          # Validate experimentally before physical J6 arming
+      motion_scale: 1.0
+      scale: 1.0
+      calibration_validated: false
 
 slave_servos:
   mcu: "ESP32-WROOM"
@@ -193,13 +203,36 @@ slave_servos:
 
     joint_4:
       active: false
-      note: "INACTIVE during 3-DOF commissioning experiment"
+      note: "PERMANENTLY REMOVED in 4-DOF migration"
     joint_5:
       active: false
-      note: "INACTIVE during 3-DOF commissioning experiment"
+      note: "PERMANENTLY REMOVED in 4-DOF migration"
     joint_6:
       active: false
-      note: "INACTIVE during 3-DOF commissioning experiment"
+      servo_id: "MG996R_SLAVE_J6"
+      pca9685_channel: 3             # Operator verified 2026-12-16 (CH3 = J6)
+      feedback_adc_gpio: 32          # Operator verified 2026-12-16 (4th arm joint -> GPIO32)
+      feedback_adc_channel: "ADC1_CH4"
+      pwm_at_0_deg_us: 500
+      pwm_at_180_deg_us: 2500
+      pwm_hard_min_us: 600
+      pwm_hard_max_us: 2400
+      servo_mech_min_deg: 15.0
+      servo_mech_max_deg: 165.0
+      rotation_direction: 1.0        # Verify during Stage 4 J6 commissioning
+      servo_to_joint_sign: 1.0
+      transmission_ratio: null       # MUST remain null until physical J6 transmission ratio is confirmed!
+      servo_zero_ref_deg: 90.0
+      joint_zero_offset_deg: 0.0
+      urdf_min_rad: -1.570796
+      urdf_max_rad: 1.570796
+      calibration_validated: false
+      note: "INACTIVE until transmission_ratio and per-servo J6 bench/in-situ calibration are verified"
     gripper:
       active: false
-      note: "INACTIVE during 3-DOF commissioning experiment (do NOT attach surgical needle)"
+      pca9685_channel: 4             # Operator verified 2026-12-16 (CH4 = Gripper)
+      has_position_feedback: false   # Confirmed by operator 2026-12-16: NO analog feedback on gripper
+      pwm_open_us: 1900              # Provisional; verify independently before enabling
+      pwm_closed_us: 1100            # Provisional; verify independently before enabling
+      calibration_validated: false
+      note: "INACTIVE until independently commissioned (do NOT attach surgical needle)"

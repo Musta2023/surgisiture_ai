@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<robot name="surgisuture_arm" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="prefix" default=""/>
+  <xacro:arg name="use_gazebo" default="true"/>
+  <xacro:arg name="use_ros2_control" default="true"/>
+  <xacro:arg name="controllers_file" default="$(find surgisuture_simulation)/config/surgisuture_controllers.yaml"/>
+
+  <xacro:include filename="$(find surgisuture_description)/urdf/surgisuture_materials.xacro"/>
+  <xacro:include filename="$(find surgisuture_description)/urdf/surgisuture_arm_macro.xacro"/>
+  <xacro:include filename="$(find surgisuture_description)/urdf/surgisuture_ros2_control.xacro"/>
+  <xacro:include filename="$(find surgisuture_description)/urdf/surgisuture_gazebo.xacro"/>
+
+  <link name="world"/>
+
+  <xacro:surgisuture_arm prefix="$(arg prefix)" parent="world" use_mimic="${'$(arg use_gazebo)' != 'true'}">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </xacro:surgisuture_arm>
+
+  <xacro:if value="$(arg use_ros2_control)">
+    <xacro:surgisuture_ros2_control prefix="$(arg prefix)" use_gazebo="$(arg use_gazebo)"/>
+  </xacro:if>
+
+  <xacro:if value="$(arg use_gazebo)">
+    <xacro:surgisuture_gazebo prefix="$(arg prefix)" controllers_file="$(arg controllers_file)"/>
+  </xacro:if>
+</robot>

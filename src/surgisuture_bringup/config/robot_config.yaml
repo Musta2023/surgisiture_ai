@@ -1,0 +1,134 @@
+# =============================================================================
+# SURGISUTURE AI — Centralized 4-DOF Robot Configuration (Single Source of Truth)
+# File: src/surgisuture_bringup/config/robot_config.yaml
+#
+# Canonical arm chain: J1 -> J2 -> J3 -> J6 -> Gripper
+# Permanently removed actuated DOFs: J4 (joint_4), J5 (joint_5)
+# Retained original identifier: J6 (joint_6) — NEVER renamed to J4.
+#
+# SAFETY INVARIANT:
+#   `transmission_ratios.joint_6: null` strictly BLOCKS physical activation of J6
+#   until the physical J6 transmission ratio and servo calibration are confirmed.
+# =============================================================================
+
+robot:
+  model: "surgisuture_4dof"
+  architecture_version: "4dof_v1"
+  arm_dof: 4
+
+  # Canonical internal ROS 2 / URDF arm joint ordering (explicitly named)
+  active_arm_joints:
+    - joint_1
+    - joint_2
+    - joint_3
+    - joint_6
+
+  # Logical joint identifiers matching mechanical & Dashboard conventions
+  logical_joint_ids:
+    joint_1: "J1"
+    joint_2: "J2"
+    joint_3: "J3"
+    joint_6: "J6"
+
+  # Permanently removed actuated arm joints (NEVER published as active physical states)
+  removed_joints:
+    - joint_4
+    - joint_5
+
+  # Independent end-effector actuator (NOT counted as an arm positioning DOF)
+  gripper_enabled: true
+  gripper_joints:
+    primary: "gripper_left_finger_joint"
+    mimic: "gripper_right_finger_joint"
+    mimic_multiplier: 1.0
+    jaw_min_m: 0.0
+    jaw_max_m: 0.006
+    has_physical_position_sensor: false
+
+  # Confirmed physical mechanical transmission ratios (servo shaft -> robot articulation)
+  #   q_robot_delta = servo_shaft_delta / transmission_ratio
+  #   null = UNCONFIRMED -> strictly prevents physical energization of that joint!
+  transmission_ratios:
+    joint_1: 1.0    # Verified 1:1 direct drive MG996R
+    joint_2: 4.0    # Verified 4:1 planetary reduction (20T sun / 60T ring)
+    joint_3: 7.0    # Verified 7:1 planetary reduction (12T sun / 72T ring)
+    joint_6: null   # MUST remain null until physical J6 transmission is confirmed!
+
+  # Simulation / CAD nominal transmission ratios (for Gazebo/kinematics only; NOT physical authorization)
+  simulation_nominal_transmission_ratios:
+    joint_1: 1.0
+    joint_2: 4.0
+    joint_3: 7.0
+    joint_6: 1.0    # Nominal direct drive from SURGISUTURE_Assemblage_V2.step
+
+  # Kinematic & CAD provenance metadata
+  kinematics:
+    cad_source: "SURGISUTURE_Assemblage_V2.step (4-DOF migration)"
+    cad_geometry_validated: false   # PROVISIONAL until updated 4-DOF STEP/CAD is provided!
+    provisional_mount_note: >-
+      link_6 mounted coaxially on link_3 distal X-axis flange (x=0.122575 m, axis=[1,0,0]).
+      Update j6_adapter_length_m & j6_adapter_mass_kg once final mechanical adapter CAD is available.
+    j6_adapter_length_m: 0.0
+    j6_adapter_mass_kg: 0.0
+    tcp_link: "tool0"
+    base_link: "base_link"
+    end_effector_link: "link_6"
+    joint_axes:
+      joint_1: [0, 0, 1]
+      joint_2: [0, 1, 0]
+      joint_3: [0, 1, 0]
+      joint_6: [1, 0, 0]
+    joint_limits_rad:
+      joint_1: [-1.570796, 1.570796]
+      joint_2: [-1.570796, 1.570796]
+      joint_3: [-1.570796, 2.094395]
+      joint_6: [-1.570796, 1.570796]
+
+  # Mass & servo budget (verified zero double-counting against STEP inertias)
+  mass_budget_kg:
+    nominal_mg996r_mass_kg: 0.055
+    arm_servo_count: 4
+    arm_servos_total_kg: 0.220
+    removed_servo_count: 2
+    removed_servos_total_kg: 0.110
+    gripper_servo_count: 1
+    gripper_servo_kg: 0.055
+    total_robot_mass_provisional_kg: 1.5898
+    servos_already_included_in_cad_link_inertias: true
+
+  # Master ESP32 potentiometer GPIO wiring (operator verified 2026-12-16)
+  master_potentiometer_gpios:
+    joint_1: 34   # ADC1_CH6 (input-only)
+    joint_2: 35   # ADC1_CH7 (input-only)
+    joint_3: 32   # ADC1_CH4
+    joint_6: 25   # ADC2_CH8 (operator moved J6 to GPIO25; requires Wi-Fi/BT OFF)
+
+  # Slave ESP32 analog feedback ADC GPIO wiring (operator verified 2026-12-16)
+  # Gripper has NO analog feedback sensor (has_physical_position_sensor: false)
+  slave_feedback_adc_gpios:
+    joint_1: 26   # ADC2_CH9 (requires Wi-Fi/BT OFF)
+    joint_2: 25   # ADC2_CH8 (requires Wi-Fi/BT OFF)
+    joint_3: 33   # ADC1_CH5
+    joint_6: 32   # ADC1_CH4 (operator verified 2026-12-16)
+
+  # Slave PCA9685 PWM channel mapping (operator verified 2026-12-16; CH5..CH15 FULL-OFF)
+  slave_pca9685_channels:
+    joint_1: 0
+    joint_2: 1
+    joint_3: 2
+    joint_6: 3
+    gripper: 4
+
+  # Dashboard compatibility mapping (6-element legacy wire format vs native 4-DOF v2)
+  dashboard_compatibility:
+    legacy_6dof_order:
+      - joint_1
+      - joint_2
+      - joint_3
+      - joint_4
+      - joint_5
+      - joint_6
+    static_placeholder_joints:
+      joint_4: 0.0
+      joint_5: 0.0
+    native_v2_enabled: false  # Activate ONLY after remote Dashboard backend confirms twin_pose_v2
